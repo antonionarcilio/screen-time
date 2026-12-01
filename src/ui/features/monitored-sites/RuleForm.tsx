@@ -1,5 +1,6 @@
 import { translate } from '@/platform/translate';
 import { Button } from '@/ui/components/ui/button';
+import { RuleCategoryField } from './RuleCategoryField';
 import { FieldError, RuleTextField } from './RuleTextField';
 import { useRuleForm, type RuleFormOptions } from './use-rule-form';
 
@@ -10,9 +11,28 @@ interface RuleFormProps extends RuleFormOptions {
 
 type RuleFormState = ReturnType<typeof useRuleForm>;
 
-function RuleFormFields({ form }: { form: RuleFormState }) {
+function RuleFormFields({
+  form,
+  categories,
+}: {
+  form: RuleFormState;
+  categories: RuleFormOptions['categories'];
+}) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
+      <RuleTextFields form={form} />
+      <RuleCategoryField
+        categories={categories}
+        value={form.categoryChoice}
+        onChange={form.setCategoryChoice}
+      />
+    </div>
+  );
+}
+
+function RuleTextFields({ form }: { form: RuleFormState }) {
+  return (
+    <>
       <RuleTextField
         label={translate('monitoredSitesHostnameLabel')}
         placeholder={translate('monitoredSitesHostnamePlaceholder')}
@@ -27,7 +47,7 @@ function RuleFormFields({ form }: { form: RuleFormState }) {
         errorMessage={form.errors.displayName}
         onChange={form.setDisplayName}
       />
-    </div>
+    </>
   );
 }
 
@@ -36,7 +56,7 @@ export function RuleForm({ submitMessageName, onCancel, ...options }: RuleFormPr
   const form = useRuleForm(options);
   return (
     <form onSubmit={form.submit} noValidate className="flex flex-col gap-3">
-      <RuleFormFields form={form} />
+      <RuleFormFields form={form} categories={options.categories} />
       <FieldError id="rule-form-error" message={form.errors.form} />
       <RuleFormButtons submitMessageName={submitMessageName} onCancel={onCancel} />
     </form>

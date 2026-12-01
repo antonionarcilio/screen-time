@@ -20,4 +20,15 @@ describe('OptionsPage', () => {
     expect(await screen.findByRole('button', { name: 'Add site' })).toBeInTheDocument();
     expect(screen.queryByText(/No time recorded/)).not.toBeInTheDocument();
   });
+
+  it('opens the Categories tab', async () => {
+    installEnglishTranslations();
+    stubResizeObserver();
+    const user = userEvent.setup();
+    render(<OptionsPage database={createMemoryScreenTimeDatabase()} />);
+
+    await user.click(screen.getByRole('tab', { name: 'Categories' }));
+
+    expect(await screen.findByRole('button', { name: 'Add category' })).toBeInTheDocument();
+  });
 });

@@ -1,31 +1,58 @@
+import type { ReactNode } from 'react';
 import { translate } from '@/platform/translate';
+import { CategoriesSection } from '@/ui/features/categories/CategoriesSection';
 import { MonitoredSitesSection } from '@/ui/features/monitored-sites/MonitoredSitesSection';
 import { SettingsSection } from '@/ui/features/settings/SettingsSection';
 import { ReportsSection } from '@/ui/features/reports/ReportsSection';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/components/ui/tabs';
 import type { ScreenTimeDatabase } from '@/storage/database';
 
-/**
- * Options page shell: one tab per section. Later issues of #1 (categories, data) add
- * their section as one more entry here.
- */
+interface SectionTab {
+  value: string;
+  labelMessageName: string;
+  render: (database: ScreenTimeDatabase | undefined) => ReactNode;
+}
+
+// One entry per section; later issues add theirs here.
+const SECTION_TABS: SectionTab[] = [
+  {
+    value: 'reports',
+    labelMessageName: 'optionsTabReports',
+    render: (database) => <ReportsSection database={database} />,
+  },
+  {
+    value: 'monitored-sites',
+    labelMessageName: 'optionsTabMonitoredSites',
+    render: () => <MonitoredSitesSection />,
+  },
+  {
+    value: 'categories',
+    labelMessageName: 'optionsTabCategories',
+    render: () => <CategoriesSection />,
+  },
+  {
+    value: 'settings',
+    labelMessageName: 'optionsTabSettings',
+    render: () => <SettingsSection />,
+  },
+];
+
+/** Options page shell: one tab per section. */
 export function OptionsPage({ database }: { database?: ScreenTimeDatabase }) {
   return (
     <Tabs defaultValue="reports" className="gap-6">
       <TabsList aria-label={translate('optionsNavigationLabel')}>
-        <TabsTrigger value="reports">{translate('optionsTabReports')}</TabsTrigger>
-        <TabsTrigger value="monitored-sites">{translate('optionsTabMonitoredSites')}</TabsTrigger>
-        <TabsTrigger value="settings">{translate('optionsTabSettings')}</TabsTrigger>
+        {SECTION_TABS.map((tab) => (
+          <TabsTrigger key={tab.value} value={tab.value}>
+            {translate(tab.labelMessageName)}
+          </TabsTrigger>
+        ))}
       </TabsList>
-      <TabsContent value="reports">
-        <ReportsSection database={database} />
-      </TabsContent>
-      <TabsContent value="monitored-sites">
-        <MonitoredSitesSection />
-      </TabsContent>
-      <TabsContent value="settings">
-        <SettingsSection />
-      </TabsContent>
+      {SECTION_TABS.map((tab) => (
+        <TabsContent key={tab.value} value={tab.value}>
+          {tab.render(database)}
+        </TabsContent>
+      ))}
     </Tabs>
   );
 }

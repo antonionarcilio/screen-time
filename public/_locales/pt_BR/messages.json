@@ -320,5 +320,112 @@
   },
   "optionsTabSettings": {
     "message": "Configurações"
+  },
+  "optionsTabCategories": {
+    "message": "Categorias"
+  },
+  "categoryUncategorized": {
+    "message": "Sem categoria"
+  },
+  "categoriesTitle": {
+    "message": "Categorias"
+  },
+  "categoriesDescription": {
+    "message": "Agrupe seus sites monitorados, por exemplo redes sociais, vídeo ou trabalho. Mudar uma categoria reagrupa todo o seu tempo passado."
+  },
+  "categoriesEmpty": {
+    "message": "Nenhuma categoria ainda. Adicione uma acima para agrupar seus sites."
+  },
+  "categoriesLoading": {
+    "message": "Carregando categorias..."
+  },
+  "categoriesLoadFailed": {
+    "message": "Não foi possível ler suas categorias: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesNameLabel": {
+    "message": "Nome da categoria"
+  },
+  "categoriesNamePlaceholder": {
+    "message": "Redes sociais"
+  },
+  "categoriesColorLabel": {
+    "message": "Cor"
+  },
+  "categoriesAddButton": {
+    "message": "Adicionar categoria"
+  },
+  "categoriesSaveButton": {
+    "message": "Salvar"
+  },
+  "categoriesCancelButton": {
+    "message": "Cancelar"
+  },
+  "categoriesEditButton": {
+    "message": "Editar"
+  },
+  "categoriesEditAction": {
+    "message": "Editar categoria $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesRemoveButton": {
+    "message": "Remover"
+  },
+  "categoriesRemoveAction": {
+    "message": "Remover categoria $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesSaveFailed": {
+    "message": "Não foi possível salvar a categoria: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesErrorNameInvalid": {
+    "message": "\"$VALUE$\" não é um nome de categoria válido. Use de 1 a 40 caracteres, por exemplo Redes sociais.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesErrorNameDuplicate": {
+    "message": "\"$VALUE$\" já é uma categoria. Informe um nome que nenhuma outra categoria use.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesErrorColorInvalid": {
+    "message": "\"$VALUE$\" não é uma cor válida. Use uma cor hexadecimal como #4f46e5.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesCategoryLabel": {
+    "message": "Categoria"
+  },
+  "reportsCategoriesTitle": {
+    "message": "Tempo por categoria"
+  },
+  "reportsColumnCategory": {
+    "message": "Categoria"
   }
 }

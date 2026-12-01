@@ -2,6 +2,7 @@ import { closeOpenIntervalAt } from '@/core/reporting/open-interval-span';
 import {
   buildRangeReport,
   type RangeReport,
+  type ReportingCategory,
   type ReportingRule,
 } from '@/core/reporting/range-report';
 import { reportRangeBounds, type ReportRange } from '@/core/reporting/report-range';
@@ -12,6 +13,7 @@ import { listIntervalsInRange } from './interval-repository';
 export interface RangeReportQuery {
   database: ScreenTimeDatabase;
   rules: readonly ReportingRule[];
+  categories?: readonly ReportingCategory[];
   range: ReportRange;
   timeZone: string;
   /** Interval in progress (from session storage); counted up to `nowMilliseconds`. */
@@ -26,10 +28,10 @@ export interface RangeReportQuery {
  * @example const report = await queryRangeReport({ database, rules, range, timeZone, openInterval: null, nowMilliseconds: Date.now() })
  */
 export async function queryRangeReport(query: RangeReportQuery): Promise<RangeReport> {
-  const { database, rules, range, timeZone, openInterval, nowMilliseconds } = query;
+  const { database, rules, categories, range, timeZone, openInterval, nowMilliseconds } = query;
   const { from, to } = reportRangeBounds(range, timeZone);
   const stored = await listIntervalsInRange(database, from, to);
   const inProgress = closeOpenIntervalAt(openInterval, nowMilliseconds);
   const intervals = inProgress === null ? stored : [...stored, inProgress];
-  return buildRangeReport({ intervals, rules, range, timeZone });
+  return buildRangeReport({ intervals, rules, categories, range, timeZone });
 }

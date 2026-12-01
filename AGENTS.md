@@ -44,14 +44,14 @@ WXT, TypeScript (strict), React, shadcn/ui, Tailwind CSS, Recharts, TanStack Tab
 
 ```
 src/
-  entrypoints/   background.ts, popup/ (today's total and top sites), options/ (tabs: Reports, Monitored sites, Settings)
-  core/          pure logic: monitoring-rules/ (hostname normalization, rule matching), session-tracking/ (counting state machine, URL to hostname, orphan-recovery.ts, interval-noise.ts), reporting/ (local-day and range math, day splitting, per-day and per-site totals, today-summary, format-duration)
-  schemas/       Zod schemas and derived types (monitoring-rule.ts, interval.ts, tracking-state.ts, settings.ts)
-  storage/       repositories: monitoring-rule-repository.ts, settings-repository.ts, tracking-state-repository.ts (session storage), Dexie database.ts and interval-repository.ts (atomic discard and merge of noise), range-report-query.ts, mutation-queue.ts (serialized writes)
+  entrypoints/   background.ts, popup/ (today's total and top sites), options/ (tabs: Reports, Monitored sites, Categories, Settings, Data)
+  core/          pure logic: monitoring-rules/ (hostname normalization, rule matching), session-tracking/ (counting state machine, URL to hostname, orphan-recovery.ts, interval-noise.ts), reporting/ (local-day and range math, hour splitting, report-filters.ts, per-day, per-hour, per-weekday, per-site and per-category totals, today-summary, format-duration)
+  schemas/       Zod schemas and derived types (monitoring-rule.ts, category.ts, interval.ts, tracking-state.ts, settings.ts, backup-document.ts, retention-days.ts and the *-draft-check.ts form checks)
+  storage/       repositories: monitoring-rule-repository.ts, category-repository.ts, settings-repository.ts, tracking-state-repository.ts (session storage), Dexie database.ts and interval-repository.ts (atomic discard and merge of noise), range-report-query.ts, backup-export.ts, backup-import.ts, interval-deletion.ts, mutation-queue.ts (serialized writes)
   tracking/      wiring between browser events and the core: event listeners, serial queue, session tracker, idle-tracking.ts (idle threshold and idle events), heartbeat-tracking.ts, orphan-controls.ts, orphan-storage.ts (heartbeat alarm and orphan recovery)
-  platform/      browser API adapters (tabs.ts, windows.ts, idle.ts, alarms.ts, lifecycle.ts, session-storage.ts, local-storage.ts, active-tab.ts, options-page.ts, translate.ts)
-  ui/            components/ui/ (shadcn), features/popup/, features/reports/, features/options-navigation/, features/monitored-sites/, features/settings/, hooks/, lib/ (translate-duration), mount.tsx
-  testing/       test harness: setup.ts (fake browser), fake-clock.ts, memory-database.ts, memory-screen-time-database.ts, simulated-browser.ts (windows, tabs, incognito, idle, lock, alarms), tracking-world.ts, stub-resize-observer.ts
+  platform/      browser API adapters (tabs.ts, windows.ts, idle.ts, alarms.ts, lifecycle.ts, session-storage.ts, local-storage.ts, active-tab.ts, options-page.ts, translate.ts, message-catalog.ts)
+  ui/            components/ui/ (shadcn), PreferencesBoundary.tsx (language and theme), features/ (popup, reports, options-navigation, monitored-sites, categories, settings, data), hooks/, lib/ (translate-duration, apply-theme, download-text-file), mount.tsx
+  testing/       test harness: setup.ts (fake browser), fake-clock.ts, memory-database.ts, memory-screen-time-database.ts, simulated-browser.ts (windows, tabs, incognito, idle, lock, alarms), tracking-world.ts, seed-backup-data.ts, stub-resize-observer.ts
 public/_locales/ i18n (pt_BR, en)
 ```
 

@@ -19,6 +19,10 @@ const local = (dayOffset: number, hour: number, minute = 0) =>
 const facebookDraft = { hostnamePattern: 'facebook.com', displayName: 'Facebook', enabled: true };
 
 const siteTable = () => screen.findByRole('table', { name: 'Time per site' });
+const cellTexts = (row: HTMLElement) =>
+  within(row)
+    .getAllByRole('cell')
+    .map((cell) => cell.textContent);
 const siteCell = async (name: string) => within(await siteTable()).findByRole('cell', { name });
 
 function renderReports() {
@@ -63,18 +67,14 @@ describe('ReportsSection', () => {
 
     await user.click(screen.getByRole('button', { name: 'Today' }));
 
-    const table = await siteTable();
-    const rows = within(table).getAllByRole('row');
-    expect(
-      within(rows[1]!)
-        .getAllByRole('cell')
-        .map((cell) => cell.textContent),
-    ).toEqual(['Facebook', '1h 30min', '75%']);
-    expect(
-      within(rows[2]!)
-        .getAllByRole('cell')
-        .map((cell) => cell.textContent),
-    ).toEqual(['youtube.com', '30min', '25%']);
+    // The report is live: wait until it has picked up both intervals instead of the first render.
+    await waitFor(async () => {
+      const rows = within(await siteTable()).getAllByRole('row');
+      expect(rows.slice(1).map(cellTexts)).toEqual([
+        ['Facebook', '1h 30min', '75%'],
+        ['youtube.com', '30min', '25%'],
+      ]);
+    });
     expect(screen.getByText('2h', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Time per day' })).toBeInTheDocument();
   });
@@ -207,10 +207,14 @@ describe('ReportsSection', () => {
       within(row)
         .getAllByRole('cell')
         .map((cell) => cell.textContent);
-    expect(within(table).getAllByRole('row').slice(1).map(cellsOf)).toEqual([
-      ['Social', '1h', '75%'],
-      ['Uncategorized', '20min', '25%'],
-    ]);
+    // The table can appear before the live query has delivered both intervals, so the rows are
+    // awaited instead of read once (this was the intermittent failure under a loaded machine).
+    await waitFor(() =>
+      expect(within(table).getAllByRole('row').slice(1).map(cellsOf)).toEqual([
+        ['Social', '1h', '75%'],
+        ['Uncategorized', '20min', '25%'],
+      ]),
+    );
 
     await updateCategory(social.id, { name: 'Networks', color: '#4f46e5' });
     expect(await within(table).findByRole('cell', { name: 'Networks' })).toBeInTheDocument();

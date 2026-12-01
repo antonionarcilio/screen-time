@@ -1,6 +1,12 @@
 import { findMatchingRule } from '../monitoring-rules/matching';
-import { splitSpanByLocalDay } from './day-splitting';
-import { listDays, type LocalDayKey } from './local-calendar';
+import { splitSpanByLocalHour, type HourSlice } from './hour-splitting';
+import { listDays, weekdayOf, type LocalDayKey } from './local-calendar';
+import {
+  matchesReportFilters,
+  NO_REPORT_FILTERS,
+  validateReportFilters,
+  type ReportFilters,
+} from './report-filters';
 import type { ReportRange } from './report-range';
 
 export interface ReportedInterval {
@@ -43,6 +49,24 @@ export interface CategoryTotal {
   totalMilliseconds: number;
 }
 
+export interface HourTotal {
+  /** Local hour of day, 0 to 23. */
+  hour: number;
+  totalMilliseconds: number;
+}
+
+export interface WeekdayTotal {
+  /** 0 for Sunday to 6 for Saturday. */
+  weekday: number;
+  totalMilliseconds: number;
+}
+
+/** A site the filter can pick: any site with time in the range, whatever the active filters. */
+export interface SiteOption {
+  siteKey: string;
+  displayName: string;
+}
+
 export interface RangeReport {
   range: ReportRange;
   totalMilliseconds: number;
@@ -52,6 +76,12 @@ export interface RangeReport {
   sites: SiteTotal[];
   /** Categories with time in the range, largest first; uncategorized time is its own entry. */
   categories: CategoryTotal[];
+  /** Time per local hour of day, always 24 entries (0 to 23). */
+  hours: HourTotal[];
+  /** Time per day of the week, always 7 entries (0 is Sunday). */
+  weekdays: WeekdayTotal[];
+  /** Sites to offer in the site filter, by name; keeps the selected ones so they can be cleared. */
+  siteOptions: SiteOption[];
 }
 
 interface SiteIdentity {
@@ -97,6 +127,21 @@ interface Accumulated {
   siteTotals: Map<string, number>;
   siteNames: Map<string, string>;
   categoryTotals: Map<string | null, number>;
+  hourTotals: number[];
+  weekdayTotals: number[];
+  /** Every site seen in the range, before filters. */
+  optionNames: Map<string, string>;
+}
+
+function addSliceToTotals(accumulated: Accumulated, site: SiteIdentity, slice: HourSlice): void {
+  const { milliseconds } = slice;
+  addMilliseconds(accumulated.dayTotals, slice.day, milliseconds);
+  addMilliseconds(accumulated.siteTotals, site.siteKey, milliseconds);
+  addMilliseconds(accumulated.categoryTotals, site.categoryId, milliseconds);
+  accumulated.hourTotals[slice.hour] = (accumulated.hourTotals[slice.hour] ?? 0) + milliseconds;
+  const weekday = weekdayOf(slice.day);
+  accumulated.weekdayTotals[weekday] = (accumulated.weekdayTotals[weekday] ?? 0) + milliseconds;
+  accumulated.siteNames.set(site.siteKey, site.displayName);
 }
 
 function addIntervalToTotals(
@@ -105,15 +150,14 @@ function addIntervalToTotals(
   input: ReportInput,
 ): void {
   const site = resolveSite(input, interval.hostname);
+  const filters = input.filters ?? NO_REPORT_FILTERS;
   // Slices outside the range (the part of an edge-crossing interval beyond it) have no day entry.
-  const slices = splitSpanByLocalDay(interval, input.timeZone).filter((slice) =>
+  const slices = splitSpanByLocalHour(interval, input.timeZone).filter((slice) =>
     accumulated.dayTotals.has(slice.day),
   );
   for (const slice of slices) {
-    addMilliseconds(accumulated.dayTotals, slice.day, slice.milliseconds);
-    addMilliseconds(accumulated.siteTotals, site.siteKey, slice.milliseconds);
-    addMilliseconds(accumulated.categoryTotals, site.categoryId, slice.milliseconds);
-    accumulated.siteNames.set(site.siteKey, site.displayName);
+    accumulated.optionNames.set(site.siteKey, site.displayName);
+    if (matchesReportFilters(filters, site, slice.day)) addSliceToTotals(accumulated, site, slice);
   }
 }
 
@@ -125,6 +169,9 @@ function accumulate(input: ReportInput): Accumulated {
     siteTotals: new Map(),
     siteNames: new Map(),
     categoryTotals: new Map(),
+    hourTotals: Array.from({ length: 24 }, () => 0),
+    weekdayTotals: Array.from({ length: 7 }, () => 0),
+    optionNames: new Map(),
   };
   for (const interval of input.intervals) addIntervalToTotals(accumulated, interval, input);
   return accumulated;
@@ -137,6 +184,8 @@ export interface ReportInput {
   timeZone: string;
   /** Categories that currently exist; a rule pointing to any other id counts as uncategorized. */
   categories?: readonly ReportingCategory[];
+  /** Narrowing beyond the range; every total in the report respects it. */
+  filters?: ReportFilters;
 }
 
 function compareCategories(left: CategoryTotal, right: CategoryTotal): number {
@@ -163,27 +212,60 @@ function toCategoryTotals(
     .sort(compareCategories);
 }
 
+// Selected sites with no time left in the range stay listed, so the filter can still be cleared.
+function toSiteOptions(input: ReportInput, optionNames: Map<string, string>): SiteOption[] {
+  const names = new Map(optionNames);
+  for (const siteKey of input.filters?.siteKeys ?? []) {
+    const rule = input.rules.find((candidate) => candidate.id === siteKey);
+    if (!names.has(siteKey)) names.set(siteKey, rule?.displayName ?? siteKey);
+  }
+  return [...names]
+    .map(([siteKey, displayName]) => ({ siteKey, displayName }))
+    .sort((left, right) => left.displayName.localeCompare(right.displayName));
+}
+
+function toHourTotals(hourTotals: readonly number[]): HourTotal[] {
+  return hourTotals.map((totalMilliseconds, hour) => ({ hour, totalMilliseconds }));
+}
+
+function toWeekdayTotals(weekdayTotals: readonly number[]): WeekdayTotal[] {
+  return weekdayTotals.map((totalMilliseconds, weekday) => ({ weekday, totalMilliseconds }));
+}
+
+function toSiteTotals({ siteTotals, siteNames }: Accumulated): SiteTotal[] {
+  return [...siteTotals]
+    .map(([siteKey, totalMilliseconds]) => ({
+      siteKey,
+      displayName: siteNames.get(siteKey) ?? siteKey,
+      totalMilliseconds,
+    }))
+    .sort(compareSites);
+}
+
 /**
- * Totals per day, per site and per category for a range. Rules, display names and categories
- * are resolved here, at query time, so editing one regroups the whole history and a removed rule falls back to the raw
- * hostname. Intervals are cut at local midnight and only the part inside the range counts.
+ * Totals per day, per site, per category, per hour of day and per day of week for a range,
+ * narrowed by the optional filters. Rules, display names and categories are resolved here, at
+ * query time, so editing one regroups the whole history and a removed rule falls back to the raw
+ * hostname. Intervals are cut at every local hour (and so at midnight) and only the part inside
+ * the range counts.
  *
- * @example buildRangeReport({ intervals, rules, range, timeZone: 'America/Sao_Paulo' })
+ * @example buildRangeReport({ intervals, rules, range, timeZone: 'America/Sao_Paulo', filters: { ...NO_REPORT_FILTERS, weekdays: [1] } })
  */
 export function buildRangeReport(input: ReportInput): RangeReport {
-  const { dayTotals, siteTotals, siteNames, categoryTotals } = accumulate(input);
-  const sites = [...siteTotals].map(([siteKey, totalMilliseconds]) => ({
-    siteKey,
-    displayName: siteNames.get(siteKey) ?? siteKey,
+  validateReportFilters(input.filters ?? NO_REPORT_FILTERS);
+  const accumulated = accumulate(input);
+  const days = [...accumulated.dayTotals].map(([day, totalMilliseconds]) => ({
+    day,
     totalMilliseconds,
   }));
-  const days = [...dayTotals].map(([day, totalMilliseconds]) => ({ day, totalMilliseconds }));
-  const totalMilliseconds = days.reduce((sum, entry) => sum + entry.totalMilliseconds, 0);
   return {
     range: input.range,
-    totalMilliseconds,
+    totalMilliseconds: days.reduce((sum, entry) => sum + entry.totalMilliseconds, 0),
     days,
-    sites: sites.sort(compareSites),
-    categories: toCategoryTotals(categoryTotals, input.categories ?? []),
+    sites: toSiteTotals(accumulated),
+    categories: toCategoryTotals(accumulated.categoryTotals, input.categories ?? []),
+    hours: toHourTotals(accumulated.hourTotals),
+    weekdays: toWeekdayTotals(accumulated.weekdayTotals),
+    siteOptions: toSiteOptions(input, accumulated.optionNames),
   };
 }

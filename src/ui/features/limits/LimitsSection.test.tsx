@@ -210,6 +210,8 @@ describe('LimitsSection usage', () => {
       focusedTab: null,
       openInterval: { hostname: 'facebook.com', startedAt: NOW - minutes(10) },
       idle: false,
+      locked: false,
+      windowFullscreen: false,
     });
     render(
       <LimitsSection
@@ -250,6 +252,8 @@ describe('LimitsSection usage', () => {
       focusedTab: null,
       openInterval: { hostname: 'facebook.com', startedAt: NOW - minutes(20) },
       idle: false,
+      locked: false,
+      windowFullscreen: false,
     });
 
     expect(await screen.findByText('20min of 1h')).toBeInTheDocument();

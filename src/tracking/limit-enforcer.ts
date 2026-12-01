@@ -30,12 +30,13 @@ export interface LimitEnforcer {
   syncAlarm(state: TrackingState, at: number, rules: readonly MonitoringRule[]): Promise<void>;
 }
 
+// Idle and window-state events are about the system or the window, not about a tab to screen.
 function tabOfEvent(event: TrackingEvent): ObservedTab | null {
-  return event.type === 'idle-state-changed' ? null : event.tab;
+  return 'tab' in event ? event.tab : null;
 }
 
 function withUnmonitoredTab(event: TrackingEvent, tab: ObservedTab): TrackingEvent {
-  if (event.type === 'idle-state-changed') return event;
+  if (!('tab' in event)) return event;
   return { ...event, tab: { ...tab, hostname: null } };
 }
 

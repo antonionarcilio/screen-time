@@ -56,8 +56,8 @@ function createEventApplier(dependencies: SessionTrackerDependencies) {
   const enforcer = createLimitEnforcer(dependencies.database);
   async function applyEvent(event: TrackingEvent, at: number): Promise<void> {
     const state = await loadTrackingState();
-    const { trackIncognito } = await settings.load();
-    const policy = { trackIncognito };
+    const { trackIncognito, countFullscreenAsActivity } = await settings.load();
+    const policy = { trackIncognito, countFullscreenAsActivity };
     const currentRules = await rules.load();
     // An exhausted site is redirected before trackSession runs, so no interval opens for it.
     const screened = await enforcer.screenEvent(state, event, at, currentRules, policy);

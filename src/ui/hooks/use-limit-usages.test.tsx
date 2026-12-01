@@ -86,6 +86,8 @@ describe('useLimitUsages: site limit', () => {
       focusedTab: null,
       openInterval: { hostname: 'm.facebook.com', startedAt: saoPauloAt(10) },
       idle: false,
+      locked: false,
+      windowFullscreen: false,
     });
 
     await expectUsage(view, limit.id, minutes(15));

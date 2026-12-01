@@ -4,10 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { buildBackupDocument, serializeBackupDocument } from '@/storage/backup-export';
 import { listCategories } from '@/storage/category-repository';
 import { listMonitoringRules } from '@/storage/monitoring-rule-repository';
+import { listLimits } from '@/storage/limit-store';
 import { loadSettings } from '@/storage/settings-repository';
 import { installEnglishTranslations } from '@/testing/install-translations';
 import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
-import { seedBackupData } from '@/testing/seed-backup-data';
+import { seedBackupData, seedBackupLimit } from '@/testing/seed-backup-data';
 import { DataSection } from './DataSection';
 
 const DAY = 86_400_000;
@@ -44,7 +45,8 @@ describe('DataSection export', () => {
     );
     const blob = createObjectUrl.mock.calls[0]![0];
     const exported = JSON.parse(await blob.text());
-    expect(exported.formatVersion).toBe(1);
+    expect(exported.formatVersion).toBe(2);
+    expect(exported.limits).toEqual([]);
     expect(exported.intervals).toHaveLength(2);
     expect(exported.monitoringRules[0].hostnamePattern).toBe('facebook.com');
     expect(exported.settings.idleThresholdSeconds).toBe(300);
@@ -196,4 +198,112 @@ describe('DataSection delete', () => {
       expect(await database.intervals.count()).toBe(2);
     },
   );
+});
+
+describe('DataSection backup with limits', () => {
+  async function exportedFileText(withLimit: boolean) {
+    const source = createMemoryScreenTimeDatabase();
+    await seedBackupData(source);
+    if (withLimit) await seedBackupLimit();
+    const text = serializeBackupDocument(await buildBackupDocument(source));
+    fakeBrowser.reset();
+    return text;
+  }
+
+  async function confirmReplace(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(
+      within(await screen.findByRole('group')).getByRole('button', { name: 'Replace all data' }),
+    );
+    await screen.findByRole('status');
+  }
+
+  it('exports the limits and no per-day overrides', async () => {
+    const { database, user } = renderSection();
+    await seedBackupData(database);
+    await seedBackupLimit();
+    const createObjectUrl = vi.fn<(blob: Blob) => string>(() => 'blob:backup');
+    URL.createObjectURL = createObjectUrl;
+    URL.revokeObjectURL = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    await user.click(screen.getByRole('button', { name: 'Export data' }));
+    await screen.findByRole('status');
+
+    const exported = JSON.parse(await createObjectUrl.mock.calls[0]![0].text());
+    expect(exported.formatVersion).toBe(2);
+    expect(exported.limits).toHaveLength(1);
+    expect(exported.limits[0]).toMatchObject({ allowanceMinutes: 45, mode: 'soft' });
+    expect(JSON.stringify(exported)).not.toMatch(/override/i);
+    click.mockRestore();
+  });
+
+  it('replaces the current limits with the limits of the file', async () => {
+    const text = await exportedFileText(true);
+    const { database, user } = renderSection();
+    await seedBackupData(database);
+    await seedBackupLimit();
+    const previous = await listLimits();
+
+    await chooseBackup(user, text);
+    await confirmReplace(user);
+
+    const restored = await listLimits();
+    expect(restored).toHaveLength(1);
+    expect(restored).not.toEqual(previous);
+  });
+
+  it('restores a previous-version backup and leaves no limits', async () => {
+    const text = JSON.stringify({
+      ...JSON.parse(await exportedFileText(false)),
+      formatVersion: 1,
+      limits: undefined,
+    });
+    const { database, user } = renderSection();
+    await seedBackupData(database);
+    await seedBackupLimit();
+
+    await chooseBackup(user, text);
+    await confirmReplace(user);
+
+    expect(await listLimits()).toEqual([]);
+    expect(await listMonitoringRules()).toHaveLength(1);
+  });
+
+  it.each([
+    [
+      'a bad allowance',
+      (limit: { allowanceMinutes: number }) => (limit.allowanceMinutes = 5000),
+      'got 5000, expected a whole number of minutes from 1 to 1440',
+    ],
+    [
+      'a dangling target',
+      (limit: { target: { id: string } }) => (limit.target.id = 'gone'),
+      'got monitored site id "gone", expected the id of a monitored site in this backup',
+    ],
+  ])('rejects a file with %s and changes nothing', async (_label, change, message) => {
+    const document = JSON.parse(await exportedFileText(true));
+    change(document.limits[0]);
+    const { database, user } = renderSection();
+    await seedBackupData(database);
+    await seedBackupLimit();
+    const before = await listLimits();
+
+    await chooseBackup(user, JSON.stringify(document));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(await listLimits()).toEqual(before);
+    expect(await database.intervals.count()).toBe(2);
+  });
+
+  it('rejects an unknown format version naming the supported ones', async () => {
+    const document = JSON.parse(await exportedFileText(true));
+    document.formatVersion = 9;
+    const { user } = renderSection();
+
+    await chooseBackup(user, JSON.stringify(document));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'got 9, expected one of the supported version numbers 1, 2',
+    );
+  });
 });

@@ -7,20 +7,20 @@ import {
 import { parseOrThrow } from '@/schemas/parse-or-throw';
 import { createMutationQueue } from './mutation-queue';
 
-const STORAGE_KEY = 'monitoringRules';
+export const MONITORING_RULES_STORAGE_KEY = 'monitoringRules';
 
 const enqueueMutation = createMutationQueue();
 
 /** Stored rules, validated on every read. An empty store means no rules yet. */
 export async function listMonitoringRules(): Promise<MonitoringRule[]> {
-  const stored = await readLocalValue(STORAGE_KEY);
+  const stored = await readLocalValue(MONITORING_RULES_STORAGE_KEY);
   if (stored === undefined) return [];
   return parseOrThrow(monitoringRuleListSchema, stored, 'stored monitoring rules');
 }
 
 async function saveRules(rules: readonly MonitoringRule[]): Promise<void> {
   const validRules = parseOrThrow(monitoringRuleListSchema, rules, 'monitoring rules to save');
-  await writeLocalValue(STORAGE_KEY, validRules);
+  await writeLocalValue(MONITORING_RULES_STORAGE_KEY, validRules);
 }
 
 function requireRule(rules: readonly MonitoringRule[], ruleId: string): MonitoringRule {
@@ -86,5 +86,5 @@ export function removeMonitoringRule(ruleId: string): Promise<void> {
 
 /** Subscribes to rule changes from any extension context. Returns the unsubscribe function. */
 export function onMonitoringRulesChanged(listener: () => void): () => void {
-  return onLocalValueChanged(STORAGE_KEY, listener);
+  return onLocalValueChanged(MONITORING_RULES_STORAGE_KEY, listener);
 }

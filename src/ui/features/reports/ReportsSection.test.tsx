@@ -207,10 +207,14 @@ describe('ReportsSection', () => {
       within(row)
         .getAllByRole('cell')
         .map((cell) => cell.textContent);
-    expect(within(table).getAllByRole('row').slice(1).map(cellsOf)).toEqual([
-      ['Social', '1h', '75%'],
-      ['Uncategorized', '20min', '25%'],
-    ]);
+    // The table can appear before the live query has delivered both intervals, so the rows are
+    // awaited instead of read once (this was the intermittent failure under a loaded machine).
+    await waitFor(() =>
+      expect(within(table).getAllByRole('row').slice(1).map(cellsOf)).toEqual([
+        ['Social', '1h', '75%'],
+        ['Uncategorized', '20min', '25%'],
+      ]),
+    );
 
     await updateCategory(social.id, { name: 'Networks', color: '#4f46e5' });
     expect(await within(table).findByRole('cell', { name: 'Networks' })).toBeInTheDocument();

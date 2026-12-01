@@ -29,3 +29,18 @@ export function onLocalValueChanged(key: string, listener: () => void): () => vo
   browser.storage.onChanged.addListener(onChanged);
   return () => browser.storage.onChanged.removeListener(onChanged);
 }
+
+/**
+ * Writes several keys in one `storage.local.set` call, which the browser applies as a single
+ * operation: either all keys change or none does.
+ *
+ * @example await writeLocalValues({ categories: [], settings: {} })
+ */
+export async function writeLocalValues(entries: Record<string, unknown>): Promise<void> {
+  await browser.storage.local.set(entries);
+}
+
+/** Removes keys from extension local storage; keys that do not exist are ignored. */
+export async function removeLocalValues(keys: string[]): Promise<void> {
+  await browser.storage.local.remove(keys);
+}

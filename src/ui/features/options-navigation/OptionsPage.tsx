@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { translate } from '@/platform/translate';
 import { CategoriesSection } from '@/ui/features/categories/CategoriesSection';
 import { MonitoredSitesSection } from '@/ui/features/monitored-sites/MonitoredSitesSection';
+import { DataSection } from '@/ui/features/data/DataSection';
 import { SettingsSection } from '@/ui/features/settings/SettingsSection';
 import { ReportsSection } from '@/ui/features/reports/ReportsSection';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/components/ui/tabs';
@@ -34,6 +35,11 @@ const SECTION_TABS: SectionTab[] = [
     value: 'settings',
     labelMessageName: 'optionsTabSettings',
     render: () => <SettingsSection />,
+  },
+  {
+    value: 'data',
+    labelMessageName: 'optionsTabData',
+    render: (database) => <DataSection database={database} />,
   },
 ];
 

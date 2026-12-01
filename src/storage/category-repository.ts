@@ -3,20 +3,20 @@ import { categoryDraftSchema, categoryListSchema, type Category } from '@/schema
 import { parseOrThrow } from '@/schemas/parse-or-throw';
 import { createMutationQueue } from './mutation-queue';
 
-const STORAGE_KEY = 'categories';
+export const CATEGORIES_STORAGE_KEY = 'categories';
 
 const enqueueMutation = createMutationQueue();
 
 /** Stored categories, validated on every read. An empty store means no categories yet. */
 export async function listCategories(): Promise<Category[]> {
-  const stored = await readLocalValue(STORAGE_KEY);
+  const stored = await readLocalValue(CATEGORIES_STORAGE_KEY);
   if (stored === undefined) return [];
   return parseOrThrow(categoryListSchema, stored, 'stored categories');
 }
 
 async function saveCategories(categories: readonly Category[]): Promise<void> {
   const validCategories = parseOrThrow(categoryListSchema, categories, 'categories to save');
-  await writeLocalValue(STORAGE_KEY, validCategories);
+  await writeLocalValue(CATEGORIES_STORAGE_KEY, validCategories);
 }
 
 function requireCategory(categories: readonly Category[], categoryId: string): Category {
@@ -74,5 +74,5 @@ export function removeCategory(categoryId: string): Promise<void> {
 
 /** Subscribes to category changes from any extension context. Returns the unsubscribe function. */
 export function onCategoriesChanged(listener: () => void): () => void {
-  return onLocalValueChanged(STORAGE_KEY, listener);
+  return onLocalValueChanged(CATEGORIES_STORAGE_KEY, listener);
 }

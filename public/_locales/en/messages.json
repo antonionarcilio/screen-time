@@ -469,5 +469,65 @@
   },
   "reportsColumnCategory": {
     "message": "Category"
+  },
+  "reportsHourChartTitle": {
+    "message": "Time by hour of day"
+  },
+  "reportsWeekdayChartTitle": {
+    "message": "Time by day of week"
+  },
+  "reportsSiteShareTitle": {
+    "message": "Share by site"
+  },
+  "reportsCategoryShareTitle": {
+    "message": "Share by category"
+  },
+  "reportsShareOther": {
+    "message": "Other"
+  },
+  "reportsFiltersLabel": {
+    "message": "Filters"
+  },
+  "reportsFilterSite": {
+    "message": "Site"
+  },
+  "reportsFilterCategory": {
+    "message": "Category"
+  },
+  "reportsFilterAll": {
+    "message": "All"
+  },
+  "reportsFilterWeekdays": {
+    "message": "Days of the week"
+  },
+  "reportsFiltersClear": {
+    "message": "Clear filters"
+  },
+  "reportsEmptyFiltered": {
+    "message": "No time matches these filters in this range. Clear a filter or pick another range."
+  },
+  "reportsSiteSearch": {
+    "message": "Search sites"
+  },
+  "reportsWeekdaySunday": {
+    "message": "Sun"
+  },
+  "reportsWeekdayMonday": {
+    "message": "Mon"
+  },
+  "reportsWeekdayTuesday": {
+    "message": "Tue"
+  },
+  "reportsWeekdayWednesday": {
+    "message": "Wed"
+  },
+  "reportsWeekdayThursday": {
+    "message": "Thu"
+  },
+  "reportsWeekdayFriday": {
+    "message": "Fri"
+  },
+  "reportsWeekdaySaturday": {
+    "message": "Sat"
   }
 }

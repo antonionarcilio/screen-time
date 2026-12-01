@@ -6,9 +6,9 @@ import {
   type ReportRangeSelection,
 } from '@/core/reporting/report-range';
 import { translate } from '@/platform/translate';
-import { Button } from '@/ui/components/ui/button';
 import { Input } from '@/ui/components/ui/input';
 import { Label } from '@/ui/components/ui/label';
+import { ChoiceButton } from './ChoiceButton';
 
 const PRESETS: { kind: ReportRangePreset; messageName: string }[] = [
   { kind: 'today', messageName: 'reportsRangeToday' },
@@ -93,18 +93,6 @@ function InvalidRangeMessage({ days }: { days: ReportRange }) {
     <p role="alert" className="text-destructive text-sm">
       {translate('reportsCustomInvalid', [days.firstDay, days.lastDay])}
     </p>
-  );
-}
-
-function ChoiceButton(props: { pressed: boolean; label: string; onClick: () => void }) {
-  return (
-    <Button
-      variant={props.pressed ? 'default' : 'outline'}
-      aria-pressed={props.pressed}
-      onClick={props.onClick}
-    >
-      {props.label}
-    </Button>
   );
 }
 

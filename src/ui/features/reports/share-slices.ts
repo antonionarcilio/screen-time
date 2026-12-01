@@ -1,0 +1,60 @@
+import type { CategoryTotal, SiteTotal } from '@/core/reporting/range-report';
+import { translate } from '@/platform/translate';
+
+export interface ShareSlice {
+  key: string;
+  label: string;
+  /** Any CSS color, including `var(--chart-1)`. */
+  color: string;
+  totalMilliseconds: number;
+}
+
+// More slices than this make a pie unreadable, so the tail is folded into "Other".
+const MAX_SITE_SLICES = 6;
+const SITE_COLORS = [
+  'var(--chart-1)',
+  'var(--chart-2)',
+  'var(--chart-3)',
+  'var(--chart-4)',
+  'var(--chart-5)',
+];
+const NEUTRAL_COLOR = 'var(--muted-foreground)';
+// Not a valid category id (ids are UUIDs), so it never collides with a real category's key.
+const UNCATEGORIZED_KEY = 'uncategorized';
+const OTHER_KEY = 'other';
+
+function foldTail(slices: ShareSlice[]): ShareSlice[] {
+  if (slices.length <= MAX_SITE_SLICES) return slices;
+  const head = slices.slice(0, MAX_SITE_SLICES - 1);
+  const tailTotal = slices
+    .slice(MAX_SITE_SLICES - 1)
+    .reduce((sum, slice) => sum + slice.totalMilliseconds, 0);
+  const other = {
+    key: OTHER_KEY,
+    label: translate('reportsShareOther'),
+    color: NEUTRAL_COLOR,
+    totalMilliseconds: tailTotal,
+  };
+  return [...head, other];
+}
+
+/** Largest sites with a color each; the smallest are summed into one "Other" slice. */
+export function toSiteSlices(sites: readonly SiteTotal[]): ShareSlice[] {
+  const slices = sites.map((site, index) => ({
+    key: site.siteKey,
+    label: site.displayName,
+    color: SITE_COLORS[index % SITE_COLORS.length] ?? NEUTRAL_COLOR,
+    totalMilliseconds: site.totalMilliseconds,
+  }));
+  return foldTail(slices);
+}
+
+/** One slice per category in its own color; uncategorized time is a neutral "Uncategorized" slice. */
+export function toCategorySlices(categories: readonly CategoryTotal[]): ShareSlice[] {
+  return categories.map((category) => ({
+    key: category.categoryId ?? UNCATEGORIZED_KEY,
+    label: category.name ?? translate('categoryUncategorized'),
+    color: category.color ?? NEUTRAL_COLOR,
+    totalMilliseconds: category.totalMilliseconds,
+  }));
+}

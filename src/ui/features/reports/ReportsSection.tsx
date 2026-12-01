@@ -1,7 +1,12 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { translateDuration } from '@/ui/lib/translate-duration';
 import { resolveReportRange, type ReportRangeSelection } from '@/core/reporting/report-range';
-import type { RangeReport } from '@/core/reporting/range-report';
+import type { RangeReport, SiteOption } from '@/core/reporting/range-report';
+import {
+  hasActiveFilters,
+  NO_REPORT_FILTERS,
+  type ReportFilters,
+} from '@/core/reporting/report-filters';
 import { translate } from '@/platform/translate';
 import type { ScreenTimeDatabase } from '@/storage/database';
 import { openScreenTimeDatabase } from '@/storage/database';
@@ -10,6 +15,11 @@ import { readyCategories, useCategories } from '@/ui/hooks/use-categories';
 import { useMonitoringRules } from '@/ui/hooks/use-monitoring-rules';
 import { CategoryTable } from './CategoryTable';
 import { DailyChart } from './DailyChart';
+import { HourOfDayChart } from './HourOfDayChart';
+import { ReportFilterBar } from './ReportFilterBar';
+import { ShareChart } from './ShareChart';
+import { toCategorySlices, toSiteSlices, type ShareSlice } from './share-slices';
+import { WeekdayChart } from './WeekdayChart';
 import { RangePicker } from './RangePicker';
 import { SiteTable } from './SiteTable';
 import { useOpenIntervalClock } from './use-open-interval-clock';
@@ -42,13 +52,60 @@ function ReportTotal({ totalMilliseconds }: { totalMilliseconds: number }) {
   );
 }
 
+function ReportCharts({ report }: { report: RangeReport }) {
+  return (
+    <>
+      <TitledSection id="reports-chart-title" title={translate('reportsChartTitle')}>
+        <DailyChart days={report.days} />
+      </TitledSection>
+      <TitledSection id="reports-hour-title" title={translate('reportsHourChartTitle')}>
+        <HourOfDayChart hours={report.hours} />
+      </TitledSection>
+      <TitledSection id="reports-weekday-title" title={translate('reportsWeekdayChartTitle')}>
+        <WeekdayChart weekdays={report.weekdays} />
+      </TitledSection>
+    </>
+  );
+}
+
+function ShareSection(props: { id: string; title: string; slices: ShareSlice[]; total: number }) {
+  return (
+    <TitledSection id={props.id} title={props.title}>
+      <ShareChart
+        slices={props.slices}
+        totalMilliseconds={props.total}
+        accessibleName={props.title}
+      />
+    </TitledSection>
+  );
+}
+
+function ReportShareCharts({ report }: { report: RangeReport }) {
+  const total = report.totalMilliseconds;
+  return (
+    <>
+      <ShareSection
+        id="reports-site-share-title"
+        title={translate('reportsSiteShareTitle')}
+        slices={toSiteSlices(report.sites)}
+        total={total}
+      />
+      <ShareSection
+        id="reports-category-share-title"
+        title={translate('reportsCategoryShareTitle')}
+        slices={toCategorySlices(report.categories)}
+        total={total}
+      />
+    </>
+  );
+}
+
 function ReportContent({ report }: { report: RangeReport }) {
   return (
     <>
       <ReportTotal totalMilliseconds={report.totalMilliseconds} />
-      <TitledSection id="reports-chart-title" title={translate('reportsChartTitle')}>
-        <DailyChart days={report.days} />
-      </TitledSection>
+      <ReportCharts report={report} />
+      <ReportShareCharts report={report} />
       <TitledSection id="reports-categories-title" title={translate('reportsCategoriesTitle')}>
         <CategoryTable
           categories={report.categories}
@@ -62,7 +119,8 @@ function ReportContent({ report }: { report: RangeReport }) {
   );
 }
 
-function ReportBody({ state }: { state: RangeReportState }) {
+function ReportBody(props: { state: RangeReportState; filtersActive: boolean }) {
+  const { state } = props;
   if (state.status === 'loading') return <p>{translate('reportsLoading')}</p>;
   if (state.status === 'failed') {
     return (
@@ -72,7 +130,8 @@ function ReportBody({ state }: { state: RangeReportState }) {
     );
   }
   if (state.report.totalMilliseconds === 0) {
-    return <p className="text-muted-foreground text-sm">{translate('reportsEmpty')}</p>;
+    const emptyMessage = props.filtersActive ? 'reportsEmptyFiltered' : 'reportsEmpty';
+    return <p className="text-muted-foreground text-sm">{translate(emptyMessage)}</p>;
   }
   return <ReportContent report={state.report} />;
 }
@@ -85,6 +144,7 @@ function useReportContext(props: ReportsSectionProps) {
   const database = useDefaultDatabase(props.database);
   const timeZone = props.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   const [selection, setSelection] = useState<ReportRangeSelection>({ kind: 'last7Days' });
+  const [filters, setFilters] = useState<ReportFilters>(NO_REPORT_FILTERS);
   const rulesState = useMonitoringRules();
   const clock = useOpenIntervalClock();
   const range = resolveReportRange(selection, clock.nowMilliseconds, timeZone);
@@ -94,14 +154,39 @@ function useReportContext(props: ReportsSectionProps) {
   );
   const categoriesState = useCategories();
   const categories = readyCategories(categoriesState);
-  const state = useRangeReport({ database, rules, categories, range, timeZone, clock });
+  const state = useRangeReport({ database, rules, categories, filters, range, timeZone, clock });
   const loading = rulesState.status === 'loading' || categoriesState.status === 'loading';
-  return { selection, setSelection, range, state, rulesLoading: loading };
+  return { selection, setSelection, filters, setFilters, categories, range, state, loading };
 }
 
-/** Options page section: pick a date range, see time per day (chart), per category and per site (tables). */
+function readSiteOptions(state: RangeReportState): SiteOption[] {
+  return state.status === 'ready' ? state.report.siteOptions : [];
+}
+
+type ReportContext = ReturnType<typeof useReportContext>;
+
+function ReportControls({ context, state }: { context: ReportContext; state: RangeReportState }) {
+  return (
+    <>
+      <RangePicker
+        selection={context.selection}
+        currentDays={context.range}
+        onSelect={context.setSelection}
+      />
+      <ReportFilterBar
+        filters={context.filters}
+        onChange={context.setFilters}
+        siteOptions={readSiteOptions(state)}
+        categories={context.categories}
+      />
+    </>
+  );
+}
+
+/** Options page section: pick a date range and filters, see time per day, hour, weekday, category and site. */
 export function ReportsSection(props: ReportsSectionProps) {
-  const { selection, setSelection, range, state, rulesLoading } = useReportContext(props);
+  const context = useReportContext(props);
+  const state: RangeReportState = context.loading ? { status: 'loading' } : context.state;
   return (
     <Card>
       <CardHeader>
@@ -109,8 +194,8 @@ export function ReportsSection(props: ReportsSectionProps) {
         <CardDescription>{translate('reportsDescription')}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
-        <RangePicker selection={selection} currentDays={range} onSelect={setSelection} />
-        <ReportBody state={rulesLoading ? { status: 'loading' } : state} />
+        <ReportControls context={context} state={state} />
+        <ReportBody state={state} filtersActive={hasActiveFilters(context.filters)} />
       </CardContent>
     </Card>
   );

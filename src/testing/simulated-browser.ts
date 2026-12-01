@@ -5,6 +5,7 @@ interface SimulatedTab {
   windowId: number;
   url: string;
   incognito: boolean;
+  audible: boolean;
 }
 
 interface SimulatedWindow {
@@ -18,15 +19,27 @@ interface BrowserModel {
   tabs: Map<number, SimulatedTab>;
   focusedWindowId: number | null;
   nextId: number;
+  inactiveSeconds: number;
+  screenLocked: boolean;
+  detectionIntervalSeconds: number;
 }
+
+type IdleState = 'active' | 'idle' | 'locked';
 
 export interface SimulatedBrowser {
   openWindow(options?: { incognito?: boolean }): number;
   /** Opens a tab in a window; it becomes the window's active tab only through `activateTab`. */
-  openTab(windowId: number, url: string): number;
+  openTab(windowId: number, url: string, options?: { audible?: boolean }): number;
   focusWindow(windowId: number | null): Promise<void>;
   activateTab(tabId: number): Promise<void>;
   navigate(tabId: number, url: string): Promise<void>;
+  /** The user has had no input for this long; reports `idle` once it reaches the threshold. */
+  userInactiveFor(seconds: number): Promise<void>;
+  userActive(): Promise<void>;
+  lockScreen(): Promise<void>;
+  unlockScreen(): Promise<void>;
+  /** The idle threshold the extension last asked the browser to use, in seconds. */
+  idleDetectionInterval(): number;
 }
 
 function describeTab(model: BrowserModel, tab: SimulatedTab) {
@@ -54,6 +67,65 @@ function installReads(model: BrowserModel): void {
     }))) as never;
 }
 
+function computeIdleState(model: BrowserModel, thresholdSeconds: number): IdleState {
+  if (model.screenLocked) return 'locked';
+  return model.inactiveSeconds >= thresholdSeconds ? 'idle' : 'active';
+}
+
+type IdleListener = (state: IdleState) => unknown;
+
+// The fake browser leaves idle.onStateChanged unimplemented, so this installs a minimal event.
+function installIdleEvent(): { trigger: IdleListener } {
+  const listeners = new Set<IdleListener>();
+  // Typed read-only by the browser typings; the fake browser object itself is plain and writable.
+  (fakeBrowser.idle as { onStateChanged: unknown }).onStateChanged = {
+    addListener: (listener: IdleListener) => void listeners.add(listener),
+    removeListener: (listener: IdleListener) => void listeners.delete(listener),
+    hasListener: (listener: IdleListener) => listeners.has(listener),
+  };
+  return {
+    trigger: async (state) =>
+      void (await Promise.all([...listeners].map((listener) => listener(state)))),
+  };
+}
+
+// The browser only fires `onStateChanged` when the state under its current threshold changes.
+function installIdle(model: BrowserModel): { trigger: IdleListener } {
+  fakeBrowser.idle.queryState = (async (thresholdSeconds: number) =>
+    computeIdleState(model, thresholdSeconds)) as never;
+  fakeBrowser.idle.setDetectionInterval = ((thresholdSeconds: number) => {
+    model.detectionIntervalSeconds = thresholdSeconds;
+  }) as never;
+  return installIdleEvent();
+}
+
+// Applies one change to the model and fires the event only if the reported state changed.
+function createIdleChanger(model: BrowserModel, idleEvent: { trigger: IdleListener }) {
+  return async (update: () => void) => {
+    const before = computeIdleState(model, model.detectionIntervalSeconds);
+    update();
+    const after = computeIdleState(model, model.detectionIntervalSeconds);
+    if (after !== before) await idleEvent.trigger(after);
+  };
+}
+
+function createIdleActions(
+  model: BrowserModel,
+  idleEvent: { trigger: IdleListener },
+): Pick<
+  SimulatedBrowser,
+  'userInactiveFor' | 'userActive' | 'lockScreen' | 'unlockScreen' | 'idleDetectionInterval'
+> {
+  const change = createIdleChanger(model, idleEvent);
+  return {
+    userInactiveFor: (seconds) => change(() => void (model.inactiveSeconds = seconds)),
+    userActive: () => change(() => void (model.inactiveSeconds = 0)),
+    lockScreen: () => change(() => void (model.screenLocked = true)),
+    unlockScreen: () => change(() => void (model.screenLocked = false)),
+    idleDetectionInterval: () => model.detectionIntervalSeconds,
+  };
+}
+
 function createLayoutActions(
   model: BrowserModel,
 ): Pick<SimulatedBrowser, 'openWindow' | 'openTab'> {
@@ -63,10 +135,10 @@ function createLayoutActions(
       model.windows.set(id, { id, incognito, activeTabId: undefined });
       return id;
     },
-    openTab(windowId, url) {
+    openTab(windowId, url, { audible = false } = {}) {
       const id = model.nextId++;
       const incognito = model.windows.get(windowId)?.incognito ?? false;
-      model.tabs.set(id, { id, windowId, url, incognito });
+      model.tabs.set(id, { id, windowId, url, incognito, audible });
       return id;
     },
   };
@@ -106,7 +178,15 @@ export function createSimulatedBrowser(): SimulatedBrowser {
     tabs: new Map(),
     focusedWindowId: null,
     nextId: 1,
+    inactiveSeconds: 0,
+    screenLocked: false,
+    detectionIntervalSeconds: 60,
   };
   installReads(model);
-  return { ...createLayoutActions(model), ...createEventActions(model) };
+  const idleEvent = installIdle(model);
+  return {
+    ...createLayoutActions(model),
+    ...createEventActions(model),
+    ...createIdleActions(model, idleEvent),
+  };
 }

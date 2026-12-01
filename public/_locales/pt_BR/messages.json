@@ -170,5 +170,64 @@
   },
   "durationLessThanOneMinute": {
     "message": "<1 min"
+  },
+  "settingsTitle": {
+    "message": "Configurações"
+  },
+  "settingsDescription": {
+    "message": "Preferências que mudam como o tempo é medido."
+  },
+  "settingsIdleThresholdLabel": {
+    "message": "Limite de inatividade (segundos)"
+  },
+  "settingsIdleThresholdHelp": {
+    "message": "O tempo deixa de contar após essa quantidade de segundos sem teclado ou mouse, e enquanto a tela estiver bloqueada, mesmo com mídia tocando. Mínimo $MINIMUM$, padrão $DEFAULT$.",
+    "placeholders": {
+      "minimum": {
+        "content": "$1"
+      },
+      "default": {
+        "content": "$2"
+      }
+    }
+  },
+  "settingsSaveButton": {
+    "message": "Salvar"
+  },
+  "settingsSaved": {
+    "message": "Configurações salvas."
+  },
+  "settingsLoading": {
+    "message": "Carregando suas configurações..."
+  },
+  "settingsLoadFailed": {
+    "message": "Não foi possível ler suas configurações: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsSaveFailed": {
+    "message": "Não foi possível salvar suas configurações: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsErrorIdleThresholdInvalid": {
+    "message": "\"$VALUE$\" não é um limite de inatividade válido. Use um número inteiro de segundos de $MINIMUM$ a $MAXIMUM$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      },
+      "minimum": {
+        "content": "$2"
+      },
+      "maximum": {
+        "content": "$3"
+      }
+    }
   }
 }

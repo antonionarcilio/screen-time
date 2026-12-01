@@ -769,5 +769,190 @@
   },
   "errorBoundaryReload": {
     "message": "Recarregar página"
+  },
+  "optionsTabLimits": {
+    "message": "Limites"
+  },
+  "limitsTitle": {
+    "message": "Limites diários"
+  },
+  "limitsDescription": {
+    "message": "Defina um orçamento diário de tempo para um site monitorado ou uma categoria. O limite de um site conta o site e seus subdomínios; o de uma categoria conta todos os sites da categoria. O dia vai de meia-noite a meia-noite. Por enquanto os limites só mostram seu uso: nada é bloqueado ainda."
+  },
+  "limitsLoading": {
+    "message": "Carregando limites..."
+  },
+  "limitsLoadFailed": {
+    "message": "Não foi possível ler seus limites: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsEmpty": {
+    "message": "Nenhum limite ainda. Escolha um site ou uma categoria acima e defina um tempo diário."
+  },
+  "limitsNoTargets": {
+    "message": "Adicione antes um site monitorado ou uma categoria: um limite precisa de algo a que se aplicar."
+  },
+  "limitsTargetLabel": {
+    "message": "Site ou categoria"
+  },
+  "limitsTargetPlaceholder": {
+    "message": "Escolha um site ou uma categoria"
+  },
+  "limitsTargetSitesGroup": {
+    "message": "Sites monitorados"
+  },
+  "limitsTargetCategoriesGroup": {
+    "message": "Categorias"
+  },
+  "limitsAllowanceLabel": {
+    "message": "Tempo diário (minutos)"
+  },
+  "limitsAllowancePlaceholder": {
+    "message": "60"
+  },
+  "limitsModeLabel": {
+    "message": "Tipo de bloqueio"
+  },
+  "limitsModeSoft": {
+    "message": "Flexível"
+  },
+  "limitsModeHard": {
+    "message": "Rígido"
+  },
+  "limitsExtraLabel": {
+    "message": "Minutos extras (flexível)"
+  },
+  "limitsAddButton": {
+    "message": "Adicionar limite"
+  },
+  "limitsSaveButton": {
+    "message": "Salvar"
+  },
+  "limitsCancelButton": {
+    "message": "Cancelar"
+  },
+  "limitsEditButton": {
+    "message": "Editar"
+  },
+  "limitsRemoveButton": {
+    "message": "Remover"
+  },
+  "limitsEditAction": {
+    "message": "Editar limite de $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsRemoveAction": {
+    "message": "Remover limite de $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsToggleAction": {
+    "message": "Limite de $NAME$ ativo",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsColumnTarget": {
+    "message": "Site ou categoria"
+  },
+  "limitsColumnAllowance": {
+    "message": "Tempo diário"
+  },
+  "limitsColumnMode": {
+    "message": "Tipo"
+  },
+  "limitsColumnExtra": {
+    "message": "Extra"
+  },
+  "limitsColumnUsage": {
+    "message": "Hoje"
+  },
+  "limitsColumnEnabled": {
+    "message": "Ativo"
+  },
+  "limitsColumnActions": {
+    "message": "Ações"
+  },
+  "limitsUsage": {
+    "message": "$USED$ de $ALLOWED$",
+    "placeholders": {
+      "used": {
+        "content": "$1"
+      },
+      "allowed": {
+        "content": "$2"
+      }
+    }
+  },
+  "limitsExhaustedMarker": {
+    "message": "Esgotado"
+  },
+  "limitsPausedMarker": {
+    "message": "Pausado"
+  },
+  "limitsTargetMissing": {
+    "message": "(removido)"
+  },
+  "limitsErrorTargetMissing": {
+    "message": "Escolha o site ou a categoria a que este limite se aplica."
+  },
+  "limitsErrorTargetDuplicate": {
+    "message": "$NAME$ já tem um limite. Edite esse: há um limite por site ou categoria.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsErrorAllowanceInvalid": {
+    "message": "\"$TYPED$\" não é um tempo diário válido. Informe um número inteiro de minutos de 1 a 1440.",
+    "placeholders": {
+      "typed": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsErrorExtraInvalid": {
+    "message": "\"$TYPED$\" não é válido para os minutos extras. Informe um número inteiro de minutos de 1 a 120.",
+    "placeholders": {
+      "typed": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsSaveFailed": {
+    "message": "Não foi possível salvar o limite: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsRemoveTargetConfirm": {
+    "message": "Remover com os limites"
+  },
+  "limitsRemoveTarget": {
+    "message": "Remover $NAME$ também removerá os limites dele: $COUNT$. Continuar?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
   }
 }

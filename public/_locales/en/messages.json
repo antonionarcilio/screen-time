@@ -120,6 +120,57 @@
       }
     }
   },
+  "popupOpenFullPage": {
+    "message": "Open full page"
+  },
+  "popupTotalLabel": {
+    "message": "Monitored time today"
+  },
+  "popupTopSitesTitle": {
+    "message": "Top sites today"
+  },
+  "popupEmptyNoRules": {
+    "message": "No sites are monitored yet. Add the site you are on to start measuring."
+  },
+  "popupEmptyNoData": {
+    "message": "Nothing recorded yet today. Time shows up here as you use your monitored sites."
+  },
+  "popupAddCurrentSite": {
+    "message": "Monitor $HOSTNAME$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupAddCurrentSiteFailed": {
+    "message": "Could not add $HOSTNAME$: $DETAIL$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLoadFailed": {
+    "message": "Could not load today's time: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "durationHourUnit": {
+    "message": "h"
+  },
+  "durationMinuteUnit": {
+    "message": "min"
+  },
+  "durationLessThanOneMinute": {
+    "message": "<1 min"
+  },
   "settingsTitle": {
     "message": "Settings"
   },

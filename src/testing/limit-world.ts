@@ -1,3 +1,5 @@
+import { localDayOf } from '@/core/reporting/time-zone-days';
+import { recordLimitOverride } from '@/storage/limit-override-repository';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { listMonitoringRules } from '@/storage/monitoring-rule-repository';
 import { addLimit, setLimitEnabled, updateLimit } from '@/storage/limit-repository';
@@ -46,3 +48,17 @@ export function expectedBlockPageUrl(limitId: string, originalAddress: string): 
 
 export type LimitWorld = TrackingWorld;
 export { createTrackingWorld };
+
+/** The local day key the fake clock is on, read in UTC like the seam 1 tests pin the time zone. */
+export function todayKeyOf(world: LimitWorld): string {
+  return localDayOf(world.clock.now(), 'UTC');
+}
+
+/** What the block page does when the user picks an exit: records it for the world's today. */
+export function takeExit(
+  world: LimitWorld,
+  limitId: string,
+  kind: 'extra-minutes' | 'ignore-for-today',
+) {
+  return recordLimitOverride({ limitId, day: todayKeyOf(world), kind });
+}

@@ -1,18 +1,32 @@
 import {
-  applicableSiteLimits,
+  applicableLimits,
   decideLimitEnforcement,
+  effectiveAllowanceMilliseconds,
   type EnforcementDecision,
   type LimitStanding,
 } from '@/core/limits/limit-enforcement';
-import { limitDayBounds, usageTodayForLimit } from '@/core/limits/limit-usage';
+import {
+  extraMinutesGrantedToday,
+  isIgnoredToday,
+  type OverrideRecord,
+} from '@/core/limits/limit-overrides';
+import {
+  exhaustionInstantToday,
+  limitDayBounds,
+  usageTodayForLimit,
+  type LimitUsageInput,
+} from '@/core/limits/limit-usage';
+import { localDayOf } from '@/core/reporting/time-zone-days';
 import { readLocalTimeZone } from '@/platform/time-zone';
 import type { StoredInterval } from '@/schemas/interval';
 import type { Limit } from '@/schemas/limit';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
 import type { OpenInterval } from '@/schemas/tracking-state';
 import type { ScreenTimeDatabase } from '@/storage/database';
+import { listCategories } from '@/storage/category-repository';
 import { listIntervalsInRange } from '@/storage/interval-repository';
 import { listLimits } from '@/storage/limit-repository';
+import { listOverridesOfDay } from '@/storage/limit-override-repository';
 
 export interface LimitDecisionRequest {
   database: ScreenTimeDatabase;
@@ -25,39 +39,66 @@ export interface LimitDecisionRequest {
 
 const NOTHING_TO_ENFORCE: EnforcementDecision = { action: 'allow', exhaustsAt: null };
 
-// Extension point: soft overrides (a later issue) will read the minutes granted today per limit.
-const EXTRA_MINUTES_GRANTED_TODAY = 0;
+interface UsageSources {
+  request: LimitDecisionRequest;
+  intervals: readonly StoredInterval[];
+  categoryIds: readonly string[];
+  timeZone: string;
+  overrides: readonly OverrideRecord[];
+}
 
-function standingOf(
-  request: LimitDecisionRequest,
-  limit: Limit,
-  intervals: readonly StoredInterval[],
-  timeZone: string,
-): LimitStanding {
+function usageInputOf(sources: UsageSources, limit: Limit): LimitUsageInput {
+  const { request } = sources;
   return {
     limit,
-    // Site limits resolve through the rule alone; category ids join in with category limits.
-    usageMilliseconds: usageTodayForLimit({
-      limit,
-      rules: request.rules,
-      categoryIds: [],
-      intervals,
-      openInterval: request.openInterval,
-      now: request.now,
-      timeZone,
-    }),
-    extraMinutes: EXTRA_MINUTES_GRANTED_TODAY,
+    rules: request.rules,
+    categoryIds: sources.categoryIds,
+    intervals: sources.intervals,
+    openInterval: request.openInterval,
+    now: request.now,
+    timeZone: sources.timeZone,
   };
+}
+
+function standingOf(sources: UsageSources, limit: Limit): LimitStanding {
+  const usageInput = usageInputOf(sources, limit);
+  const today = localDayOf(usageInput.now, usageInput.timeZone);
+  const standing = {
+    limit,
+    usageMilliseconds: usageTodayForLimit(usageInput),
+    // Extra minutes already granted today lift the allowance; exhaustedAt is computed against it.
+    extraMinutes: extraMinutesGrantedToday(sources.overrides, limit, today),
+    exhaustedAt: null,
+  };
+  const allowance = effectiveAllowanceMilliseconds(standing);
+  return { ...standing, exhaustedAt: exhaustionInstantToday(usageInput, allowance) };
 }
 
 async function readStandings(
   request: LimitDecisionRequest,
   applicable: readonly Limit[],
-  timeZone: string,
+  context: {
+    categoryIds: readonly string[];
+    timeZone: string;
+    overrides: readonly OverrideRecord[];
+  },
 ): Promise<LimitStanding[]> {
-  const { start, end } = limitDayBounds(request.now, timeZone);
+  const { start, end } = limitDayBounds(request.now, context.timeZone);
   const intervals = await listIntervalsInRange(request.database, start, end);
-  return applicable.map((limit) => standingOf(request, limit, intervals, timeZone));
+  const sources = { request, intervals, ...context };
+  return applicable.map((limit) => standingOf(sources, limit));
+}
+
+// "Ignore for today" takes a limit out of enforcement until midnight; it is dropped here, before
+// usage is even read, so the pure decision never has to know about it.
+function limitsStillEnforced(
+  request: LimitDecisionRequest,
+  limits: readonly Limit[],
+  context: { categoryIds: readonly string[]; records: readonly OverrideRecord[]; today: string },
+): Limit[] {
+  return applicableLimits(request.hostname, limits, request.rules, context.categoryIds).filter(
+    (limit) => !isIgnoredToday(context.records, limit.id, context.today),
+  );
 }
 
 /** The decision plus the standings it was taken from, so callers can show how close each limit is. */
@@ -76,10 +117,17 @@ export interface LimitAssessment {
  * @example const { decision, standings } = await readLimitAssessment({ database, hostname, rules, openInterval, now })
  */
 export async function readLimitAssessment(request: LimitDecisionRequest): Promise<LimitAssessment> {
-  const applicable = applicableSiteLimits(request.hostname, await listLimits(), request.rules);
-  if (applicable.length === 0) return { decision: NOTHING_TO_ENFORCE, standings: [] };
   const timeZone = readLocalTimeZone();
-  const standings = await readStandings(request, applicable, timeZone);
+  const today = localDayOf(request.now, timeZone);
+  const categoryIds = (await listCategories()).map((category) => category.id);
+  const [limits, records] = await Promise.all([listLimits(), listOverridesOfDay(today)]);
+  const applicable = limitsStillEnforced(request, limits, { categoryIds, records, today });
+  if (applicable.length === 0) return { decision: NOTHING_TO_ENFORCE, standings: [] };
+  const standings = await readStandings(request, applicable, {
+    categoryIds,
+    timeZone,
+    overrides: records,
+  });
   return { decision: decideLimitEnforcement({ standings, now: request.now, timeZone }), standings };
 }
 

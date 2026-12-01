@@ -5,6 +5,7 @@ import { CategoriesSection } from '@/ui/features/categories/CategoriesSection';
 import { MonitoredSitesSection } from '@/ui/features/monitored-sites/MonitoredSitesSection';
 import { LimitsSection } from '@/ui/features/limits/LimitsSection';
 import { DataSection } from '@/ui/features/data/DataSection';
+import { DiscoverSection } from '@/ui/features/discover/DiscoverSection';
 import { SettingsSection } from '@/ui/features/settings/SettingsSection';
 import { ReportsSection } from '@/ui/features/reports/ReportsSection';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/components/ui/tabs';
@@ -37,6 +38,11 @@ const SECTION_TABS: SectionTab[] = [
     value: 'limits',
     labelMessageName: 'optionsTabLimits',
     render: (database) => <LimitsSection database={database} />,
+  },
+  {
+    value: 'discover',
+    labelMessageName: 'optionsTabDiscover',
+    render: (database) => <DiscoverSection database={database} />,
   },
   {
     value: 'settings',

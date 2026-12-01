@@ -143,6 +143,7 @@ describe('ReportsSection', () => {
       idle: false,
       locked: false,
       windowFullscreen: false,
+      openObservedSession: null,
       openInterval: { hostname: 'youtube.com', startedAt: local(0, 11, 45) },
     });
     renderReports();

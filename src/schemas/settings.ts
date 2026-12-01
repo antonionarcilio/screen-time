@@ -23,15 +23,12 @@ const themeError = shapeError('theme', `one of ${THEME_CHOICES.join(', ')}`);
 const trackIncognitoError = shapeError('incognito tracking', 'true or false');
 const countFullscreenAsActivityError = shapeError('full screen as activity', 'true or false');
 
-// Only `allowlist` exists. The product spec reserves a second mode, "all" (monitor everything), for
-// a later version; it is deliberately NOT a member of this schema, so a stored or imported "all" is
-// rejected instead of silently accepted as if it were implemented. Implementing it later means
-// adding 'all' here and branching in the tracking core, nothing else about the field changes.
-export const IMPLEMENTED_MONITORING_MODES = ['allowlist'] as const;
-export const RESERVED_MONITORING_MODES = ['all'] as const;
+// "allowlist" records only the user's monitored sites (the default); "all" also observes the sites
+// outside the list, as totals per local day and hour (see core/session-tracking/tracking-tier).
+export const MONITORING_MODES = ['allowlist', 'all'] as const;
 const monitoringModeError = shapeError(
   'monitoring mode',
-  `"${IMPLEMENTED_MONITORING_MODES.join('", "')}" ("${RESERVED_MONITORING_MODES.join('", "')}" is reserved and not implemented yet)`,
+  `one of "${MONITORING_MODES.join('", "')}"`,
 );
 
 const idleThresholdField = idleThresholdSecondsSchema;
@@ -40,7 +37,7 @@ const languageField = z.enum(LANGUAGE_CHOICES, { error: languageError });
 const themeField = z.enum(THEME_CHOICES, { error: themeError });
 const trackIncognitoField = z.boolean({ error: trackIncognitoError });
 const countFullscreenAsActivityField = z.boolean({ error: countFullscreenAsActivityError });
-const monitoringModeField = z.enum(IMPLEMENTED_MONITORING_MODES, { error: monitoringModeError });
+const monitoringModeField = z.enum(MONITORING_MODES, { error: monitoringModeError });
 
 /**
  * Every setting has a default, so an empty store (or one written before a setting existed) reads
@@ -78,3 +75,4 @@ export type SettingsChange = z.infer<typeof settingsChangeSchema>;
 
 export type LanguageChoice = Settings['language'];
 export type ThemeChoice = Settings['theme'];
+export type MonitoringMode = Settings['monitoringMode'];

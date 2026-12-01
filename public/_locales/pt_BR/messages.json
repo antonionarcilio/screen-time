@@ -351,18 +351,6 @@
   "settingsIncognitoHelp": {
     "message": "Desativado por padrão, para que a navegação privada continue privada. Quando ativado, os sites monitorados em janelas anônimas também são contados. O navegador só deixa a extensão rodar lá se você também permitir: abra a página de extensões do navegador, abra os detalhes desta extensão e ative \"Permitir em anônimo\" (no Firefox, \"Executar em janelas privativas\")."
   },
-  "settingsMonitoringModeLabel": {
-    "message": "Modo de monitoramento"
-  },
-  "settingsMonitoringModeHelp": {
-    "message": "Apenas os sites da sua lista de monitorados são registrados. Monitorar tudo está previsto para uma versão futura e ainda não pode ser selecionado."
-  },
-  "settingsMonitoringModeOptionAllowlist": {
-    "message": "Apenas meus sites monitorados"
-  },
-  "settingsMonitoringModeOptionAll": {
-    "message": "Tudo (em breve)"
-  },
   "settingsPassiveWatchingLimitation": {
     "message": "Limitação conhecida: se você assiste a um vídeo ou lê sem tocar no teclado ou no mouse por mais tempo que o limite de inatividade, o tempo deixa de ser contado. Aumentar o limite de inatividade evita isso."
   },
@@ -1078,6 +1066,62 @@
   },
   "limitBlockedExitFailed": {
     "message": "Não foi possível aplicar sua escolha: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsMonitorEverythingLabel": {
+    "message": "Monitorar todos os sites, inclusive os fora da minha lista"
+  },
+  "settingsMonitorEverythingHelp": {
+    "message": "Desativado por padrão. Quando ativado, os sites que não estão na sua lista de monitorados também são observados, apenas como totais por dia e por hora, para você descobrir onde seu tempo vai (veja a aba Descobrir). Desativar interrompe esse registro."
+  },
+  "settingsMonitorEverythingConfirmQuestion": {
+    "message": "Ativar o monitoramento de todos os sites? Leia antes."
+  },
+  "settingsMonitorEverythingWarningRecorded": {
+    "message": "O que é registrado: o nome do site (por exemplo reddit.com) e o tempo de cada site que você visita enquanto ele é a aba ativa da janela em foco e você não está ocioso, guardados como totais por dia e por hora. O registro começa agora; nada do passado é reconstruído."
+  },
+  "settingsMonitorEverythingWarningNotRecorded": {
+    "message": "O que não é registrado: endereços de páginas, títulos de páginas ou pesquisas. Endereços locais e de redes privadas nunca são registrados. Os sites da sua lista de monitorados continuam sendo registrados como antes."
+  },
+  "settingsMonitorEverythingWarningStorage": {
+    "message": "Onde fica guardado: somente neste computador, no perfil deste navegador, sem criptografia. Nada é enviado para lugar nenhum."
+  },
+  "settingsMonitorEverythingWarningDeletion": {
+    "message": "Como apagar: você poderá apagar pela aba Descobrir; até lá, remover a extensão apaga tudo. Desativar o modo interrompe o registro imediatamente."
+  },
+  "settingsMonitorEverythingConfirmButton": {
+    "message": "Sim, ativar"
+  },
+  "optionsTabDiscover": {
+    "message": "Descobrir"
+  },
+  "discoverTitle": {
+    "message": "Descobrir"
+  },
+  "discoverDescription": {
+    "message": "Sites que você visitou e que não estão na sua lista de monitorados, com o tempo total, do maior para o menor."
+  },
+  "discoverModeOff": {
+    "message": "O monitoramento de todos os sites está desativado, então os sites fora da sua lista não estão sendo observados. Para ativar, abra a aba Configurações e ligue \"Monitorar todos os sites, inclusive os fora da minha lista\"."
+  },
+  "discoverEmpty": {
+    "message": "Nenhum site foi observado ainda. Os sites que você visitar fora da sua lista aparecerão aqui depois que o modo for ativado."
+  },
+  "discoverLoading": {
+    "message": "Carregando sites observados…"
+  },
+  "discoverColumnSite": {
+    "message": "Site"
+  },
+  "discoverColumnTime": {
+    "message": "Tempo total"
+  },
+  "discoverLoadFailed": {
+    "message": "Não foi possível ler os sites observados: $DETAIL$",
     "placeholders": {
       "detail": {
         "content": "$1"

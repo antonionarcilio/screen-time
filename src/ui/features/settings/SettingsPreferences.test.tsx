@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { loadSettings, updateSettings } from '@/storage/settings-repository';
@@ -66,7 +66,7 @@ describe('Settings theme', () => {
   });
 });
 
-describe('Settings incognito, monitoring mode and passive watching', () => {
+describe('Settings incognito and passive watching', () => {
   it('is off by default and saves the toggle, explaining the browser permission', async () => {
     const user = userEvent.setup();
     await renderSettings();
@@ -84,14 +84,6 @@ describe('Settings incognito, monitoring mode and passive watching', () => {
     await vi.waitFor(async () =>
       expect(await loadSettings()).toMatchObject({ trackIncognito: false }),
     );
-  });
-
-  it('offers only the allowlist mode: "all" is listed but cannot be selected', async () => {
-    await renderSettings();
-    const mode = screen.getByLabelText('Monitoring mode');
-    expect(mode).toHaveValue('allowlist');
-    expect(within(mode).getByRole('option', { name: 'Only my monitored sites' })).toBeEnabled();
-    expect(within(mode).getByRole('option', { name: 'Everything (coming soon)' })).toBeDisabled();
   });
 
   it('explains that watching without input beyond the idle threshold stops counting', async () => {

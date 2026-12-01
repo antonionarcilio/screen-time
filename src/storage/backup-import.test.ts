@@ -64,10 +64,10 @@ describe('backup import validation', () => {
       'got 3, expected an integer number of seconds from 15 to 86400',
     ],
     [
-      'a monitoring mode that is reserved',
+      'an unknown monitoring mode',
       (d: Record<string, unknown>) =>
-        ((d.settings as { monitoringMode: string }).monitoringMode = 'all'),
-      'got "all"',
+        ((d.settings as { monitoringMode: string }).monitoringMode = 'everything'),
+      'got "everything"',
     ],
     [
       'an invalid category color',

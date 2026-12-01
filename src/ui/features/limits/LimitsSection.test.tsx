@@ -212,6 +212,7 @@ describe('LimitsSection usage', () => {
       idle: false,
       locked: false,
       windowFullscreen: false,
+      openObservedSession: null,
     });
     render(
       <LimitsSection
@@ -254,6 +255,7 @@ describe('LimitsSection usage', () => {
       idle: false,
       locked: false,
       windowFullscreen: false,
+      openObservedSession: null,
     });
 
     expect(await screen.findByText('20min of 1h')).toBeInTheDocument();

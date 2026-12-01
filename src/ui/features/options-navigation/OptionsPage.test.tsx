@@ -53,4 +53,15 @@ describe('OptionsPage', () => {
 
     expect(await screen.findByRole('button', { name: 'Export data' })).toBeInTheDocument();
   });
+
+  it('opens the Discover tab', async () => {
+    installEnglishTranslations();
+    stubResizeObserver();
+    const user = userEvent.setup();
+    render(<OptionsPage database={createMemoryScreenTimeDatabase()} />);
+
+    await user.click(screen.getByRole('tab', { name: 'Discover' }));
+
+    expect(await screen.findByText(/Monitoring of every site is off/)).toBeInTheDocument();
+  });
 });

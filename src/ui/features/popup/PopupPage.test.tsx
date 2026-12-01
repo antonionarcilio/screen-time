@@ -48,6 +48,7 @@ describe('PopupPage with data', () => {
       idle: false,
       locked: false,
       windowFullscreen: false,
+      openObservedSession: null,
       openInterval: { hostname: 'youtube.com', startedAt: at(17, 30) },
     });
 

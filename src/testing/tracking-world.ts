@@ -1,5 +1,6 @@
 import { expect, vi } from 'vitest';
-import { loadSettings } from '@/storage/settings-repository';
+import type { ScreenTimeDatabase } from '@/storage/database';
+import { loadSettings, updateSettings } from '@/storage/settings-repository';
 import { addMonitoringRule } from '@/storage/monitoring-rule-repository';
 import { listIntervalsInRange } from '@/storage/interval-repository';
 import { HEARTBEAT_ALARM_NAME } from '@/tracking/heartbeat-tracking';
@@ -23,31 +24,64 @@ async function addMonitoredHostnames(hostnamePatterns: string[]) {
   }
 }
 
+// Changing the mode reaches the worker through a storage event.
+function createObservationTools(database: ScreenTimeDatabase) {
+  return {
+    /** The observed buckets as stored: one row per (local day, local hour, hostname). */
+    storedObservedBuckets: () => database.observedBuckets.toArray(),
+    setMonitoringMode: setMonitoringModeAndSettle,
+  };
+}
+
+async function setMonitoringModeAndSettle(monitoringMode: 'allowlist' | 'all') {
+  await updateSettings({ monitoringMode });
+  // With nothing focused there is nothing to observe, so give the worker a moment to drop its cache.
+  await new Promise((resolve) => setTimeout(resolve, 50));
+}
+
+// A restarted worker has no memory: listeners are gone and registered again, session storage stays.
+function createRestartableWorker(
+  database: ScreenTimeDatabase,
+  now: () => number,
+  timeZone: string | undefined,
+) {
+  const readTimeZone = timeZone === undefined ? undefined : () => timeZone;
+  const dependencies = { database, now, readTimeZone };
+  let stop = registerTrackingListeners(dependencies);
+  return {
+    restart() {
+      stop();
+      stop = registerTrackingListeners(dependencies);
+    },
+  };
+}
+
 /**
  * A complete tracking world for seam 1 tests: rules, fake clock, in-memory database, simulated
  * browser and the real listeners registered. Time and browser events only move when the test says so.
+ * `options.timeZone` fixes the zone that keys the observed buckets (default: the machine's).
  *
  * @example const world = await createTrackingWorld(['facebook.com']); await focusOnTab(world, url)
  */
-export async function createTrackingWorld(monitoredHostnames = ['facebook.com', 'youtube.com']) {
+export async function createTrackingWorld(
+  monitoredHostnames = ['facebook.com', 'youtube.com'],
+  options: { timeZone?: string } = {},
+) {
   await addMonitoredHostnames(monitoredHostnames);
   const clock = createFakeClock(START);
   const database = createMemoryScreenTimeDatabase();
   const browser = createSimulatedBrowser();
-  const dependencies = { database, now: clock.now };
-  let stop = registerTrackingListeners(dependencies);
+  const worker = createRestartableWorker(database, clock.now, options.timeZone);
   await waitForStoredIdleThreshold(browser);
   return {
     browser,
     clock,
+    database,
+    ...createObservationTools(database),
     /** The one-minute alarm fires now (time only moves when the test advances the clock). */
     fireHeartbeat: () => browser.fireAlarm(HEARTBEAT_ALARM_NAME),
     storedIntervals: () => listIntervalsInRange(database, 0, START * 2),
-    // A restarted worker has no memory: listeners are gone and registered again, session storage stays.
-    restartWorker() {
-      stop();
-      stop = registerTrackingListeners(dependencies);
-    },
+    restartWorker: worker.restart,
   };
 }
 

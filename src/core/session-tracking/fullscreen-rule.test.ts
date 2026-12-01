@@ -10,7 +10,12 @@ import { INITIAL_TRACKING_STATE } from './tracking-state';
 
 const rules: HostnameRule[] = [{ hostnamePattern: 'youtube.com', enabled: true }];
 const tab: ObservedTab = { windowId: 1, tabId: 1, hostname: 'youtube.com', incognito: false };
-const optedIn: TrackingPolicy = { trackIncognito: false, countFullscreenAsActivity: true };
+const optedIn: TrackingPolicy = {
+  trackIncognito: false,
+  countFullscreenAsActivity: true,
+  monitoringMode: 'allowlist',
+  excludedHostnames: [],
+};
 const optedOut: TrackingPolicy = { ...optedIn, countFullscreenAsActivity: false };
 
 function run(policy: TrackingPolicy, events: TrackingEvent[]): TrackingState {
@@ -56,6 +61,7 @@ describe('full screen rule of the tracking core', () => {
     expect(trackSession(state, unchanged, 5_000, rules, optedIn)).toEqual({
       state,
       interval: null,
+      observedSpan: null,
     });
   });
 });

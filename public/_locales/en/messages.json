@@ -351,18 +351,6 @@
   "settingsIncognitoHelp": {
     "message": "Off by default, so private browsing stays private. When on, monitored sites in incognito windows are counted too. The browser only lets the extension run there if you also allow it: open the browser's extensions page, open this extension's details and turn on \"Allow in Incognito\" (in Firefox, \"Run in Private Windows\")."
   },
-  "settingsMonitoringModeLabel": {
-    "message": "Monitoring mode"
-  },
-  "settingsMonitoringModeHelp": {
-    "message": "Only the sites in your monitored list are recorded. Monitoring everything is planned for a future version and cannot be selected yet."
-  },
-  "settingsMonitoringModeOptionAllowlist": {
-    "message": "Only my monitored sites"
-  },
-  "settingsMonitoringModeOptionAll": {
-    "message": "Everything (coming soon)"
-  },
   "settingsPassiveWatchingLimitation": {
     "message": "Known limitation: if you watch a video or read without touching the keyboard or mouse for longer than the idle threshold, time stops counting. Raising the idle threshold avoids this."
   },
@@ -1078,6 +1066,62 @@
   },
   "limitBlockedExitFailed": {
     "message": "Could not apply your choice: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsMonitorEverythingLabel": {
+    "message": "Monitor every site, including sites outside my list"
+  },
+  "settingsMonitorEverythingHelp": {
+    "message": "Off by default. When on, sites that are not on your monitored list are also observed, only as totals per day and hour, so you can discover where your time goes (see the Discover tab). Turning it off stops recording them."
+  },
+  "settingsMonitorEverythingConfirmQuestion": {
+    "message": "Turn on monitoring of every site? Please read this first."
+  },
+  "settingsMonitorEverythingWarningRecorded": {
+    "message": "What is recorded: the hostname (for example reddit.com) and the time of every site you visit while it is the active tab of the focused window and you are not idle, kept as totals per day and per hour. Recording starts now; nothing about the past is reconstructed."
+  },
+  "settingsMonitorEverythingWarningNotRecorded": {
+    "message": "What is not recorded: page addresses, page titles or searches. Local and private network addresses are never recorded. Sites on your monitored list are recorded as before."
+  },
+  "settingsMonitorEverythingWarningStorage": {
+    "message": "Where it is kept: only on this computer, in this browser profile, unencrypted. Nothing is sent anywhere."
+  },
+  "settingsMonitorEverythingWarningDeletion": {
+    "message": "How to delete it: you will be able to delete it from the Discover tab; until then, removing the extension deletes it. Turning the mode off stops recording at once."
+  },
+  "settingsMonitorEverythingConfirmButton": {
+    "message": "Yes, turn on"
+  },
+  "optionsTabDiscover": {
+    "message": "Discover"
+  },
+  "discoverTitle": {
+    "message": "Discover"
+  },
+  "discoverDescription": {
+    "message": "Sites you visited that are not on your monitored list, with their total time, largest first."
+  },
+  "discoverModeOff": {
+    "message": "Monitoring of every site is off, so sites outside your list are not being observed. To turn it on, open the Settings tab and switch on \"Monitor every site, including sites outside my list\"."
+  },
+  "discoverEmpty": {
+    "message": "No site has been observed yet. Sites you visit outside your list will appear here once the mode is on."
+  },
+  "discoverLoading": {
+    "message": "Loading observed sites…"
+  },
+  "discoverColumnSite": {
+    "message": "Site"
+  },
+  "discoverColumnTime": {
+    "message": "Total time"
+  },
+  "discoverLoadFailed": {
+    "message": "Could not read the observed sites: $DETAIL$",
     "placeholders": {
       "detail": {
         "content": "$1"

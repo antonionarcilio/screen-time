@@ -1,4 +1,5 @@
 import { backupDocumentSchema } from '@/schemas/backup-document';
+import { addObservedSpan } from './observed-bucket-repository';
 import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
 import { seedBackupData, seedBackupLimit } from '@/testing/seed-backup-data';
 import { buildBackupDocument, serializeBackupDocument } from './backup-export';
@@ -57,5 +58,27 @@ describe('backup export document', () => {
     expect(
       backupDocumentSchema.safeParse(JSON.parse(serializeBackupDocument(document))).success,
     ).toBe(true);
+  });
+
+  it('contains no observed buckets: the backup of observed totals is a separate, later feature', async () => {
+    const database = createMemoryScreenTimeDatabase();
+    await seedBackupData(database);
+    await addObservedSpan(
+      database,
+      { hostname: 'reddit.com', startedAt: 0, endedAt: 60_000 },
+      'UTC',
+    );
+
+    const text = serializeBackupDocument(await buildBackupDocument(database));
+
+    expect(text).not.toContain('reddit.com');
+    expect(Object.keys(JSON.parse(text)).sort()).toEqual([
+      'categories',
+      'formatVersion',
+      'intervals',
+      'limits',
+      'monitoringRules',
+      'settings',
+    ]);
   });
 });

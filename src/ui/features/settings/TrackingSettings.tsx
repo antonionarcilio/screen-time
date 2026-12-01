@@ -4,17 +4,8 @@ import type { Settings } from '@/schemas/settings';
 import { Label } from '@/ui/components/ui/label';
 import { Switch } from '@/ui/components/ui/switch';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
-import type { Choice } from './ChoiceSettingField';
-import { SavedChoiceField } from './SavedChoiceField';
+import { MonitorEverythingSetting } from './MonitorEverythingSetting';
 import { useSettingSaver } from './use-setting-saver';
-
-// "all" is listed but disabled: the setting is reserved for a future version (see schemas/settings).
-function monitoringModeChoices(): Choice[] {
-  return [
-    { value: 'allowlist', label: translate('settingsMonitoringModeOptionAllowlist') },
-    { value: 'all', label: translate('settingsMonitoringModeOptionAll'), disabled: true },
-  ];
-}
 
 interface SettingSwitchProps {
   settingName: 'trackIncognito' | 'countFullscreenAsActivity';
@@ -64,19 +55,13 @@ function FullscreenActivitySwitch({ settings }: { settings: Settings }) {
   );
 }
 
-/** What gets tracked: the incognito and full-screen toggles and the monitoring mode (allowlist only). */
+/** What gets tracked: the incognito and full-screen toggles and the monitor-everything mode. */
 export function TrackingSettings({ settings }: { settings: Settings }) {
   return (
     <>
       <IncognitoSwitch settings={settings} />
       <FullscreenActivitySwitch settings={settings} />
-      <SavedChoiceField
-        settingName="monitoringMode"
-        label={translate('settingsMonitoringModeLabel')}
-        help={translate('settingsMonitoringModeHelp')}
-        value={settings.monitoringMode}
-        choices={monitoringModeChoices()}
-      />
+      <MonitorEverythingSetting settings={settings} />
     </>
   );
 }

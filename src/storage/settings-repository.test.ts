@@ -65,15 +65,21 @@ describe('settings repository', () => {
     expect(await loadSettings()).toEqual(DEFAULT_SETTINGS);
   });
 
-  it.each(['all', 'everything', 1])(
-    'rejects the monitoring mode %j: only "allowlist" is implemented, "all" is reserved',
+  it.each(['everything', 'ALL', 1])(
+    'rejects the monitoring mode %j, naming the value and the expected shape',
     async (mode) => {
       await expect(updateSettings({ monitoringMode: mode })).rejects.toThrow(
-        /Invalid monitoring mode: got .*, expected "allowlist" \("all" is reserved and not implemented yet\)/,
+        /Invalid monitoring mode: got .*, expected one of "allowlist", "all"/,
       );
       expect(await loadSettings()).toEqual(DEFAULT_SETTINGS);
     },
   );
+
+  it('accepts "all" and a later change of another setting keeps it', async () => {
+    await updateSettings({ monitoringMode: 'all' });
+    await updateSettings({ theme: 'dark' });
+    expect(await loadSettings()).toMatchObject({ monitoringMode: 'all', theme: 'dark' });
+  });
 
   it('accepts the allowlist monitoring mode', async () => {
     await updateSettings({ monitoringMode: 'allowlist' });

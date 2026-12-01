@@ -72,6 +72,7 @@ describe('useTodaySummary', () => {
       idle: false,
       locked: false,
       windowFullscreen: false,
+      openObservedSession: null,
       openInterval: { hostname: 'facebook.com', startedAt: at(17, 50) },
     });
     await waitFor(() => {

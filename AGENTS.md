@@ -10,11 +10,18 @@ WXT, TypeScript (strict), React, shadcn/ui, Tailwind CSS, Recharts, TanStack Tab
 
 ## Product rules (do not change without asking)
 
-- Time counts only when: browser window focused AND tab is the active one AND hostname matches a
-  monitoring rule AND `chrome.idle` state is `active`. Idle/locked never counts, even with media playing.
+- Time counts only when: browser window focused AND tab is the active one AND hostname is monitored
+  (an enabled rule covers it) or, in "monitor everything" mode, observed AND `chrome.idle` state is
+  `active`. Idle/locked never counts, even with media playing (the opt-in full-screen setting only
+  overrides plain idle, never a locked screen).
 - Store the hostname only. Never store URL, title or query string.
-- Hostnames that match no rule are never persisted.
-- No `host_permissions`, no `<all_urls>`, no content scripts, no network requests. Incognito is off by default.
+- Hostnames that match no rule: with the monitoring mode "allowlist" (the default) they are never
+  persisted. With the mode "all" (explicit opt-in, behind a confirmation warning) they are persisted
+  only as hostname totals per local day and hour, never as intervals, never with an address or
+  title, and never for automatically skipped hosts (localhost, IP addresses, single-label names,
+  `.local`, `.internal`, `.lan`, `.home`, `.corp`). A monitored hostname is never observed.
+- No `host_permissions`, no `<all_urls>`, no content scripts, no network requests (in both modes).
+  Incognito is off by default (observed time follows the same incognito setting).
 - Permissions: `storage`, `idle`, `alarms`, `tabs`, `unlimitedStorage`. Adding one needs approval.
 - Rule, display name and category are resolved at query time, never stored on the interval.
 

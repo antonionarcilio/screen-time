@@ -5,6 +5,8 @@ import { addInterval } from '@/storage/interval-repository';
 import { listMonitoringRules } from '@/storage/monitoring-rule-repository';
 import { loadSettings } from '@/storage/settings-repository';
 import { loadTrackingState, saveTrackingState } from '@/storage/tracking-state-repository';
+import { recordObservedSpan } from './observed-recording';
+import { buildTrackingPolicy } from './tracking-policy';
 import { buildEnforcementEvent, createLimitEnforcer } from './limit-enforcer';
 import { createOrphanControls } from './orphan-controls';
 import { createSerialQueue } from './serial-queue';
@@ -13,6 +15,8 @@ export interface SessionTrackerDependencies {
   database: ScreenTimeDatabase;
   /** The wall clock, injected so tests control time. The core never reads it. */
   now: () => number;
+  /** Time zone for observed buckets (default: the machine's); tests inject one. */
+  readTimeZone?: () => string;
 }
 
 export interface SessionTracker {
@@ -56,13 +60,13 @@ function createEventApplier(dependencies: SessionTrackerDependencies) {
   const enforcer = createLimitEnforcer(dependencies.database);
   async function applyEvent(event: TrackingEvent, at: number): Promise<void> {
     const state = await loadTrackingState();
-    const { trackIncognito, countFullscreenAsActivity } = await settings.load();
-    const policy = { trackIncognito, countFullscreenAsActivity };
+    const policy = buildTrackingPolicy(await settings.load());
     const currentRules = await rules.load();
     // An exhausted site is redirected before trackSession runs, so no interval opens for it.
     const screened = await enforcer.screenEvent(state, event, at, currentRules, policy);
     const result = trackSession(state, screened, at, currentRules, policy);
     if (result.interval) await addInterval(dependencies.database, result.interval);
+    await recordObservedSpan(dependencies, result.observedSpan);
     if (result.state !== state) await saveTrackingState(result.state);
     await enforcer.syncAlarm(result.state, at, currentRules);
   }

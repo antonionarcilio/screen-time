@@ -1,5 +1,6 @@
 import Dexie, { type DexieOptions, type EntityTable } from 'dexie';
 import type { StoredInterval } from '@/schemas/interval';
+import type { ObservedBucket } from '@/schemas/observed-bucket';
 
 export const DATABASE_NAME = 'screen-time';
 
@@ -10,12 +11,18 @@ export const DATABASE_NAME = 'screen-time';
  */
 export class ScreenTimeDatabase extends Dexie {
   intervals!: EntityTable<StoredInterval, 'id'>;
+  /** Observed totals per (local day, local hour, hostname); never intervals. */
+  observedBuckets!: EntityTable<ObservedBucket, 'day'>;
 
   /** `options` lets tests inject an in-memory IndexedDB; production passes nothing. */
   constructor(options?: DexieOptions) {
     super(DATABASE_NAME, options);
     // [hostname+startedAt] serves per-site range queries from reports without a full scan.
     this.version(1).stores({ intervals: '++id, startedAt, hostname, [hostname+startedAt]' });
+    // v2 (monitor everything): the compound primary key IS the bucket identity, so an upsert that
+    // adds milliseconds can never create a duplicate bucket. `day` serves retention cleanup (it
+    // deletes old days) and `hostname` serves exclusion; `intervals` is carried over untouched.
+    this.version(2).stores({ observedBuckets: '[day+hour+hostname], day, hostname' });
   }
 }
 

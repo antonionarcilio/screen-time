@@ -88,6 +88,7 @@ describe('useLimitUsages: site limit', () => {
       idle: false,
       locked: false,
       windowFullscreen: false,
+      openObservedSession: null,
     });
 
     await expectUsage(view, limit.id, minutes(15));

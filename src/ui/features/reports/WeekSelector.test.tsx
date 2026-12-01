@@ -104,6 +104,7 @@ describe('week selector', () => {
       idle: false,
       locked: false,
       windowFullscreen: false,
+      openObservedSession: null,
       openInterval: { hostname: 'x.com', startedAt: local(-8, 9) },
     });
     await renderReports([]);

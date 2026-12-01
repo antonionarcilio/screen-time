@@ -1,13 +1,21 @@
 import { loadSettings, updateSettings } from './settings-repository';
 
+const DEFAULT_SETTINGS = {
+  idleThresholdSeconds: 120,
+  language: 'browser',
+  theme: 'system',
+  trackIncognito: false,
+  monitoringMode: 'allowlist',
+};
+
 describe('settings repository', () => {
-  it('defaults the idle threshold to 120 seconds when nothing was saved', async () => {
-    expect(await loadSettings()).toEqual({ idleThresholdSeconds: 120 });
+  it('defaults every setting when nothing was saved', async () => {
+    expect(await loadSettings()).toEqual(DEFAULT_SETTINGS);
   });
 
   it('persists a valid threshold, accepting the 15 second minimum', async () => {
     await updateSettings({ idleThresholdSeconds: 15 });
-    expect(await loadSettings()).toEqual({ idleThresholdSeconds: 15 });
+    expect(await loadSettings()).toEqual({ ...DEFAULT_SETTINGS, idleThresholdSeconds: 15 });
   });
 
   it.each([14, 0, -5, 1.5, 86_401, '30', null, Number.NaN])(
@@ -16,11 +24,47 @@ describe('settings repository', () => {
       await expect(updateSettings({ idleThresholdSeconds: value })).rejects.toThrow(
         /Invalid idle threshold: got .*, expected an integer number of seconds from 15 to 86400/,
       );
-      expect(await loadSettings()).toEqual({ idleThresholdSeconds: 120 });
+      expect(await loadSettings()).toEqual(DEFAULT_SETTINGS);
     },
   );
 
-  it('rejects settings that do not exist yet instead of storing them silently', async () => {
-    await expect(updateSettings({ theme: 'dark' })).rejects.toThrow(/theme/);
+  it('rejects settings that do not exist instead of storing them silently', async () => {
+    await expect(updateSettings({ fontSize: 'large' })).rejects.toThrow(/fontSize/);
+  });
+
+  it('persists language, theme and incognito tracking and keeps the other settings', async () => {
+    await updateSettings({ idleThresholdSeconds: 45 });
+    await updateSettings({ language: 'pt_BR', theme: 'dark', trackIncognito: true });
+    expect(await loadSettings()).toEqual({
+      idleThresholdSeconds: 45,
+      language: 'pt_BR',
+      theme: 'dark',
+      trackIncognito: true,
+      monitoringMode: 'allowlist',
+    });
+  });
+
+  it.each([
+    [{ language: 'fr' }, /Invalid language: got "fr", expected one of browser, pt_BR, en/],
+    [{ theme: 'sepia' }, /Invalid theme: got "sepia", expected one of system, light, dark/],
+    [{ trackIncognito: 'yes' }, /Invalid incognito tracking: got "yes", expected true or false/],
+  ])('rejects %j naming the value and the expected shape', async (change, message) => {
+    await expect(updateSettings(change)).rejects.toThrow(message);
+    expect(await loadSettings()).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it.each(['all', 'everything', 1])(
+    'rejects the monitoring mode %j: only "allowlist" is implemented, "all" is reserved',
+    async (mode) => {
+      await expect(updateSettings({ monitoringMode: mode })).rejects.toThrow(
+        /Invalid monitoring mode: got .*, expected "allowlist" \("all" is reserved and not implemented yet\)/,
+      );
+      expect(await loadSettings()).toEqual(DEFAULT_SETTINGS);
+    },
+  );
+
+  it('accepts the allowlist monitoring mode', async () => {
+    await updateSettings({ monitoringMode: 'allowlist' });
+    expect((await loadSettings()).monitoringMode).toBe('allowlist');
   });
 });

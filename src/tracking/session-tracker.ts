@@ -3,6 +3,7 @@ import type { MonitoringRule } from '@/schemas/monitoring-rule';
 import type { ScreenTimeDatabase } from '@/storage/database';
 import { addInterval } from '@/storage/interval-repository';
 import { listMonitoringRules } from '@/storage/monitoring-rule-repository';
+import { loadSettings } from '@/storage/settings-repository';
 import { loadTrackingState, saveTrackingState } from '@/storage/tracking-state-repository';
 import { createSerialQueue } from './serial-queue';
 
@@ -20,38 +21,45 @@ export interface SessionTracker {
   track(buildEvent: () => Promise<TrackingEvent | null>): Promise<void>;
   /** Forgets the cached rules; the next event reads them again from storage. */
   forgetRules(): void;
+  /** Forgets the cached settings; the next event reads them again from storage. */
+  forgetSettings(): void;
 }
 
-// Rules are read on every event, so they are cached until storage reports a change.
-function createRulesCache() {
-  let cached: Promise<MonitoringRule[]> | null = null;
+// Rules and settings are read on every event, so they are cached until storage reports a change.
+function createStoredValueCache<Value>(read: () => Promise<Value>) {
+  let cached: Promise<Value> | null = null;
   return {
-    load: () => (cached ??= listMonitoringRules()),
+    load: () => (cached ??= read()),
     forget: () => {
       cached = null;
     },
   };
 }
 
+function createEventApplier(dependencies: SessionTrackerDependencies) {
+  const rules = createStoredValueCache<MonitoringRule[]>(listMonitoringRules);
+  const settings = createStoredValueCache(loadSettings);
+  async function applyEvent(event: TrackingEvent, at: number): Promise<void> {
+    const state = await loadTrackingState();
+    const { trackIncognito } = await settings.load();
+    const result = trackSession(state, event, at, await rules.load(), { trackIncognito });
+    if (result.interval) await addInterval(dependencies.database, result.interval);
+    if (result.state !== state) await saveTrackingState(result.state);
+  }
+  return { applyEvent, forgetRules: rules.forget, forgetSettings: settings.forget };
+}
+
 /**
- * Connects the pure counting rule to storage: loads state and rules, applies one event, persists
- * the closed interval and then the new state. If the worker dies between the two writes, the
- * interval is kept and the state is re-synced by the next focus event, which is preferred over
+ * Connects the pure counting rule to storage: loads state, rules and settings, applies one event,
+ * persists the closed interval and then the new state. If the worker dies between the two writes,
+ * the interval is kept and the state is re-synced by the next focus event, which is preferred over
  * counting time twice.
  *
  * @example const tracker = createSessionTracker({ database, now: Date.now })
  */
 export function createSessionTracker(dependencies: SessionTrackerDependencies): SessionTracker {
   const enqueue = createSerialQueue();
-  const rules = createRulesCache();
-
-  async function applyEvent(event: TrackingEvent, at: number): Promise<void> {
-    const state = await loadTrackingState();
-    const result = trackSession(state, event, at, await rules.load());
-    if (result.interval) await addInterval(dependencies.database, result.interval);
-    if (result.state !== state) await saveTrackingState(result.state);
-  }
-
+  const { applyEvent, forgetRules, forgetSettings } = createEventApplier(dependencies);
   return {
     track(buildEvent) {
       const at = dependencies.now();
@@ -60,6 +68,7 @@ export function createSessionTracker(dependencies: SessionTrackerDependencies): 
         if (event) await applyEvent(event, at);
       });
     },
-    forgetRules: rules.forget,
+    forgetRules,
+    forgetSettings,
   };
 }

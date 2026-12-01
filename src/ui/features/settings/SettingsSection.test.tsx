@@ -32,7 +32,7 @@ describe('SettingsSection idle threshold', () => {
     await typeThreshold(user, '45');
 
     expect(await screen.findByRole('status')).toHaveTextContent('Settings saved.');
-    expect(await loadSettings()).toEqual({ idleThresholdSeconds: 45 });
+    expect(await loadSettings()).toMatchObject({ idleThresholdSeconds: 45 });
   });
 
   it.each(['10', '14', '', 'abc', '1.5'])(
@@ -44,7 +44,7 @@ describe('SettingsSection idle threshold', () => {
       const alert = await screen.findByRole('alert');
       expect(alert).toHaveTextContent(`"${typed}" is not a valid idle threshold`);
       expect(alert).toHaveTextContent('from 15 to 86400');
-      expect(await loadSettings()).toEqual({ idleThresholdSeconds: 120 });
+      expect(await loadSettings()).toMatchObject({ idleThresholdSeconds: 120 });
     },
   );
 });

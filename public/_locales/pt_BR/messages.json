@@ -318,6 +318,54 @@
       }
     }
   },
+  "settingsLanguageLabel": {
+    "message": "Idioma"
+  },
+  "settingsLanguageHelp": {
+    "message": "Muda o idioma do popup e desta página na hora."
+  },
+  "settingsLanguageOptionBrowser": {
+    "message": "Seguir o navegador"
+  },
+  "settingsLanguageOptionPortuguese": {
+    "message": "Português (Brasil)"
+  },
+  "settingsLanguageOptionEnglish": {
+    "message": "English"
+  },
+  "settingsThemeLabel": {
+    "message": "Tema"
+  },
+  "settingsThemeOptionSystem": {
+    "message": "Seguir o sistema"
+  },
+  "settingsThemeOptionLight": {
+    "message": "Claro"
+  },
+  "settingsThemeOptionDark": {
+    "message": "Escuro"
+  },
+  "settingsIncognitoLabel": {
+    "message": "Monitorar janelas anônimas"
+  },
+  "settingsIncognitoHelp": {
+    "message": "Desativado por padrão, para que a navegação privada continue privada. Quando ativado, os sites monitorados em janelas anônimas também são contados. O navegador só deixa a extensão rodar lá se você também permitir: abra a página de extensões do navegador, abra os detalhes desta extensão e ative \"Permitir em anônimo\" (no Firefox, \"Executar em janelas privativas\")."
+  },
+  "settingsMonitoringModeLabel": {
+    "message": "Modo de monitoramento"
+  },
+  "settingsMonitoringModeHelp": {
+    "message": "Apenas os sites da sua lista de monitorados são registrados. Monitorar tudo está previsto para uma versão futura e ainda não pode ser selecionado."
+  },
+  "settingsMonitoringModeOptionAllowlist": {
+    "message": "Apenas meus sites monitorados"
+  },
+  "settingsMonitoringModeOptionAll": {
+    "message": "Tudo (em breve)"
+  },
+  "settingsPassiveWatchingLimitation": {
+    "message": "Limitação conhecida: se você assiste a um vídeo ou lê sem tocar no teclado ou no mouse por mais tempo que o limite de inatividade, o tempo deixa de ser contado. Aumentar o limite de inatividade evita isso."
+  },
   "optionsTabSettings": {
     "message": "Configurações"
   }

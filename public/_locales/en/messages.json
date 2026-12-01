@@ -119,5 +119,64 @@
         "content": "$1"
       }
     }
+  },
+  "settingsTitle": {
+    "message": "Settings"
+  },
+  "settingsDescription": {
+    "message": "Preferences that change how time is measured."
+  },
+  "settingsIdleThresholdLabel": {
+    "message": "Idle threshold (seconds)"
+  },
+  "settingsIdleThresholdHelp": {
+    "message": "Time stops counting after this many seconds without keyboard or mouse input, and while the screen is locked, even if media is playing. Minimum $MINIMUM$, default $DEFAULT$.",
+    "placeholders": {
+      "minimum": {
+        "content": "$1"
+      },
+      "default": {
+        "content": "$2"
+      }
+    }
+  },
+  "settingsSaveButton": {
+    "message": "Save"
+  },
+  "settingsSaved": {
+    "message": "Settings saved."
+  },
+  "settingsLoading": {
+    "message": "Loading your settings..."
+  },
+  "settingsLoadFailed": {
+    "message": "Could not read your settings: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsSaveFailed": {
+    "message": "Could not save your settings: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsErrorIdleThresholdInvalid": {
+    "message": "\"$VALUE$\" is not a valid idle threshold. Use a whole number of seconds from $MINIMUM$ to $MAXIMUM$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      },
+      "minimum": {
+        "content": "$2"
+      },
+      "maximum": {
+        "content": "$3"
+      }
+    }
   }
 }

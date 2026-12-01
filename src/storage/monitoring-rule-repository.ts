@@ -5,18 +5,11 @@ import {
   type MonitoringRule,
 } from '@/schemas/monitoring-rule';
 import { parseOrThrow } from '@/schemas/parse-or-throw';
+import { createMutationQueue } from './mutation-queue';
 
 const STORAGE_KEY = 'monitoringRules';
 
-// Read-modify-write on one storage key is not atomic: serialize mutations so two quick clicks
-// cannot overwrite each other. A failed mutation must not block the ones queued after it.
-let pendingMutation: Promise<unknown> = Promise.resolve();
-
-function enqueueMutation<Result>(mutation: () => Promise<Result>): Promise<Result> {
-  const result = pendingMutation.then(mutation);
-  pendingMutation = result.catch(() => undefined);
-  return result;
-}
+const enqueueMutation = createMutationQueue();
 
 /** Stored rules, validated on every read. An empty store means no rules yet. */
 export async function listMonitoringRules(): Promise<MonitoringRule[]> {

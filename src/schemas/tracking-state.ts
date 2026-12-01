@@ -34,6 +34,9 @@ export const trackingStateSchema = z
   .object({
     focusedTab: focusedTabSchema.nullable(),
     openInterval: openIntervalSchema.nullable(),
+    // True while the system reports idle or locked. Defaulted so a state saved before this field
+    // existed still reads as active.
+    idle: z.boolean({ error: shapeError('idle flag', 'true or false') }).default(false),
   })
   .strict();
 

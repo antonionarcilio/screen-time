@@ -17,7 +17,11 @@ export type TrackingEvent =
   /** Another tab became the active tab of its window. */
   | { type: 'tab-activated'; tab: ObservedTab }
   /** A tab loaded another address (possibly another site). */
-  | { type: 'tab-navigated'; tab: ObservedTab };
+  | { type: 'tab-navigated'; tab: ObservedTab }
+  /** The system went idle or locked (`idle: true`) or the user is active again (`idle: false`). */
+  | { type: 'idle-state-changed'; idle: boolean };
+
+type TabEvent = Exclude<TrackingEvent, { type: 'idle-state-changed' }>;
 
 export interface TrackingResult {
   state: TrackingState;
@@ -25,7 +29,7 @@ export interface TrackingResult {
   interval: Interval | null;
 }
 
-// Single place that decides "does this tab count". Idle/lock handling extends this condition.
+// Single place that decides "does this tab count" (its idle half is `countedHostname` below).
 function resolveMonitoredHostname(tab: ObservedTab, rules: readonly HostnameRule[]): string | null {
   if (tab.incognito || tab.hostname === null) return null;
   // A hostname the interval schema would reject (e.g. an underscore label) is skipped, not thrown.
@@ -45,7 +49,7 @@ function toFocusedTab(tab: ObservedTab, rules: readonly HostnameRule[]): Focused
 // navigating, or an activation in a window that is not focused, must not move the interval.
 function nextFocusedTab(
   state: TrackingState,
-  event: TrackingEvent,
+  event: TabEvent,
   rules: readonly HostnameRule[],
 ): FocusedTab | null | undefined {
   const current = state.focusedTab;
@@ -55,10 +59,16 @@ function nextFocusedTab(
   return toFocusedTab(event.tab, rules);
 }
 
+// Idle and locked never count, even when the tab plays media: the idle flag overrides the tab.
+function countedHostname(state: TrackingState): string | null {
+  if (state.idle) return null;
+  return state.focusedTab?.monitoredHostname ?? null;
+}
+
 // Closes the open interval when it no longer matches what counts now, then opens the next one.
 // A non-positive duration (clock moved backwards, instant switch) is dropped, never stored.
 function reconcileOpenInterval(state: TrackingState, at: number): TrackingResult {
-  const target = state.focusedTab?.monitoredHostname ?? null;
+  const target = countedHostname(state);
   const open = state.openInterval;
   if ((open?.hostname ?? null) === target) return { state, interval: null };
   const closed =
@@ -72,7 +82,7 @@ function reconcileOpenInterval(state: TrackingState, at: number): TrackingResult
 /**
  * Pure counting rule: current state + event + time -> new state and zero or one closed interval.
  * Time counts only while the window is focused AND the tab is the active one AND its hostname
- * matches an enabled rule; http(s) filtering and incognito are applied here too. Never reads the
+ * matches an enabled rule AND the system is not idle or locked; http(s) filtering and incognito are applied here too. Never reads the
  * clock or any browser API: `at` is epoch milliseconds passed in by the caller.
  *
  * @example
@@ -86,6 +96,9 @@ export function trackSession(
   at: number,
   rules: readonly HostnameRule[],
 ): TrackingResult {
+  if (event.type === 'idle-state-changed') {
+    return reconcileOpenInterval({ ...state, idle: event.idle }, at);
+  }
   const focusedTab = nextFocusedTab(state, event, rules);
   if (focusedTab === undefined) return { state, interval: null };
   return reconcileOpenInterval({ ...state, focusedTab }, at);

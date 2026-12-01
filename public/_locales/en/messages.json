@@ -684,5 +684,22 @@
   },
   "reportsWeekdaySaturday": {
     "message": "Sat"
+  },
+  "errorBoundaryTitle": {
+    "message": "Something went wrong"
+  },
+  "errorBoundaryBody": {
+    "message": "This part of the page failed to display: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorBoundaryRetry": {
+    "message": "Try again"
+  },
+  "errorBoundaryReload": {
+    "message": "Reload page"
   }
 }

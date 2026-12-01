@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { translate } from '@/platform/translate';
+import { ErrorBoundary } from '@/ui/ErrorBoundary';
 import { CategoriesSection } from '@/ui/features/categories/CategoriesSection';
 import { MonitoredSitesSection } from '@/ui/features/monitored-sites/MonitoredSitesSection';
 import { DataSection } from '@/ui/features/data/DataSection';
@@ -56,7 +57,8 @@ export function OptionsPage({ database }: { database?: ScreenTimeDatabase }) {
       </TabsList>
       {SECTION_TABS.map((tab) => (
         <TabsContent key={tab.value} value={tab.value}>
-          {tab.render(database)}
+          {/* One boundary per tab: a crash in Reports must not take Data (export) down with it. */}
+          <ErrorBoundary recovery="retry">{tab.render(database)}</ErrorBoundary>
         </TabsContent>
       ))}
     </Tabs>

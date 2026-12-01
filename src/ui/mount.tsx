@@ -1,5 +1,6 @@
 import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ErrorBoundary } from '@/ui/ErrorBoundary';
 import { PreferencesBoundary } from '@/ui/PreferencesBoundary';
 import '@/ui/styles/globals.css';
 
@@ -11,7 +12,9 @@ export function mountPage(page: ReactNode): void {
   }
   createRoot(rootElement).render(
     <StrictMode>
-      <PreferencesBoundary>{page}</PreferencesBoundary>
+      <ErrorBoundary recovery="reload">
+        <PreferencesBoundary>{page}</PreferencesBoundary>
+      </ErrorBoundary>
     </StrictMode>,
   );
 }

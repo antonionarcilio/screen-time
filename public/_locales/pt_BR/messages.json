@@ -684,5 +684,22 @@
   },
   "reportsWeekdaySaturday": {
     "message": "Sáb"
+  },
+  "errorBoundaryTitle": {
+    "message": "Algo deu errado"
+  },
+  "errorBoundaryBody": {
+    "message": "Esta parte da página não pôde ser exibida: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorBoundaryRetry": {
+    "message": "Tentar novamente"
+  },
+  "errorBoundaryReload": {
+    "message": "Recarregar página"
   }
 }

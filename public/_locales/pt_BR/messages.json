@@ -489,7 +489,7 @@
     "message": "Exportar"
   },
   "dataExportDescription": {
-    "message": "Baixe um arquivo JSON com seus sites monitorados, categorias, configurações e todos os intervalos registrados."
+    "message": "Baixe um arquivo JSON com seus sites monitorados, categorias, limites, configurações e todos os intervalos registrados."
   },
   "dataExportButton": {
     "message": "Exportar dados"

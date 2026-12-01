@@ -1,6 +1,6 @@
 import { backupDocumentSchema } from '@/schemas/backup-document';
 import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
-import { seedBackupData } from '@/testing/seed-backup-data';
+import { seedBackupData, seedBackupLimit } from '@/testing/seed-backup-data';
 import { buildBackupDocument, serializeBackupDocument } from './backup-export';
 
 describe('backup export document', () => {
@@ -10,7 +10,7 @@ describe('backup export document', () => {
 
     const document = await buildBackupDocument(database);
 
-    expect(document.formatVersion).toBe(1);
+    expect(document.formatVersion).toBe(2);
     expect(document.monitoringRules).toHaveLength(1);
     expect(document.categories).toHaveLength(1);
     expect(document.settings).toMatchObject({ idleThresholdSeconds: 300, theme: 'dark' });
@@ -32,11 +32,30 @@ describe('backup export document', () => {
     const document = await buildBackupDocument(createMemoryScreenTimeDatabase());
 
     expect(document).toMatchObject({
-      formatVersion: 1,
+      formatVersion: 2,
+      limits: [],
       monitoringRules: [],
       categories: [],
       intervals: [],
       settings: { idleThresholdSeconds: 120, language: 'browser' },
     });
+  });
+
+  it('includes the limits and nothing but the known sections (no per-day overrides)', async () => {
+    const database = createMemoryScreenTimeDatabase();
+    await seedBackupData(database);
+    await seedBackupLimit();
+
+    const document = await buildBackupDocument(database);
+
+    expect(document.limits).toEqual([
+      expect.objectContaining({ allowanceMinutes: 45, mode: 'soft', extraMinutes: 10 }),
+    ]);
+    expect(Object.keys(document).sort()).toEqual(
+      ['categories', 'formatVersion', 'intervals', 'limits', 'monitoringRules', 'settings'].sort(),
+    );
+    expect(
+      backupDocumentSchema.safeParse(JSON.parse(serializeBackupDocument(document))).success,
+    ).toBe(true);
   });
 });

@@ -102,6 +102,8 @@ describe('week selector', () => {
     await saveTrackingState({
       focusedTab: null,
       idle: false,
+      locked: false,
+      windowFullscreen: false,
       openInterval: { hostname: 'x.com', startedAt: local(-8, 9) },
     });
     await renderReports([]);

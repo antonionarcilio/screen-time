@@ -24,3 +24,19 @@ export function onAlarmFired(name: string, listener: () => void | Promise<void>)
   browser.alarms.onAlarm.addListener(onAlarm);
   return () => browser.alarms.onAlarm.removeListener(onAlarm);
 }
+
+/**
+ * Schedules a one-shot alarm for an absolute moment, replacing any alarm with the same name. The
+ * browser clamps alarms to a granularity of about 30 seconds, so it can fire slightly late (never
+ * early): callers that enforce something at that moment must tolerate the delay.
+ *
+ * @example await scheduleOneShotAlarm('limit', Date.now() + 90_000)
+ */
+export async function scheduleOneShotAlarm(name: string, when: number): Promise<void> {
+  await browser.alarms.create(name, { when });
+}
+
+/** Cancels the alarm called `name`; does nothing when it is not scheduled. */
+export async function clearAlarm(name: string): Promise<void> {
+  await browser.alarms.clear(name);
+}

@@ -70,6 +70,8 @@ describe('useTodaySummary', () => {
     await saveTrackingState({
       focusedTab: null,
       idle: false,
+      locked: false,
+      windowFullscreen: false,
       openInterval: { hostname: 'facebook.com', startedAt: at(17, 50) },
     });
     await waitFor(() => {

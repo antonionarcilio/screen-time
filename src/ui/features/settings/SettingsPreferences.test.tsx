@@ -100,3 +100,39 @@ describe('Settings incognito, monitoring mode and passive watching', () => {
     expect(note).toHaveTextContent('Raising the idle threshold avoids this');
   });
 });
+
+describe('Settings full screen as activity', () => {
+  it('is off by default, explains the rule and the missing permission, and saves the toggle', async () => {
+    const user = userEvent.setup();
+    await renderSettings();
+    const toggle = screen.getByRole('switch', { name: 'Count full screen as activity' });
+    expect(toggle).not.toBeChecked();
+    expect(screen.getByText(/It needs no extra permission/)).toBeInTheDocument();
+
+    await user.click(toggle);
+    await vi.waitFor(async () =>
+      expect(await loadSettings()).toMatchObject({ countFullscreenAsActivity: true }),
+    );
+    expect(toggle).toBeChecked();
+
+    await user.click(toggle);
+    await vi.waitFor(async () =>
+      expect(await loadSettings()).toMatchObject({ countFullscreenAsActivity: false }),
+    );
+  });
+
+  it('saving it keeps the other settings', async () => {
+    const user = userEvent.setup();
+    await updateSettings({ theme: 'dark' });
+    await renderSettings();
+
+    await user.click(screen.getByRole('switch', { name: 'Count full screen as activity' }));
+
+    await vi.waitFor(async () =>
+      expect(await loadSettings()).toMatchObject({
+        countFullscreenAsActivity: true,
+        theme: 'dark',
+      }),
+    );
+  });
+});

@@ -3,6 +3,7 @@ import { translate } from '@/platform/translate';
 import { ErrorBoundary } from '@/ui/ErrorBoundary';
 import { CategoriesSection } from '@/ui/features/categories/CategoriesSection';
 import { MonitoredSitesSection } from '@/ui/features/monitored-sites/MonitoredSitesSection';
+import { LimitsSection } from '@/ui/features/limits/LimitsSection';
 import { DataSection } from '@/ui/features/data/DataSection';
 import { SettingsSection } from '@/ui/features/settings/SettingsSection';
 import { ReportsSection } from '@/ui/features/reports/ReportsSection';
@@ -31,6 +32,11 @@ const SECTION_TABS: SectionTab[] = [
     value: 'categories',
     labelMessageName: 'optionsTabCategories',
     render: () => <CategoriesSection />,
+  },
+  {
+    value: 'limits',
+    labelMessageName: 'optionsTabLimits',
+    render: (database) => <LimitsSection database={database} />,
   },
   {
     value: 'settings',

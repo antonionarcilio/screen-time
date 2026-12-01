@@ -1,6 +1,6 @@
 import { onBrowserSessionStart } from '@/platform/lifecycle';
 import { onTabActivated, onTabNavigated } from '@/platform/tabs';
-import { onWindowFocusChanged } from '@/platform/windows';
+import { onWindowFocusChanged, onWindowBoundsChanged } from '@/platform/windows';
 import { onMonitoringRulesChanged } from '@/storage/monitoring-rule-repository';
 import { onSettingsChanged } from '@/storage/settings-repository';
 import {
@@ -8,7 +8,9 @@ import {
   buildFocusChangedEvent,
   buildTabActivatedEvent,
   buildTabNavigatedEvent,
+  buildWindowStateChangedEvent,
 } from './observe-browser';
+import { registerLimitEnforcement } from './limit-enforcement-registration';
 import { registerHeartbeatTracking } from './heartbeat-tracking';
 import { registerIdleTracking, type IdleTracking } from './idle-tracking';
 import {
@@ -48,6 +50,7 @@ export function registerTrackingListeners(dependencies: SessionTrackerDependenci
     ...subscribeToBrowserEvents(tracker, refreshFocus, idle),
     idle.stop,
     heartbeat.stop,
+    ...registerLimitEnforcement(tracker),
     ...registerConfigurationRefresh(tracker, refreshFocus),
   ];
   return () => subscriptions.forEach((unsubscribe) => unsubscribe());
@@ -60,6 +63,9 @@ function subscribeToBrowserEvents(
 ): Array<() => void> {
   return [
     onWindowFocusChanged((windowId) => tracker.track(() => buildFocusChangedEvent(windowId))),
+    onWindowBoundsChanged((windowId) =>
+      tracker.track(() => buildWindowStateChangedEvent(windowId)),
+    ),
     onTabActivated(({ tabId }) => tracker.track(() => buildTabActivatedEvent(tabId))),
     onTabNavigated((tab) => tracker.track(async () => buildTabNavigatedEvent(tab))),
     onBrowserSessionStart(async () => {

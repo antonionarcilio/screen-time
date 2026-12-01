@@ -61,3 +61,18 @@ export async function readActiveTab(windowId: number): Promise<BrowserTab | null
   const [activeTab] = await browser.tabs.query({ active: true, windowId });
   return toBrowserTab(activeTab);
 }
+
+/**
+ * Sends a tab to another address using the tabs permission the extension already has. A tab that
+ * was closed meanwhile is ignored. Resolves true when the tab was redirected.
+ *
+ * @example await redirectTab(tabId, blockPageAddress)
+ */
+export async function redirectTab(tabId: number, url: string): Promise<boolean> {
+  try {
+    await browser.tabs.update(tabId, { url });
+    return true;
+  } catch {
+    return false;
+  }
+}

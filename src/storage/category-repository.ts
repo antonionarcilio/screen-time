@@ -1,6 +1,17 @@
-import { readLocalValue, writeLocalValue, onLocalValueChanged } from '@/platform/local-storage';
+import {
+  readLocalValue,
+  writeLocalValue,
+  writeLocalValues,
+  onLocalValueChanged,
+} from '@/platform/local-storage';
 import { categoryDraftSchema, categoryListSchema, type Category } from '@/schemas/category';
 import { parseOrThrow } from '@/schemas/parse-or-throw';
+import {
+  enqueueLimitMutation,
+  LIMITS_STORAGE_KEY,
+  limitsWithoutTarget,
+  listLimits,
+} from './limit-store';
 import { createMutationQueue } from './mutation-queue';
 
 export const CATEGORIES_STORAGE_KEY = 'categories';
@@ -60,15 +71,21 @@ export function updateCategory(categoryId: string, draft: unknown): Promise<Cate
 /**
  * Removes a category. Rules that point to it are NOT rewritten: reports resolve a dangling
  * category id as "uncategorized" at query time, like a removed rule falls back to its hostname.
- * That keeps the delete one atomic write to one storage key (no cross-key update that a crash
- * could leave half done), and ids are random UUIDs so a stale reference can never match a
- * different category later.
+ * That keeps the delete one atomic write (no rewrite of every rule that a crash could leave half
+ * done), and ids are random UUIDs so a stale reference can never match a different category later.
+ * The limits that point to the category are removed in the same storage call.
  */
 export function removeCategory(categoryId: string): Promise<void> {
   return enqueueMutation(async () => {
     const categories = await listCategories();
     requireCategory(categories, categoryId);
-    await saveCategories(categories.filter((entry) => entry.id !== categoryId));
+    await enqueueLimitMutation(async () => {
+      const limits = limitsWithoutTarget(await listLimits(), { kind: 'category', id: categoryId });
+      await writeLocalValues({
+        [CATEGORIES_STORAGE_KEY]: categories.filter((entry) => entry.id !== categoryId),
+        [LIMITS_STORAGE_KEY]: limits,
+      });
+    });
   });
 }
 

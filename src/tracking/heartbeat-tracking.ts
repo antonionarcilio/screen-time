@@ -1,5 +1,6 @@
 import { HEARTBEAT_PERIOD_MS } from '@/core/session-tracking/orphan-recovery';
 import { ensurePeriodicAlarm, onAlarmFired } from '@/platform/alarms';
+import { buildCurrentWindowStateEvent } from './observe-browser';
 import type { SessionTracker } from './session-tracker';
 
 export const HEARTBEAT_ALARM_NAME = 'screenTimeHeartbeat';
@@ -36,6 +37,8 @@ export function registerHeartbeatTracking(
 ): HeartbeatTracking {
   const stopListening = onAlarmFired(HEARTBEAT_ALARM_NAME, async () => {
     if (!(await recoverOrphanAndResume(tracker, refreshFocus))) await tracker.stampHeartbeat();
+    // Backstop for a full-screen change whose event was missed (see onWindowBoundsChanged).
+    await tracker.track(buildCurrentWindowStateEvent);
   });
   void ensurePeriodicAlarm(HEARTBEAT_ALARM_NAME, HEARTBEAT_PERIOD_MS / 60_000);
   void recoverOrphanAndResume(tracker, refreshFocus);

@@ -489,7 +489,7 @@
     "message": "Export"
   },
   "dataExportDescription": {
-    "message": "Download one JSON file with your monitored sites, categories, settings and all recorded intervals."
+    "message": "Download one JSON file with your monitored sites, categories, limits, settings and all recorded intervals."
   },
   "dataExportButton": {
     "message": "Export data"
@@ -793,6 +793,251 @@
       },
       "end": {
         "content": "$2"
+      }
+    }
+  },
+  "settingsFullscreenActivityLabel": {
+    "message": "Count full screen as activity"
+  },
+  "settingsFullscreenActivityHelp": {
+    "message": "Off by default. When on, a focused browser window in full screen keeps counting even when the system reports you as idle, so watching a full-screen video without touching the keyboard or mouse is not cut off, whether or not the page plays sound. A locked screen never counts. It needs no extra permission. Limitation: it relies on the browser reporting the window as full screen; if a browser only reports its own full-screen mode (F11) and not a page's video full screen, only that mode is recognised."
+  },
+  "optionsTabLimits": {
+    "message": "Limits"
+  },
+  "limitsTitle": {
+    "message": "Daily limits"
+  },
+  "limitsDescription": {
+    "message": "Set a daily time budget for a monitored site or a category. A site limit counts the site and its subdomains; a category limit counts every site in the category. The day runs from midnight to midnight. When a limit is used up, the site is blocked until midnight. The block can come up to about 30 seconds late."
+  },
+  "limitsLoading": {
+    "message": "Loading limits..."
+  },
+  "limitsLoadFailed": {
+    "message": "Could not read your limits: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsEmpty": {
+    "message": "No limits yet. Pick a site or category above and set a daily allowance."
+  },
+  "limitsNoTargets": {
+    "message": "Add a monitored site or a category first: a limit needs something to apply to."
+  },
+  "limitsTargetLabel": {
+    "message": "Site or category"
+  },
+  "limitsTargetPlaceholder": {
+    "message": "Choose a site or category"
+  },
+  "limitsTargetSitesGroup": {
+    "message": "Monitored sites"
+  },
+  "limitsTargetCategoriesGroup": {
+    "message": "Categories"
+  },
+  "limitsAllowanceLabel": {
+    "message": "Daily allowance (minutes)"
+  },
+  "limitsAllowancePlaceholder": {
+    "message": "60"
+  },
+  "limitsModeLabel": {
+    "message": "Block type"
+  },
+  "limitsModeSoft": {
+    "message": "Soft"
+  },
+  "limitsModeHard": {
+    "message": "Hard"
+  },
+  "limitsExtraLabel": {
+    "message": "Extra minutes (soft)"
+  },
+  "limitsAddButton": {
+    "message": "Add limit"
+  },
+  "limitsSaveButton": {
+    "message": "Save"
+  },
+  "limitsCancelButton": {
+    "message": "Cancel"
+  },
+  "limitsEditButton": {
+    "message": "Edit"
+  },
+  "limitsRemoveButton": {
+    "message": "Remove"
+  },
+  "limitsEditAction": {
+    "message": "Edit limit for $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsRemoveAction": {
+    "message": "Remove limit for $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsToggleAction": {
+    "message": "Limit for $NAME$ is on",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsColumnTarget": {
+    "message": "Site or category"
+  },
+  "limitsColumnAllowance": {
+    "message": "Daily allowance"
+  },
+  "limitsColumnMode": {
+    "message": "Type"
+  },
+  "limitsColumnExtra": {
+    "message": "Extra"
+  },
+  "limitsColumnUsage": {
+    "message": "Today"
+  },
+  "limitsColumnEnabled": {
+    "message": "On"
+  },
+  "limitsColumnActions": {
+    "message": "Actions"
+  },
+  "limitsUsage": {
+    "message": "$USED$ of $ALLOWED$",
+    "placeholders": {
+      "used": {
+        "content": "$1"
+      },
+      "allowed": {
+        "content": "$2"
+      }
+    }
+  },
+  "limitsExhaustedMarker": {
+    "message": "Exhausted"
+  },
+  "limitsPausedMarker": {
+    "message": "Paused"
+  },
+  "limitsTargetMissing": {
+    "message": "(removed)"
+  },
+  "limitsErrorTargetMissing": {
+    "message": "Choose the site or category this limit applies to."
+  },
+  "limitsErrorTargetDuplicate": {
+    "message": "$NAME$ already has a limit. Edit that one instead: there is one limit per site or category.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsErrorAllowanceInvalid": {
+    "message": "\"$TYPED$\" is not a valid daily allowance. Enter a whole number of minutes from 1 to 1440.",
+    "placeholders": {
+      "typed": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsErrorExtraInvalid": {
+    "message": "\"$TYPED$\" is not valid for the extra minutes. Enter a whole number of minutes from 1 to 120.",
+    "placeholders": {
+      "typed": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsSaveFailed": {
+    "message": "Could not save the limit: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsRemoveTargetConfirm": {
+    "message": "Remove with limits"
+  },
+  "limitsRemoveTarget": {
+    "message": "Removing $NAME$ will also remove its limits: $COUNT$. Continue?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "limitBlockedHeading": {
+    "message": "Daily limit reached"
+  },
+  "limitBlockedIntro": {
+    "message": "You have used up your daily time on $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedLimitLabel": {
+    "message": "Limit"
+  },
+  "limitBlockedAllowanceLabel": {
+    "message": "Daily allowance"
+  },
+  "limitBlockedUsageLabel": {
+    "message": "Used today"
+  },
+  "limitBlockedResetLabel": {
+    "message": "Resets"
+  },
+  "limitBlockedResetValue": {
+    "message": "At midnight (00:00 on $DATE$)",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedSoft": {
+    "message": "This is a soft limit. For now the site stays blocked until the limit resets."
+  },
+  "limitBlockedHard": {
+    "message": "This is a hard limit: it stays in place until it resets."
+  },
+  "limitBlockedLateNote": {
+    "message": "A block can take effect up to about 30 seconds after the allowance runs out."
+  },
+  "limitBlockedUnknown": {
+    "message": "This limit no longer exists, so it blocks nothing. You can close this tab."
+  },
+  "limitBlockedLoading": {
+    "message": "Loading..."
+  },
+  "limitBlockedLoadFailed": {
+    "message": "Could not read the limit: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
       }
     }
   }

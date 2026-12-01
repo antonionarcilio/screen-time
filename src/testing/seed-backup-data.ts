@@ -1,7 +1,8 @@
 import type { ScreenTimeDatabase } from '@/storage/database';
 import { addCategory } from '@/storage/category-repository';
 import { addInterval } from '@/storage/interval-repository';
-import { addMonitoringRule } from '@/storage/monitoring-rule-repository';
+import { addLimit } from '@/storage/limit-repository';
+import { addMonitoringRule, listMonitoringRules } from '@/storage/monitoring-rule-repository';
 import { updateSettings } from '@/storage/settings-repository';
 
 /**
@@ -21,4 +22,21 @@ export async function seedBackupData(database: ScreenTimeDatabase): Promise<void
   await updateSettings({ idleThresholdSeconds: 300, theme: 'dark' });
   await addInterval(database, { hostname: 'facebook.com', startedAt: 1_000, endedAt: 61_000 });
   await addInterval(database, { hostname: 'facebook.com', startedAt: 200_000, endedAt: 260_000 });
+}
+
+/**
+ * Adds one soft limit on the seeded site (call after `seedBackupData`), for tests that need a
+ * backup with limits.
+ *
+ * @example await seedBackupLimit()
+ */
+export async function seedBackupLimit(): Promise<void> {
+  const [rule] = await listMonitoringRules();
+  await addLimit({
+    target: { kind: 'rule', id: rule!.id },
+    allowanceMinutes: 45,
+    mode: 'soft',
+    extraMinutes: 10,
+    enabled: true,
+  });
 }

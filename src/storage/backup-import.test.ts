@@ -1,15 +1,17 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
-import { seedBackupData } from '@/testing/seed-backup-data';
+import { seedBackupData, seedBackupLimit } from '@/testing/seed-backup-data';
 import { buildBackupDocument, serializeBackupDocument } from './backup-export';
 import { importBackup, parseBackupText } from './backup-import';
 import { listCategories } from './category-repository';
+import { listLimits } from './limit-store';
 import { listMonitoringRules } from './monitoring-rule-repository';
 import { loadSettings } from './settings-repository';
 
-async function exportedText() {
+async function exportedText(withLimits = false) {
   const source = createMemoryScreenTimeDatabase();
   await seedBackupData(source);
+  if (withLimits) await seedBackupLimit();
   return serializeBackupDocument(await buildBackupDocument(source));
 }
 
@@ -39,8 +41,8 @@ describe('backup import validation', () => {
   it.each([
     [
       'an unknown format version',
-      (d: Record<string, unknown>) => (d.formatVersion = 2),
-      'got 2, expected the number 1',
+      (d: Record<string, unknown>) => (d.formatVersion = 3),
+      'got 3, expected one of the supported version numbers 1, 2',
     ],
     ['a missing section', (d: Record<string, unknown>) => delete d.intervals, 'backup intervals'],
     ['an extra field', (d: Record<string, unknown>) => (d.extra = true), 'extra'],
@@ -81,6 +83,11 @@ describe('backup import validation', () => {
   ])('rejects %s', async (_label, change, message) => {
     const text = withChange(await exportedText(), change);
     expect(() => parseBackupText(text)).toThrow(message);
+  });
+
+  it('rejects a version-2 file without the limits section', async () => {
+    const text = withChange(await exportedText(), (d) => delete d.limits);
+    expect(() => parseBackupText(text)).toThrow('limits');
   });
 
   it('reports only the first issues of a badly corrupted file', async () => {
@@ -134,5 +141,111 @@ describe('backup import', () => {
     expect(await listMonitoringRules()).toEqual(before.rules);
     expect(await loadSettings()).toEqual(before.settings);
     expect(await target.intervals.count()).toBe(2);
+  });
+});
+
+type LimitRow = { target: { kind: string; id: string }; allowanceMinutes: number };
+
+function firstLimit(document: Record<string, unknown>): LimitRow {
+  return (document.limits as LimitRow[])[0]!;
+}
+
+describe('backup import validation of limits', () => {
+  it('accepts a file with limits', async () => {
+    expect(parseBackupText(await exportedText(true)).limits).toHaveLength(1);
+  });
+
+  it.each([
+    [
+      'an allowance out of range',
+      (d: Record<string, unknown>) => (firstLimit(d).allowanceMinutes = 0),
+      'got 0, expected a whole number of minutes from 1 to 1440',
+    ],
+    [
+      'a duplicate target',
+      (d: Record<string, unknown>) => {
+        const limit = { ...firstLimit(d), id: 'other-id' };
+        (d.limits as unknown[]).push(limit);
+      },
+      'Duplicate limit target',
+    ],
+    [
+      'a limit whose site is not in the file',
+      (d: Record<string, unknown>) => (firstLimit(d).target.id = 'missing-rule'),
+      'got monitored site id "missing-rule", expected the id of a monitored site in this backup',
+    ],
+    [
+      'a limit whose category is not in the file',
+      (d: Record<string, unknown>) => (firstLimit(d).target = { kind: 'category', id: 'nope' }),
+      'got category id "nope", expected the id of a category in this backup',
+    ],
+  ])('rejects %s', async (_label, change, message) => {
+    const text = withChange(await exportedText(true), change);
+    expect(() => parseBackupText(text)).toThrow(message);
+  });
+
+  it('upgrades a version-1 file to the current shape with no limits', async () => {
+    const text = withChange(await exportedText(), (d) => {
+      d.formatVersion = 1;
+      delete d.limits;
+    });
+    expect(parseBackupText(text)).toMatchObject({ formatVersion: 2, limits: [] });
+  });
+
+  it('rejects a version-1 file that carries limits', async () => {
+    const text = withChange(await exportedText(true), (d) => (d.formatVersion = 1));
+    expect(() => parseBackupText(text)).toThrow('limits');
+  });
+});
+
+describe('backup import of limits', () => {
+  it('replaces the current limits with the ones in the file', async () => {
+    const document = parseBackupText(await exportedText(true));
+    fakeBrowser.reset();
+    const target = createMemoryScreenTimeDatabase();
+    await seedBackupData(target);
+    await seedBackupLimit();
+    const previous = await listLimits();
+
+    await importBackup(target, document);
+
+    expect(await listLimits()).toEqual(document.limits);
+    expect(await listLimits()).not.toEqual(previous);
+  });
+
+  it('leaves no limits when the file is of the previous version', async () => {
+    const text = withChange(await exportedText(), (d) => {
+      d.formatVersion = 1;
+      delete d.limits;
+    });
+    fakeBrowser.reset();
+    const target = createMemoryScreenTimeDatabase();
+    await seedBackupData(target);
+    await seedBackupLimit();
+
+    await importBackup(target, parseBackupText(text));
+
+    expect(await listLimits()).toEqual([]);
+  });
+
+  it('restores the previous limits when the intervals cannot be written', async () => {
+    const document = parseBackupText(await exportedText(true));
+    fakeBrowser.reset();
+    const target = createMemoryScreenTimeDatabase();
+    await seedBackupData(target);
+    await seedBackupLimit();
+    const before = await listLimits();
+    const failing = {
+      ...document,
+      limits: [],
+      intervals: [
+        { id: 1, ...document.intervals[0] },
+        { id: 1, ...document.intervals[0] },
+      ],
+    };
+
+    await expect(importBackup(target, failing as never)).rejects.toThrow();
+
+    expect(await listLimits()).toEqual(before);
   });
 });

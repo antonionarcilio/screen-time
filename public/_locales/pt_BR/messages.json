@@ -489,7 +489,7 @@
     "message": "Exportar"
   },
   "dataExportDescription": {
-    "message": "Baixe um arquivo JSON com seus sites monitorados, categorias, configurações e todos os intervalos registrados."
+    "message": "Baixe um arquivo JSON com seus sites monitorados, categorias, limites, configurações e todos os intervalos registrados."
   },
   "dataExportButton": {
     "message": "Exportar dados"
@@ -793,6 +793,251 @@
       },
       "end": {
         "content": "$2"
+      }
+    }
+  },
+  "settingsFullscreenActivityLabel": {
+    "message": "Contar tela cheia como atividade"
+  },
+  "settingsFullscreenActivityHelp": {
+    "message": "Desativado por padrão. Quando ativado, uma janela do navegador em foco em tela cheia continua sendo contada mesmo quando o sistema indica que você está inativo, para que assistir a um vídeo em tela cheia sem tocar no teclado ou no mouse não seja interrompido, com ou sem som na página. Tela bloqueada nunca é contada. Não precisa de nenhuma permissão extra. Limitação: depende de o navegador informar a janela como tela cheia; se um navegador informar apenas o modo de tela cheia próprio (F11) e não a tela cheia de um vídeo da página, só esse modo é reconhecido."
+  },
+  "optionsTabLimits": {
+    "message": "Limites"
+  },
+  "limitsTitle": {
+    "message": "Limites diários"
+  },
+  "limitsDescription": {
+    "message": "Defina um orçamento diário de tempo para um site monitorado ou uma categoria. O limite de um site conta o site e seus subdomínios; o de uma categoria conta todos os sites da categoria. O dia vai de meia-noite a meia-noite. Quando um limite se esgota, o site é bloqueado até a meia-noite. O bloqueio pode demorar até cerca de 30 segundos."
+  },
+  "limitsLoading": {
+    "message": "Carregando limites..."
+  },
+  "limitsLoadFailed": {
+    "message": "Não foi possível ler seus limites: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsEmpty": {
+    "message": "Nenhum limite ainda. Escolha um site ou uma categoria acima e defina um tempo diário."
+  },
+  "limitsNoTargets": {
+    "message": "Adicione antes um site monitorado ou uma categoria: um limite precisa de algo a que se aplicar."
+  },
+  "limitsTargetLabel": {
+    "message": "Site ou categoria"
+  },
+  "limitsTargetPlaceholder": {
+    "message": "Escolha um site ou uma categoria"
+  },
+  "limitsTargetSitesGroup": {
+    "message": "Sites monitorados"
+  },
+  "limitsTargetCategoriesGroup": {
+    "message": "Categorias"
+  },
+  "limitsAllowanceLabel": {
+    "message": "Tempo diário (minutos)"
+  },
+  "limitsAllowancePlaceholder": {
+    "message": "60"
+  },
+  "limitsModeLabel": {
+    "message": "Tipo de bloqueio"
+  },
+  "limitsModeSoft": {
+    "message": "Flexível"
+  },
+  "limitsModeHard": {
+    "message": "Rígido"
+  },
+  "limitsExtraLabel": {
+    "message": "Minutos extras (flexível)"
+  },
+  "limitsAddButton": {
+    "message": "Adicionar limite"
+  },
+  "limitsSaveButton": {
+    "message": "Salvar"
+  },
+  "limitsCancelButton": {
+    "message": "Cancelar"
+  },
+  "limitsEditButton": {
+    "message": "Editar"
+  },
+  "limitsRemoveButton": {
+    "message": "Remover"
+  },
+  "limitsEditAction": {
+    "message": "Editar limite de $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsRemoveAction": {
+    "message": "Remover limite de $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsToggleAction": {
+    "message": "Limite de $NAME$ ativo",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsColumnTarget": {
+    "message": "Site ou categoria"
+  },
+  "limitsColumnAllowance": {
+    "message": "Tempo diário"
+  },
+  "limitsColumnMode": {
+    "message": "Tipo"
+  },
+  "limitsColumnExtra": {
+    "message": "Extra"
+  },
+  "limitsColumnUsage": {
+    "message": "Hoje"
+  },
+  "limitsColumnEnabled": {
+    "message": "Ativo"
+  },
+  "limitsColumnActions": {
+    "message": "Ações"
+  },
+  "limitsUsage": {
+    "message": "$USED$ de $ALLOWED$",
+    "placeholders": {
+      "used": {
+        "content": "$1"
+      },
+      "allowed": {
+        "content": "$2"
+      }
+    }
+  },
+  "limitsExhaustedMarker": {
+    "message": "Esgotado"
+  },
+  "limitsPausedMarker": {
+    "message": "Pausado"
+  },
+  "limitsTargetMissing": {
+    "message": "(removido)"
+  },
+  "limitsErrorTargetMissing": {
+    "message": "Escolha o site ou a categoria a que este limite se aplica."
+  },
+  "limitsErrorTargetDuplicate": {
+    "message": "$NAME$ já tem um limite. Edite esse: há um limite por site ou categoria.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsErrorAllowanceInvalid": {
+    "message": "\"$TYPED$\" não é um tempo diário válido. Informe um número inteiro de minutos de 1 a 1440.",
+    "placeholders": {
+      "typed": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsErrorExtraInvalid": {
+    "message": "\"$TYPED$\" não é válido para os minutos extras. Informe um número inteiro de minutos de 1 a 120.",
+    "placeholders": {
+      "typed": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsSaveFailed": {
+    "message": "Não foi possível salvar o limite: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsRemoveTargetConfirm": {
+    "message": "Remover com os limites"
+  },
+  "limitsRemoveTarget": {
+    "message": "Remover $NAME$ também removerá os limites dele: $COUNT$. Continuar?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "limitBlockedHeading": {
+    "message": "Limite diário atingido"
+  },
+  "limitBlockedIntro": {
+    "message": "Você usou todo o seu tempo diário em $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedLimitLabel": {
+    "message": "Limite"
+  },
+  "limitBlockedAllowanceLabel": {
+    "message": "Limite diário"
+  },
+  "limitBlockedUsageLabel": {
+    "message": "Usado hoje"
+  },
+  "limitBlockedResetLabel": {
+    "message": "Reinicia"
+  },
+  "limitBlockedResetValue": {
+    "message": "À meia-noite (00:00 de $DATE$)",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedSoft": {
+    "message": "Este é um limite flexível. Por enquanto o site fica bloqueado até o limite reiniciar."
+  },
+  "limitBlockedHard": {
+    "message": "Este é um limite rígido: ele vale até reiniciar."
+  },
+  "limitBlockedLateNote": {
+    "message": "O bloqueio pode entrar em vigor até cerca de 30 segundos depois que o limite se esgota."
+  },
+  "limitBlockedUnknown": {
+    "message": "Este limite não existe mais, então não bloqueia nada. Você pode fechar esta aba."
+  },
+  "limitBlockedLoading": {
+    "message": "Carregando..."
+  },
+  "limitBlockedLoadFailed": {
+    "message": "Não foi possível ler o limite: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
       }
     }
   }

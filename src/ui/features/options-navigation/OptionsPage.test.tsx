@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { enableLiveQueries } from '@/testing/enable-live-queries';
 import { installEnglishTranslations } from '@/testing/install-translations';
 import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
 import { stubResizeObserver } from '@/testing/stub-resize-observer';
@@ -10,7 +9,6 @@ describe('OptionsPage', () => {
   it('opens on Reports and switches to Monitored sites with the tabs', async () => {
     installEnglishTranslations();
     stubResizeObserver();
-    enableLiveQueries();
     const user = userEvent.setup();
     render(<OptionsPage database={createMemoryScreenTimeDatabase()} />);
 

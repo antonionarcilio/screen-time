@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import type { DayTotal } from '@/core/reporting/range-report';
-import { formatDurationLabel } from '@/core/reporting/duration-label';
+import { translateDuration } from '@/ui/lib/translate-duration';
 import { translate } from '@/platform/translate';
 import {
   ChartContainer,
@@ -21,7 +21,7 @@ const DAILY_TOOLTIP = (
   <ChartTooltip
     content={
       <ChartTooltipContent
-        formatter={(value) => formatDurationLabel(Number(value))}
+        formatter={(value) => translateDuration(Number(value))}
         labelFormatter={(label) => String(label)}
       />
     }
@@ -43,7 +43,7 @@ export function DailyChart({ days }: { days: DayTotal[] }) {
       <BarChart data={days} accessibilityLayer>
         <CartesianGrid vertical={false} />
         <XAxis dataKey="day" tickFormatter={shortDay} tickLine={false} axisLine={false} />
-        <YAxis tickFormatter={formatDurationLabel} width={64} tickLine={false} axisLine={false} />
+        <YAxis tickFormatter={translateDuration} width={64} tickLine={false} axisLine={false} />
         {DAILY_TOOLTIP}
         <Bar dataKey="totalMilliseconds" fill="var(--color-totalMilliseconds)" radius={4} />
       </BarChart>

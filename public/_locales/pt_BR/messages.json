@@ -207,5 +207,118 @@
         "content": "$1"
       }
     }
+  },
+  "popupOpenFullPage": {
+    "message": "Abrir página completa"
+  },
+  "popupTotalLabel": {
+    "message": "Tempo monitorado hoje"
+  },
+  "popupTopSitesTitle": {
+    "message": "Principais sites de hoje"
+  },
+  "popupEmptyNoRules": {
+    "message": "Nenhum site é monitorado ainda. Adicione o site em que você está para começar a medir."
+  },
+  "popupEmptyNoData": {
+    "message": "Nada registrado hoje ainda. O tempo aparece aqui conforme você usa seus sites monitorados."
+  },
+  "popupAddCurrentSite": {
+    "message": "Monitorar $HOSTNAME$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupAddCurrentSiteFailed": {
+    "message": "Não foi possível adicionar $HOSTNAME$: $DETAIL$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLoadFailed": {
+    "message": "Não foi possível carregar o tempo de hoje: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "durationHourUnit": {
+    "message": "h"
+  },
+  "durationMinuteUnit": {
+    "message": "min"
+  },
+  "durationLessThanOneMinute": {
+    "message": "<1 min"
+  },
+  "settingsTitle": {
+    "message": "Configurações"
+  },
+  "settingsDescription": {
+    "message": "Preferências que mudam como o tempo é medido."
+  },
+  "settingsIdleThresholdLabel": {
+    "message": "Limite de inatividade (segundos)"
+  },
+  "settingsIdleThresholdHelp": {
+    "message": "O tempo deixa de contar após essa quantidade de segundos sem teclado ou mouse, e enquanto a tela estiver bloqueada, mesmo com mídia tocando. Mínimo $MINIMUM$, padrão $DEFAULT$.",
+    "placeholders": {
+      "minimum": {
+        "content": "$1"
+      },
+      "default": {
+        "content": "$2"
+      }
+    }
+  },
+  "settingsSaveButton": {
+    "message": "Salvar"
+  },
+  "settingsSaved": {
+    "message": "Configurações salvas."
+  },
+  "settingsLoading": {
+    "message": "Carregando suas configurações..."
+  },
+  "settingsLoadFailed": {
+    "message": "Não foi possível ler suas configurações: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsSaveFailed": {
+    "message": "Não foi possível salvar suas configurações: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsErrorIdleThresholdInvalid": {
+    "message": "\"$VALUE$\" não é um limite de inatividade válido. Use um número inteiro de segundos de $MINIMUM$ a $MAXIMUM$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      },
+      "minimum": {
+        "content": "$2"
+      },
+      "maximum": {
+        "content": "$3"
+      }
+    }
+  },
+  "optionsTabSettings": {
+    "message": "Configurações"
   }
 }

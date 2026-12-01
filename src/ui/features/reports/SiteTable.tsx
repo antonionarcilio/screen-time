@@ -4,7 +4,7 @@ import {
   useTable,
   type ReactTable,
 } from '@tanstack/react-table';
-import { formatDurationLabel } from '@/core/reporting/duration-label';
+import { translateDuration } from '@/ui/lib/translate-duration';
 import type { SiteTotal } from '@/core/reporting/range-report';
 import { translate } from '@/platform/translate';
 import {
@@ -29,7 +29,7 @@ function buildColumns() {
     columnHelper.accessor('displayName', { header: () => translate('reportsColumnSite') }),
     columnHelper.accessor('totalMilliseconds', {
       header: () => translate('reportsColumnTime'),
-      cell: (cell) => formatDurationLabel(cell.getValue()),
+      cell: (cell) => translateDuration(cell.getValue()),
     }),
     columnHelper.accessor('sharePercent', {
       header: () => translate('reportsColumnShare'),

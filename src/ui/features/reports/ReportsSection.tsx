@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { formatDurationLabel } from '@/core/reporting/duration-label';
+import { translateDuration } from '@/ui/lib/translate-duration';
 import { resolveReportRange, type ReportRangeSelection } from '@/core/reporting/report-range';
 import type { RangeReport } from '@/core/reporting/range-report';
 import { translate } from '@/platform/translate';
@@ -36,7 +36,7 @@ function ReportContent({ report }: { report: RangeReport }) {
     <>
       <p>
         <span className="text-muted-foreground text-sm">{translate('reportsTotalLabel')}: </span>
-        <strong>{formatDurationLabel(report.totalMilliseconds)}</strong>
+        <strong>{translateDuration(report.totalMilliseconds)}</strong>
       </p>
       <TitledSection id="reports-chart-title" title={translate('reportsChartTitle')}>
         <DailyChart days={report.days} />

@@ -8,6 +8,7 @@ import {
   buildTabActivatedEvent,
   buildTabNavigatedEvent,
 } from './observe-browser';
+import { registerIdleTracking } from './idle-tracking';
 import { createSessionTracker, type SessionTrackerDependencies } from './session-tracker';
 
 /**
@@ -20,11 +21,16 @@ import { createSessionTracker, type SessionTrackerDependencies } from './session
 export function registerTrackingListeners(dependencies: SessionTrackerDependencies): () => void {
   const tracker = createSessionTracker(dependencies);
   const refreshFocus = () => tracker.track(buildCurrentFocusEvent);
+  const idle = registerIdleTracking(tracker);
   const subscriptions = [
     onWindowFocusChanged((windowId) => tracker.track(() => buildFocusChangedEvent(windowId))),
     onTabActivated(({ tabId }) => tracker.track(() => buildTabActivatedEvent(tabId))),
     onTabNavigated((tab) => tracker.track(async () => buildTabNavigatedEvent(tab))),
-    onBrowserSessionStart(refreshFocus),
+    onBrowserSessionStart(async () => {
+      await refreshFocus();
+      await idle.refresh();
+    }),
+    idle.stop,
     // Tab hostnames outside the rules are never kept, so a rule change re-reads the focused tab.
     onMonitoringRulesChanged(() => {
       tracker.forgetRules();

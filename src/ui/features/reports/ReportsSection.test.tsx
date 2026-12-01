@@ -8,7 +8,6 @@ import { updateMonitoringRule } from '@/storage/monitoring-rule-repository';
 import { installEnglishTranslations } from '@/testing/install-translations';
 import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
 import { stubResizeObserver } from '@/testing/stub-resize-observer';
-import { enableLiveQueries } from '@/testing/enable-live-queries';
 import { ReportsSection } from './ReportsSection';
 
 const SAO_PAULO = 'America/Sao_Paulo';
@@ -27,7 +26,6 @@ function renderReports() {
 beforeEach(() => {
   installEnglishTranslations();
   stubResizeObserver();
-  enableLiveQueries();
   // Only Date is faked: timers and promises must keep running for Dexie and testing-library.
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(local(0, 12));
@@ -67,12 +65,12 @@ describe('ReportsSection', () => {
       within(rows[1]!)
         .getAllByRole('cell')
         .map((cell) => cell.textContent),
-    ).toEqual(['Facebook', '1h 30m', '75%']);
+    ).toEqual(['Facebook', '1h 30min', '75%']);
     expect(
       within(rows[2]!)
         .getAllByRole('cell')
         .map((cell) => cell.textContent),
-    ).toEqual(['youtube.com', '30m', '25%']);
+    ).toEqual(['youtube.com', '30min', '25%']);
     expect(screen.getByText('2h')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Time per day' })).toBeInTheDocument();
   });
@@ -138,13 +136,14 @@ describe('ReportsSection', () => {
     const user = userEvent.setup();
     await saveTrackingState({
       focusedTab: null,
+      idle: false,
       openInterval: { hostname: 'youtube.com', startedAt: local(0, 11, 45) },
     });
     renderReports();
 
     await user.click(screen.getByRole('button', { name: 'Today' }));
 
-    expect(await screen.findByRole('cell', { name: '15m' })).toBeInTheDocument();
+    expect(await screen.findByRole('cell', { name: '15min' })).toBeInTheDocument();
   });
 
   it('shows renamed sites for past data and raw hostnames after a rule is removed', async () => {
@@ -176,9 +175,9 @@ describe('ReportsSection', () => {
     });
 
     await user.click(screen.getByRole('button', { name: 'Yesterday' }));
-    expect(await screen.findByRole('cell', { name: '30m' })).toBeInTheDocument();
+    expect(await screen.findByRole('cell', { name: '30min' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Today' }));
-    expect(await screen.findByRole('cell', { name: '30m' })).toBeInTheDocument();
+    expect(await screen.findByRole('cell', { name: '30min' })).toBeInTheDocument();
   });
 });

@@ -207,5 +207,118 @@
         "content": "$1"
       }
     }
+  },
+  "popupOpenFullPage": {
+    "message": "Open full page"
+  },
+  "popupTotalLabel": {
+    "message": "Monitored time today"
+  },
+  "popupTopSitesTitle": {
+    "message": "Top sites today"
+  },
+  "popupEmptyNoRules": {
+    "message": "No sites are monitored yet. Add the site you are on to start measuring."
+  },
+  "popupEmptyNoData": {
+    "message": "Nothing recorded yet today. Time shows up here as you use your monitored sites."
+  },
+  "popupAddCurrentSite": {
+    "message": "Monitor $HOSTNAME$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupAddCurrentSiteFailed": {
+    "message": "Could not add $HOSTNAME$: $DETAIL$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLoadFailed": {
+    "message": "Could not load today's time: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "durationHourUnit": {
+    "message": "h"
+  },
+  "durationMinuteUnit": {
+    "message": "min"
+  },
+  "durationLessThanOneMinute": {
+    "message": "<1 min"
+  },
+  "settingsTitle": {
+    "message": "Settings"
+  },
+  "settingsDescription": {
+    "message": "Preferences that change how time is measured."
+  },
+  "settingsIdleThresholdLabel": {
+    "message": "Idle threshold (seconds)"
+  },
+  "settingsIdleThresholdHelp": {
+    "message": "Time stops counting after this many seconds without keyboard or mouse input, and while the screen is locked, even if media is playing. Minimum $MINIMUM$, default $DEFAULT$.",
+    "placeholders": {
+      "minimum": {
+        "content": "$1"
+      },
+      "default": {
+        "content": "$2"
+      }
+    }
+  },
+  "settingsSaveButton": {
+    "message": "Save"
+  },
+  "settingsSaved": {
+    "message": "Settings saved."
+  },
+  "settingsLoading": {
+    "message": "Loading your settings..."
+  },
+  "settingsLoadFailed": {
+    "message": "Could not read your settings: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsSaveFailed": {
+    "message": "Could not save your settings: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsErrorIdleThresholdInvalid": {
+    "message": "\"$VALUE$\" is not a valid idle threshold. Use a whole number of seconds from $MINIMUM$ to $MAXIMUM$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      },
+      "minimum": {
+        "content": "$2"
+      },
+      "maximum": {
+        "content": "$3"
+      }
+    }
+  },
+  "optionsTabSettings": {
+    "message": "Settings"
   }
 }

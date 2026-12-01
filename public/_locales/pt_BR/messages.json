@@ -998,6 +998,22 @@
       }
     }
   },
+  "limitBlockedCategoryIntro": {
+    "message": "Você usou todo o tempo diário da categoria $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedCategoryValue": {
+    "message": "Categoria: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "limitBlockedLimitLabel": {
     "message": "Limite"
   },

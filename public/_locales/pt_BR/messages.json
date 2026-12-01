@@ -8,14 +8,8 @@
   "popupTitle": {
     "message": "Hoje"
   },
-  "popupPlaceholder": {
-    "message": "Seu tempo monitorado vai aparecer aqui."
-  },
   "optionsTitle": {
     "message": "Tempo de Tela"
-  },
-  "optionsPlaceholder": {
-    "message": "Relatórios, sites monitorados, categorias, configurações e ferramentas de dados ficarão aqui."
   },
   "monitoredSitesTitle": {
     "message": "Sites monitorados"

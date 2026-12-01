@@ -8,14 +8,8 @@
   "popupTitle": {
     "message": "Today"
   },
-  "popupPlaceholder": {
-    "message": "Your monitored time will appear here."
-  },
   "optionsTitle": {
     "message": "Screen Time"
-  },
-  "optionsPlaceholder": {
-    "message": "Reports, monitored sites, categories, settings and data tools will live here."
   },
   "monitoredSitesTitle": {
     "message": "Monitored sites"

@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import userEvent from '@testing-library/user-event';
 import { applyLanguageOverride } from '@/platform/translate';
+import { addCategory } from '@/storage/category-repository';
 import { addInterval } from '@/storage/interval-repository';
 import { listOverridesOfDay } from '@/storage/limit-override-repository';
 import { addLimit, removeLimit } from '@/storage/limit-repository';
@@ -129,6 +130,44 @@ describe('LimitBlockedPage', () => {
     expect(await screen.findByText(/no longer exists/)).toBeInTheDocument();
   });
 
+  it('says a category limit was reached and names the category, not a site', async () => {
+    const database = createMemoryScreenTimeDatabase();
+    const category = await addCategory({ name: 'Social', color: '#4f46e5' });
+    await addMonitoringRule({
+      hostnamePattern: 'facebook.com',
+      displayName: 'Facebook',
+      enabled: true,
+      categoryId: category.id,
+    });
+    const limit = await addLimit({
+      target: { kind: 'category', id: category.id },
+      allowanceMinutes: 60,
+      mode: 'hard',
+      enabled: true,
+    });
+    await addInterval(database, {
+      hostname: 'facebook.com',
+      startedAt: NOW - minutes(70),
+      endedAt: NOW,
+    });
+
+    renderPage(limit.id, database);
+
+    expect(
+      await screen.findByText('You have used up the daily time of the category Social.'),
+    ).toBeInTheDocument();
+    expect(factValue('Limit')).toBe('Category: Social');
+    expect(factValue('Used today')).toBe('1h 10min');
+  });
+
+  it('keeps naming the site, with no mention of a category, for a site limit', async () => {
+    const { database, limit } = await seedExhaustedLimit('soft');
+    renderPage(limit.id, database);
+
+    await screen.findByText('You have used up your daily time on Facebook.');
+    expect(screen.queryByText(/category/i)).not.toBeInTheDocument();
+  });
+
   describe('exits', () => {
     const today = '2026-01-15';
 
@@ -188,6 +227,34 @@ describe('LimitBlockedPage', () => {
       await userEvent.tab();
       expect(screen.getByRole('button', { name: 'More 5 minutes' })).toHaveFocus();
       await userEvent.keyboard('{Enter}');
+
+      await waitFor(() => expect(navigate).toHaveBeenCalledWith('https://facebook.com/'));
+    });
+
+    it('returns to a site of the category when a category limit has no valid carried address', async () => {
+      const database = createMemoryScreenTimeDatabase();
+      const category = await addCategory({ name: 'Social', color: '#4f46e5' });
+      await addMonitoringRule({
+        hostnamePattern: 'facebook.com',
+        displayName: 'Facebook',
+        enabled: true,
+        categoryId: category.id,
+      });
+      const limit = await addLimit({
+        target: { kind: 'category', id: category.id },
+        allowanceMinutes: 60,
+        mode: 'soft',
+        enabled: true,
+      });
+      await addInterval(database, {
+        hostname: 'facebook.com',
+        startedAt: NOW - minutes(70),
+        endedAt: NOW,
+      });
+      const navigate = vi.fn();
+      renderPage(limit.id, database, { originalAddress: null, navigate });
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Ignore for today' }));
 
       await waitFor(() => expect(navigate).toHaveBeenCalledWith('https://facebook.com/'));
     });

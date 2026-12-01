@@ -351,12 +351,6 @@
   "settingsIncognitoHelp": {
     "message": "Desativado por padrão, para que a navegação privada continue privada. Quando ativado, os sites monitorados em janelas anônimas também são contados. O navegador só deixa a extensão rodar lá se você também permitir: abra a página de extensões do navegador, abra os detalhes desta extensão e ative \"Permitir em anônimo\" (no Firefox, \"Executar em janelas privativas\")."
   },
-  "settingsFullscreenActivityLabel": {
-    "message": "Contar tela cheia como atividade"
-  },
-  "settingsFullscreenActivityHelp": {
-    "message": "Desativado por padrão. Quando ativado, uma janela do navegador em foco em tela cheia continua sendo contada mesmo quando o sistema indica que você está inativo, para que assistir a um vídeo em tela cheia sem tocar no teclado ou no mouse não seja interrompido, com ou sem som na página. Tela bloqueada nunca é contada. Não precisa de nenhuma permissão extra. Limitação: depende de o navegador informar a janela como tela cheia; se um navegador informar apenas o modo de tela cheia próprio (F11) e não a tela cheia de um vídeo da página, só esse modo é reconhecido."
-  },
   "settingsMonitoringModeLabel": {
     "message": "Modo de monitoramento"
   },
@@ -635,10 +629,10 @@
     "message": "Mapa de calor semanal"
   },
   "reportsHeatmapScope": {
-    "message": "Mostra a semana atual, de domingo a sábado. Aqui valem apenas os filtros de site e de categoria; o período e os dias da semana não se aplicam."
+    "message": "Mostra uma semana por vez, de domingo a sábado, começando pela semana atual. Aqui valem apenas os filtros de site e de categoria; o período e os dias da semana não se aplicam."
   },
   "reportsHeatmapGridLabel": {
-    "message": "Tempo por hora em cada dia da semana atual"
+    "message": "Tempo por hora em cada dia da semana exibida"
   },
   "reportsHeatmapCornerLabel": {
     "message": "Dia"
@@ -775,6 +769,38 @@
   },
   "errorBoundaryReload": {
     "message": "Recarregar página"
+  },
+  "reportsWeekSelectorLabel": {
+    "message": "Semana exibida no mapa de calor"
+  },
+  "reportsWeekPrevious": {
+    "message": "Semana anterior"
+  },
+  "reportsWeekNext": {
+    "message": "Próxima semana"
+  },
+  "reportsWeekCurrent": {
+    "message": "Esta semana"
+  },
+  "reportsWeekPickLabel": {
+    "message": "Ir para a semana de"
+  },
+  "reportsWeekRange": {
+    "message": "$START$ a $END$",
+    "placeholders": {
+      "start": {
+        "content": "$1"
+      },
+      "end": {
+        "content": "$2"
+      }
+    }
+  },
+  "settingsFullscreenActivityLabel": {
+    "message": "Contar tela cheia como atividade"
+  },
+  "settingsFullscreenActivityHelp": {
+    "message": "Desativado por padrão. Quando ativado, uma janela do navegador em foco em tela cheia continua sendo contada mesmo quando o sistema indica que você está inativo, para que assistir a um vídeo em tela cheia sem tocar no teclado ou no mouse não seja interrompido, com ou sem som na página. Tela bloqueada nunca é contada. Não precisa de nenhuma permissão extra. Limitação: depende de o navegador informar a janela como tela cheia; se um navegador informar apenas o modo de tela cheia próprio (F11) e não a tela cheia de um vídeo da página, só esse modo é reconhecido."
   },
   "optionsTabLimits": {
     "message": "Limites"
@@ -966,6 +992,22 @@
   },
   "limitBlockedIntro": {
     "message": "Você usou todo o seu tempo diário em $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedCategoryIntro": {
+    "message": "Você usou todo o tempo diário da categoria $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedCategoryValue": {
+    "message": "Categoria: $NAME$",
     "placeholders": {
       "name": {
         "content": "$1"

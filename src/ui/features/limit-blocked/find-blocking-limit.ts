@@ -5,17 +5,23 @@ import { findTargetName } from '@/ui/features/limits/limit-target-choice';
 
 export interface BlockingLimit {
   limit: Limit;
-  /** Display name of the site (or, later, the category) the limit applies to. */
+  /** Display name of the site or category the limit applies to. */
   targetName: string | undefined;
   usageMilliseconds: number;
-  /** The site the limit blocks, for the home-page fallback; null for a category (no single site). */
+  /** The site the limit blocks (for a category, its first site), for the home-page fallback. */
   blockedHostname: string | null;
 }
 
+// A category has no single site, so its home-page fallback uses the first site of the category
+// (by pattern): a stable, real place of the category rather than nowhere to go after an exit.
 function findBlockedHostname(limit: Limit, rules: readonly MonitoringRule[]): string | null {
-  if (limit.target.kind !== 'rule') return null;
-  const targetId = limit.target.id;
-  return rules.find((rule) => rule.id === targetId)?.hostnamePattern ?? null;
+  const { kind, id } = limit.target;
+  if (kind === 'rule') return rules.find((rule) => rule.id === id)?.hostnamePattern ?? null;
+  const patterns = rules
+    .filter((rule) => rule.categoryId === id)
+    .map((rule) => rule.hostnamePattern)
+    .sort();
+  return patterns[0] ?? null;
 }
 
 /** The limit named by the page address, with its target's name and today's usage; null if gone. */

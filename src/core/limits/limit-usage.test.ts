@@ -1,5 +1,10 @@
 import { limitsOfTarget } from './limit-targets';
-import { isLimitExhausted, limitDayBounds, usageTodayForLimit } from './limit-usage';
+import {
+  exhaustionInstantToday,
+  isLimitExhausted,
+  limitDayBounds,
+  usageTodayForLimit,
+} from './limit-usage';
 
 const HOUR = 3_600_000;
 const noon = Date.UTC(2026, 0, 15, 12);
@@ -81,5 +86,32 @@ describe('limitsOfTarget', () => {
     ];
 
     expect(limitsOfTarget(limits, { kind: 'category', id: 'a' })).toEqual([limits[1]]);
+  });
+});
+
+describe('exhaustionInstantToday', () => {
+  const input = {
+    limit: { target: { kind: 'category' as const, id: 'social' } },
+    rules,
+    categoryIds: ['social'],
+    openInterval: null,
+    now: noon,
+    timeZone: 'UTC',
+  };
+
+  it('is the instant the running total of the target reached the allowance', () => {
+    const intervals = [
+      { hostname: 'facebook.com', startedAt: noon - 5 * HOUR, endedAt: noon - 4 * HOUR },
+      { hostname: 'facebook.com', startedAt: noon - 3 * HOUR, endedAt: noon - HOUR },
+    ];
+
+    expect(exhaustionInstantToday({ ...input, intervals }, 2 * HOUR)).toBe(noon - 2 * HOUR);
+  });
+
+  it('counts the open interval and is null while the allowance is not reached', () => {
+    const openInterval = { hostname: 'facebook.com', startedAt: noon - HOUR };
+
+    expect(exhaustionInstantToday({ ...input, intervals: [], openInterval }, HOUR)).toBe(noon);
+    expect(exhaustionInstantToday({ ...input, intervals: [], openInterval }, 2 * HOUR)).toBeNull();
   });
 });

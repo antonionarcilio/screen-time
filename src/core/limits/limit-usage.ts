@@ -109,6 +109,12 @@ function listSpans(input: LimitUsageInput): UsageInterval[] {
   return [...input.intervals, { ...input.openInterval, endedAt: input.now }];
 }
 
+function targetSpans(input: LimitUsageInput): UsageInterval[] {
+  return listSpans(input).filter((span) =>
+    belongsToTarget(input, resolveRule(input.rules, span.hostname)),
+  );
+}
+
 /**
  * Milliseconds used today against a limit: the time of the limit's site (every hostname its rule
  * matches, subdomains included) or the sum of the sites of its category, from stored intervals
@@ -120,7 +126,29 @@ function listSpans(input: LimitUsageInput): UsageInterval[] {
  */
 export function usageTodayForLimit(input: LimitUsageInput): number {
   const bounds = limitDayBounds(input.now, input.timeZone);
-  return listSpans(input)
-    .filter((span) => belongsToTarget(input, resolveRule(input.rules, span.hostname)))
-    .reduce((total, span) => total + clippedDuration(span, bounds), 0);
+  return targetSpans(input).reduce((total, span) => total + clippedDuration(span, bounds), 0);
+}
+
+/**
+ * The instant today at which the limit's usage reached `allowanceMilliseconds` (the effective
+ * allowance, extra minutes included), found by walking the target's time in chronological order;
+ * null while it has not been reached. This is what the first-to-exhaust rule compares between a
+ * site limit and a category limit. The open interval counts up to `now`.
+ *
+ * @example exhaustionInstantToday(input, 60 * 60_000) // the moment the 60th minute was used
+ */
+export function exhaustionInstantToday(
+  input: LimitUsageInput,
+  allowanceMilliseconds: number,
+): number | null {
+  const bounds = limitDayBounds(input.now, input.timeZone);
+  let accumulated = 0;
+  for (const span of targetSpans(input).sort((a, b) => a.startedAt - b.startedAt)) {
+    const duration = clippedDuration(span, bounds);
+    if (duration > 0 && accumulated + duration >= allowanceMilliseconds) {
+      return Math.max(span.startedAt, bounds.start) + (allowanceMilliseconds - accumulated);
+    }
+    accumulated += duration;
+  }
+  return null;
 }

@@ -4,7 +4,7 @@ import { findTargetName } from '@/ui/features/limits/limit-target-choice';
 
 export interface BlockingLimit {
   limit: Limit;
-  /** Display name of the site (or, later, the category) the limit applies to. */
+  /** Display name of the site or category the limit applies to. */
   targetName: string | undefined;
   usageMilliseconds: number;
 }

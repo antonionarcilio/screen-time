@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { applyLanguageOverride } from '@/platform/translate';
+import { addCategory } from '@/storage/category-repository';
 import { addInterval } from '@/storage/interval-repository';
 import { addLimit, removeLimit } from '@/storage/limit-repository';
 import { addMonitoringRule } from '@/storage/monitoring-rule-repository';
@@ -116,5 +117,43 @@ describe('LimitBlockedPage', () => {
     renderPage(null);
 
     expect(await screen.findByText(/no longer exists/)).toBeInTheDocument();
+  });
+
+  it('says a category limit was reached and names the category, not a site', async () => {
+    const database = createMemoryScreenTimeDatabase();
+    const category = await addCategory({ name: 'Social', color: '#4f46e5' });
+    await addMonitoringRule({
+      hostnamePattern: 'facebook.com',
+      displayName: 'Facebook',
+      enabled: true,
+      categoryId: category.id,
+    });
+    const limit = await addLimit({
+      target: { kind: 'category', id: category.id },
+      allowanceMinutes: 60,
+      mode: 'hard',
+      enabled: true,
+    });
+    await addInterval(database, {
+      hostname: 'facebook.com',
+      startedAt: NOW - minutes(70),
+      endedAt: NOW,
+    });
+
+    renderPage(limit.id, database);
+
+    expect(
+      await screen.findByText('You have used up the daily time of the category Social.'),
+    ).toBeInTheDocument();
+    expect(factValue('Limit')).toBe('Category: Social');
+    expect(factValue('Used today')).toBe('1h 10min');
+  });
+
+  it('keeps naming the site, with no mention of a category, for a site limit', async () => {
+    const { database, limit } = await seedExhaustedLimit('soft');
+    renderPage(limit.id, database);
+
+    await screen.findByText('You have used up your daily time on Facebook.');
+    expect(screen.queryByText(/category/i)).not.toBeInTheDocument();
   });
 });

@@ -1,16 +1,23 @@
 import {
-  applicableSiteLimits,
+  applicableLimits,
   decideLimitEnforcement,
+  effectiveAllowanceMilliseconds,
   type EnforcementDecision,
   type LimitStanding,
 } from '@/core/limits/limit-enforcement';
-import { limitDayBounds, usageTodayForLimit } from '@/core/limits/limit-usage';
+import {
+  exhaustionInstantToday,
+  limitDayBounds,
+  usageTodayForLimit,
+  type LimitUsageInput,
+} from '@/core/limits/limit-usage';
 import { readLocalTimeZone } from '@/platform/time-zone';
 import type { StoredInterval } from '@/schemas/interval';
 import type { Limit } from '@/schemas/limit';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
 import type { OpenInterval } from '@/schemas/tracking-state';
 import type { ScreenTimeDatabase } from '@/storage/database';
+import { listCategories } from '@/storage/category-repository';
 import { listIntervalsInRange } from '@/storage/interval-repository';
 import { listLimits } from '@/storage/limit-repository';
 
@@ -28,36 +35,44 @@ const NOTHING_TO_ENFORCE: EnforcementDecision = { action: 'allow', exhaustsAt: n
 // Extension point: soft overrides (a later issue) will read the minutes granted today per limit.
 const EXTRA_MINUTES_GRANTED_TODAY = 0;
 
-function standingOf(
-  request: LimitDecisionRequest,
-  limit: Limit,
-  intervals: readonly StoredInterval[],
-  timeZone: string,
-): LimitStanding {
-  return {
+interface UsageSources {
+  request: LimitDecisionRequest;
+  intervals: readonly StoredInterval[];
+  categoryIds: readonly string[];
+  timeZone: string;
+}
+
+function standingOf(sources: UsageSources, limit: Limit): LimitStanding {
+  const { request } = sources;
+  const usageInput: LimitUsageInput = {
     limit,
-    // Site limits resolve through the rule alone; category ids join in with category limits.
-    usageMilliseconds: usageTodayForLimit({
-      limit,
-      rules: request.rules,
-      categoryIds: [],
-      intervals,
-      openInterval: request.openInterval,
-      now: request.now,
-      timeZone,
-    }),
-    extraMinutes: EXTRA_MINUTES_GRANTED_TODAY,
+    rules: request.rules,
+    categoryIds: sources.categoryIds,
+    intervals: sources.intervals,
+    openInterval: request.openInterval,
+    now: request.now,
+    timeZone: sources.timeZone,
   };
+  const standing = {
+    limit,
+    usageMilliseconds: usageTodayForLimit(usageInput),
+    extraMinutes: EXTRA_MINUTES_GRANTED_TODAY,
+    exhaustedAt: null,
+  };
+  const allowance = effectiveAllowanceMilliseconds(standing);
+  return { ...standing, exhaustedAt: exhaustionInstantToday(usageInput, allowance) };
 }
 
 async function readStandings(
   request: LimitDecisionRequest,
   applicable: readonly Limit[],
+  categoryIds: readonly string[],
   timeZone: string,
 ): Promise<LimitStanding[]> {
   const { start, end } = limitDayBounds(request.now, timeZone);
   const intervals = await listIntervalsInRange(request.database, start, end);
-  return applicable.map((limit) => standingOf(request, limit, intervals, timeZone));
+  const sources = { request, intervals, categoryIds, timeZone };
+  return applicable.map((limit) => standingOf(sources, limit));
 }
 
 /**
@@ -70,9 +85,11 @@ async function readStandings(
 export async function readLimitDecision(
   request: LimitDecisionRequest,
 ): Promise<EnforcementDecision> {
-  const applicable = applicableSiteLimits(request.hostname, await listLimits(), request.rules);
+  const categoryIds = (await listCategories()).map((category) => category.id);
+  const limits = await listLimits();
+  const applicable = applicableLimits(request.hostname, limits, request.rules, categoryIds);
   if (applicable.length === 0) return NOTHING_TO_ENFORCE;
   const timeZone = readLocalTimeZone();
-  const standings = await readStandings(request, applicable, timeZone);
+  const standings = await readStandings(request, applicable, categoryIds, timeZone);
   return decideLimitEnforcement({ standings, now: request.now, timeZone });
 }

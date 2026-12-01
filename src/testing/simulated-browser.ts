@@ -22,6 +22,7 @@ interface BrowserModel {
   inactiveSeconds: number;
   screenLocked: boolean;
   detectionIntervalSeconds: number;
+  redirects: Array<{ tabId: number; url: string }>;
 }
 
 type IdleState = 'active' | 'idle' | 'locked';
@@ -40,6 +41,10 @@ export interface SimulatedBrowser {
   unlockScreen(): Promise<void>;
   /** The named alarm fires, as the browser does when its period elapses. */
   fireAlarm(name: string): Promise<void>;
+  /** The address a tab shows now (a redirect by the extension changes it, like a navigation). */
+  tabUrl(tabId: number): string;
+  /** Every `tabs.update` the extension made, in order: which tab was sent to which address. */
+  redirects(): Array<{ tabId: number; url: string }>;
   /** The idle threshold the extension last asked the browser to use, in seconds. */
   idleDetectionInterval(): number;
 }
@@ -67,6 +72,24 @@ function installReads(model: BrowserModel): void {
       incognito: window.incognito,
       focused: window.id === model.focusedWindowId,
     }))) as never;
+}
+
+// `tabs.update` with a URL behaves like a navigation: the tab shows the new address and the browser
+// reports it. The report is not awaited: the tracker calls this from inside its serial queue, and
+// the event it triggers queues behind that very task.
+function installTabUpdate(model: BrowserModel): void {
+  fakeBrowser.tabs.update = (async (tabId: number, properties: { url?: string }) => {
+    const tab = model.tabs.get(tabId);
+    if (!tab) throw new Error(`No tab with id ${tabId}`);
+    if (properties.url === undefined) return describeTab(model, tab);
+    model.redirects.push({ tabId, url: properties.url });
+    tab.url = properties.url;
+    const { url } = properties;
+    void Promise.resolve().then(() =>
+      fakeBrowser.tabs.onUpdated.trigger(tabId, { url }, describeTab(model, tab) as never),
+    );
+    return describeTab(model, tab);
+  }) as never;
 }
 
 function computeIdleState(model: BrowserModel, thresholdSeconds: number): IdleState {
@@ -177,14 +200,8 @@ function createAlarmActions(): Pick<SimulatedBrowser, 'fireAlarm'> {
   };
 }
 
-/**
- * A small scripted browser on top of the fake browser: windows with their own active tab and
- * incognito flag, tabs with URLs, and the focus state. Actions fire the matching browser events.
- *
- * @example const browser = createSimulatedBrowser(); await browser.focusWindow(browser.openWindow());
- */
-export function createSimulatedBrowser(): SimulatedBrowser {
-  const model: BrowserModel = {
+function createInitialModel(): BrowserModel {
+  return {
     windows: new Map(),
     tabs: new Map(),
     focusedWindowId: null,
@@ -192,13 +209,33 @@ export function createSimulatedBrowser(): SimulatedBrowser {
     inactiveSeconds: 0,
     screenLocked: false,
     detectionIntervalSeconds: 60,
+    redirects: [],
   };
+}
+
+function createTabReads(model: BrowserModel): Pick<SimulatedBrowser, 'tabUrl' | 'redirects'> {
+  return {
+    tabUrl: (tabId) => model.tabs.get(tabId)!.url,
+    redirects: () => [...model.redirects],
+  };
+}
+
+/**
+ * A small scripted browser on top of the fake browser: windows with their own active tab and
+ * incognito flag, tabs with URLs, and the focus state. Actions fire the matching browser events.
+ *
+ * @example const browser = createSimulatedBrowser(); await browser.focusWindow(browser.openWindow());
+ */
+export function createSimulatedBrowser(): SimulatedBrowser {
+  const model = createInitialModel();
   installReads(model);
+  installTabUpdate(model);
   const idleEvent = installIdle(model);
   return {
     ...createLayoutActions(model),
     ...createEventActions(model),
     ...createIdleActions(model, idleEvent),
     ...createAlarmActions(),
+    ...createTabReads(model),
   };
 }

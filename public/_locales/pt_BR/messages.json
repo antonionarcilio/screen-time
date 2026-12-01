@@ -777,7 +777,7 @@
     "message": "Limites diários"
   },
   "limitsDescription": {
-    "message": "Defina um orçamento diário de tempo para um site monitorado ou uma categoria. O limite de um site conta o site e seus subdomínios; o de uma categoria conta todos os sites da categoria. O dia vai de meia-noite a meia-noite. Por enquanto os limites só mostram seu uso: nada é bloqueado ainda."
+    "message": "Defina um orçamento diário de tempo para um site monitorado ou uma categoria. O limite de um site conta o site e seus subdomínios; o de uma categoria conta todos os sites da categoria. O dia vai de meia-noite a meia-noite. Quando um limite se esgota, o site é bloqueado até a meia-noite. O bloqueio pode demorar até cerca de 30 segundos."
   },
   "limitsLoading": {
     "message": "Carregando limites..."
@@ -952,6 +952,60 @@
       },
       "count": {
         "content": "$2"
+      }
+    }
+  },
+  "limitBlockedHeading": {
+    "message": "Limite diário atingido"
+  },
+  "limitBlockedIntro": {
+    "message": "Você usou todo o seu tempo diário em $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedLimitLabel": {
+    "message": "Limite"
+  },
+  "limitBlockedAllowanceLabel": {
+    "message": "Limite diário"
+  },
+  "limitBlockedUsageLabel": {
+    "message": "Usado hoje"
+  },
+  "limitBlockedResetLabel": {
+    "message": "Reinicia"
+  },
+  "limitBlockedResetValue": {
+    "message": "À meia-noite (00:00 de $DATE$)",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedSoft": {
+    "message": "Este é um limite flexível. Por enquanto o site fica bloqueado até o limite reiniciar."
+  },
+  "limitBlockedHard": {
+    "message": "Este é um limite rígido: ele vale até reiniciar."
+  },
+  "limitBlockedLateNote": {
+    "message": "O bloqueio pode entrar em vigor até cerca de 30 segundos depois que o limite se esgota."
+  },
+  "limitBlockedUnknown": {
+    "message": "Este limite não existe mais, então não bloqueia nada. Você pode fechar esta aba."
+  },
+  "limitBlockedLoading": {
+    "message": "Carregando..."
+  },
+  "limitBlockedLoadFailed": {
+    "message": "Não foi possível ler o limite: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
       }
     }
   }

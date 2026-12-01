@@ -5,6 +5,7 @@ import { addInterval } from '@/storage/interval-repository';
 import { listMonitoringRules } from '@/storage/monitoring-rule-repository';
 import { loadSettings } from '@/storage/settings-repository';
 import { loadTrackingState, saveTrackingState } from '@/storage/tracking-state-repository';
+import { buildEnforcementEvent, createLimitEnforcer } from './limit-enforcer';
 import { createOrphanControls } from './orphan-controls';
 import { createSerialQueue } from './serial-queue';
 
@@ -27,6 +28,11 @@ export interface SessionTracker {
   recoverOrphan(): Promise<boolean>;
   /** Stamps the interval in progress as alive now (no-op when none is in progress). */
   stampHeartbeat(): Promise<void>;
+  /**
+   * Re-checks the focused tab against its limits (alarm, heartbeat, changed limits): redirects it
+   * and closes its interval when its site is exhausted, and re-schedules the exhaustion alarm.
+   */
+  enforce(): Promise<void>;
   /** Forgets the cached rules; the next event reads them again from storage. */
   forgetRules(): void;
   /** Forgets the cached settings; the next event reads them again from storage. */
@@ -47,12 +53,18 @@ function createStoredValueCache<Value>(read: () => Promise<Value>) {
 function createEventApplier(dependencies: SessionTrackerDependencies) {
   const rules = createStoredValueCache<MonitoringRule[]>(listMonitoringRules);
   const settings = createStoredValueCache(loadSettings);
+  const enforcer = createLimitEnforcer(dependencies.database);
   async function applyEvent(event: TrackingEvent, at: number): Promise<void> {
     const state = await loadTrackingState();
     const { trackIncognito } = await settings.load();
-    const result = trackSession(state, event, at, await rules.load(), { trackIncognito });
+    const policy = { trackIncognito };
+    const currentRules = await rules.load();
+    // An exhausted site is redirected before trackSession runs, so no interval opens for it.
+    const screened = await enforcer.screenEvent(state, event, at, currentRules, policy);
+    const result = trackSession(state, screened, at, currentRules, policy);
     if (result.interval) await addInterval(dependencies.database, result.interval);
     if (result.state !== state) await saveTrackingState(result.state);
+    await enforcer.syncAlarm(result.state, at, currentRules);
   }
   return { applyEvent, forgetRules: rules.forget, forgetSettings: settings.forget };
 }
@@ -78,6 +90,7 @@ export function createSessionTracker(dependencies: SessionTrackerDependencies): 
   return {
     ...createOrphanControls(dependencies, enqueue),
     track: (buildEvent) => enqueueEvent(buildEvent, dependencies.now()),
+    enforce: () => enqueueEvent(buildEnforcementEvent, dependencies.now()),
     forgetRules,
     forgetSettings,
   };

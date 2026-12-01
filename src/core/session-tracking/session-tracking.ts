@@ -36,7 +36,7 @@ export interface TrackingResult {
 }
 
 // Single place that decides "does this tab count" (its idle half is `countedHostname` below).
-function resolveMonitoredHostname(
+export function resolveMonitoredHostname(
   tab: ObservedTab,
   rules: readonly HostnameRule[],
   policy: TrackingPolicy,

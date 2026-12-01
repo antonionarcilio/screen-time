@@ -19,7 +19,8 @@ function IdleThresholdHelp() {
       {translate('settingsIdleThresholdHelp', [
         String(MINIMUM_IDLE_THRESHOLD_SECONDS),
         String(DEFAULT_IDLE_THRESHOLD_SECONDS),
-      ])}
+      ])}{' '}
+      {translate('settingsPassiveWatchingLimitation')}
     </p>
   );
 }

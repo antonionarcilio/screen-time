@@ -44,6 +44,7 @@ describe('PopupPage with data', () => {
     });
     await saveTrackingState({
       focusedTab: null,
+      idle: false,
       openInterval: { hostname: 'youtube.com', startedAt: at(17, 30) },
     });
 

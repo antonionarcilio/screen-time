@@ -69,6 +69,7 @@ describe('useTodaySummary', () => {
     const { clock, view } = setup();
     await saveTrackingState({
       focusedTab: null,
+      idle: false,
       openInterval: { hostname: 'facebook.com', startedAt: at(17, 50) },
     });
     await waitFor(() => {

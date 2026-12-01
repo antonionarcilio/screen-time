@@ -6,6 +6,7 @@ const DEFAULT_SETTINGS = {
   theme: 'system',
   trackIncognito: false,
   monitoringMode: 'allowlist',
+  countFullscreenAsActivity: false,
 };
 
 describe('settings repository', () => {
@@ -41,12 +42,23 @@ describe('settings repository', () => {
       theme: 'dark',
       trackIncognito: true,
       monitoringMode: 'allowlist',
+      countFullscreenAsActivity: false,
     });
+  });
+
+  it('persists the full screen option and a later one-field change does not reset it', async () => {
+    await updateSettings({ countFullscreenAsActivity: true });
+    await updateSettings({ theme: 'dark' });
+    expect(await loadSettings()).toMatchObject({ countFullscreenAsActivity: true, theme: 'dark' });
   });
 
   it.each([
     [{ language: 'fr' }, /Invalid language: got "fr", expected one of browser, pt_BR, en/],
     [{ theme: 'sepia' }, /Invalid theme: got "sepia", expected one of system, light, dark/],
+    [
+      { countFullscreenAsActivity: 'yes' },
+      /Invalid full screen as activity: got "yes", expected true or false/,
+    ],
     [{ trackIncognito: 'yes' }, /Invalid incognito tracking: got "yes", expected true or false/],
   ])('rejects %j naming the value and the expected shape', async (change, message) => {
     await expect(updateSettings(change)).rejects.toThrow(message);

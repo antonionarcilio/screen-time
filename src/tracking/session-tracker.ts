@@ -49,8 +49,9 @@ function createEventApplier(dependencies: SessionTrackerDependencies) {
   const settings = createStoredValueCache(loadSettings);
   async function applyEvent(event: TrackingEvent, at: number): Promise<void> {
     const state = await loadTrackingState();
-    const { trackIncognito } = await settings.load();
-    const result = trackSession(state, event, at, await rules.load(), { trackIncognito });
+    const { trackIncognito, countFullscreenAsActivity } = await settings.load();
+    const policy = { trackIncognito, countFullscreenAsActivity };
+    const result = trackSession(state, event, at, await rules.load(), policy);
     if (result.interval) await addInterval(dependencies.database, result.interval);
     if (result.state !== state) await saveTrackingState(result.state);
   }

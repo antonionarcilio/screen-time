@@ -141,6 +141,8 @@ describe('ReportsSection', () => {
     await saveTrackingState({
       focusedTab: null,
       idle: false,
+      locked: false,
+      windowFullscreen: false,
       openInterval: { hostname: 'youtube.com', startedAt: local(0, 11, 45) },
     });
     renderReports();

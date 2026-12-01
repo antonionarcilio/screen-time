@@ -5,6 +5,8 @@ const state = (openInterval: TrackingState['openInterval']): TrackingState => ({
   focusedTab: null,
   openInterval,
   idle: false,
+  locked: false,
+  windowFullscreen: false,
 });
 
 describe('orphan recovery rule', () => {

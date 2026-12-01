@@ -351,6 +351,12 @@
   "settingsIncognitoHelp": {
     "message": "Off by default, so private browsing stays private. When on, monitored sites in incognito windows are counted too. The browser only lets the extension run there if you also allow it: open the browser's extensions page, open this extension's details and turn on \"Allow in Incognito\" (in Firefox, \"Run in Private Windows\")."
   },
+  "settingsFullscreenActivityLabel": {
+    "message": "Count full screen as activity"
+  },
+  "settingsFullscreenActivityHelp": {
+    "message": "Off by default. When on, a focused browser window in full screen keeps counting even when the system reports you as idle, so watching a full-screen video without touching the keyboard or mouse is not cut off, whether or not the page plays sound. A locked screen never counts. It needs no extra permission. Limitation: it relies on the browser reporting the window as full screen; if a browser only reports its own full-screen mode (F11) and not a page's video full screen, only that mode is recognised."
+  },
   "settingsMonitoringModeLabel": {
     "message": "Monitoring mode"
   },

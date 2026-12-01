@@ -44,20 +44,22 @@ WXT, TypeScript (strict), React, shadcn/ui, Tailwind CSS, Recharts, TanStack Tab
 
 ```
 src/
-  entrypoints/   background.ts, popup/, options/ (Reports, Monitored sites, Categories, Settings, Data)
-  core/          session-tracking/, monitoring-rules/, reporting/
-  platform/      browser API adapters (tabs, idle, alarms, storage)
-  storage/       Dexie schema, migrations, repositories
-  schemas/       Zod schemas and derived types
-  ui/            components/ui/ (shadcn), features/, hooks/
-public/_locales/ i18n (pt-BR, en)
+  entrypoints/   background.ts, popup/, options/ (placeholders; sections come later)
+  platform/      browser API adapters (tabs.ts, translate.ts)
+  ui/            components/ui/ (shadcn), features/placeholder/, lib/, mount.tsx
+  testing/       test harness: setup.ts (fake browser), fake-clock.ts, memory-database.ts
+public/_locales/ i18n (pt_BR, en)
 ```
+
+Planned, created by the issue that first needs them (no empty folders): `core/` (session-tracking,
+monitoring-rules, reporting), `storage/` (Dexie schema, migrations, repositories), `schemas/` (Zod
+schemas), `ui/hooks/`. Recharts, TanStack Table and Zod are added with their first use.
 
 Tests sit next to the code as `*.test.ts`.
 
 ## Tooling
 
-- `pnpm lint` (ESLint + typescript-eslint), `pnpm format` (Prettier), `pnpm typecheck` (`tsc --noEmit`),
+- `pnpm lint` (ESLint + typescript-eslint), `pnpm format` / `pnpm format:check` (Prettier), `pnpm typecheck` (`tsc --noEmit`),
   `pnpm test` (Vitest). No pre-commit hook.
 - Every feature adds or extends a test; a bug fix gets a test that fails without the fix.
 - `wxt build -b firefox` must keep compiling, but Firefox is not a supported target in v1.

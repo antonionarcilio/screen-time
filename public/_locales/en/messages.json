@@ -495,7 +495,7 @@
     "message": "Export"
   },
   "dataExportDescription": {
-    "message": "Download one JSON file with your monitored sites, categories, settings and all recorded intervals."
+    "message": "Download one JSON file with your monitored sites, categories, limits, settings and all recorded intervals."
   },
   "dataExportButton": {
     "message": "Export data"

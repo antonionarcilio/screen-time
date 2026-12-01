@@ -783,7 +783,7 @@
     "message": "Daily limits"
   },
   "limitsDescription": {
-    "message": "Set a daily time budget for a monitored site or a category. A site limit counts the site and its subdomains; a category limit counts every site in the category. The day runs from midnight to midnight. Limits only show your usage for now: nothing is blocked yet."
+    "message": "Set a daily time budget for a monitored site or a category. A site limit counts the site and its subdomains; a category limit counts every site in the category. The day runs from midnight to midnight. When a limit is used up, the site is blocked until midnight. The block can come up to about 30 seconds late."
   },
   "limitsLoading": {
     "message": "Loading limits..."
@@ -958,6 +958,60 @@
       },
       "count": {
         "content": "$2"
+      }
+    }
+  },
+  "limitBlockedHeading": {
+    "message": "Daily limit reached"
+  },
+  "limitBlockedIntro": {
+    "message": "You have used up your daily time on $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedLimitLabel": {
+    "message": "Limit"
+  },
+  "limitBlockedAllowanceLabel": {
+    "message": "Daily allowance"
+  },
+  "limitBlockedUsageLabel": {
+    "message": "Used today"
+  },
+  "limitBlockedResetLabel": {
+    "message": "Resets"
+  },
+  "limitBlockedResetValue": {
+    "message": "At midnight (00:00 on $DATE$)",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedSoft": {
+    "message": "This is a soft limit. For now the site stays blocked until the limit resets."
+  },
+  "limitBlockedHard": {
+    "message": "This is a hard limit: it stays in place until it resets."
+  },
+  "limitBlockedLateNote": {
+    "message": "A block can take effect up to about 30 seconds after the allowance runs out."
+  },
+  "limitBlockedUnknown": {
+    "message": "This limit no longer exists, so it blocks nothing. You can close this tab."
+  },
+  "limitBlockedLoading": {
+    "message": "Loading..."
+  },
+  "limitBlockedLoadFailed": {
+    "message": "Could not read the limit: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
       }
     }
   }

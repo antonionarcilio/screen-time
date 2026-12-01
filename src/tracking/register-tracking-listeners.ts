@@ -10,6 +10,7 @@ import {
   buildTabNavigatedEvent,
   buildWindowStateChangedEvent,
 } from './observe-browser';
+import { registerLimitEnforcement } from './limit-enforcement-registration';
 import { registerHeartbeatTracking } from './heartbeat-tracking';
 import { registerIdleTracking, type IdleTracking } from './idle-tracking';
 import {
@@ -49,6 +50,7 @@ export function registerTrackingListeners(dependencies: SessionTrackerDependenci
     ...subscribeToBrowserEvents(tracker, refreshFocus, idle),
     idle.stop,
     heartbeat.stop,
+    ...registerLimitEnforcement(tracker),
     ...registerConfigurationRefresh(tracker, refreshFocus),
   ];
   return () => subscriptions.forEach((unsubscribe) => unsubscribe());

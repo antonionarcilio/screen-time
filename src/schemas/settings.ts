@@ -21,6 +21,7 @@ export const THEME_CHOICES = ['system', 'light', 'dark'] as const;
 const languageError = shapeError('language', `one of ${LANGUAGE_CHOICES.join(', ')}`);
 const themeError = shapeError('theme', `one of ${THEME_CHOICES.join(', ')}`);
 const trackIncognitoError = shapeError('incognito tracking', 'true or false');
+const countFullscreenAsActivityError = shapeError('full screen as activity', 'true or false');
 
 // Only `allowlist` exists. The product spec reserves a second mode, "all" (monitor everything), for
 // a later version; it is deliberately NOT a member of this schema, so a stored or imported "all" is
@@ -38,6 +39,7 @@ const idleThresholdField = idleThresholdSecondsSchema;
 const languageField = z.enum(LANGUAGE_CHOICES, { error: languageError });
 const themeField = z.enum(THEME_CHOICES, { error: themeError });
 const trackIncognitoField = z.boolean({ error: trackIncognitoError });
+const countFullscreenAsActivityField = z.boolean({ error: countFullscreenAsActivityError });
 const monitoringModeField = z.enum(IMPLEMENTED_MONITORING_MODES, { error: monitoringModeError });
 
 /**
@@ -51,6 +53,7 @@ export const settingsSchema = z
     theme: themeField.default('system'),
     trackIncognito: trackIncognitoField.default(false),
     monitoringMode: monitoringModeField.default('allowlist'),
+    countFullscreenAsActivity: countFullscreenAsActivityField.default(false),
   })
   .strict();
 
@@ -66,6 +69,7 @@ export const settingsChangeSchema = z
     theme: themeField.optional(),
     trackIncognito: trackIncognitoField.optional(),
     monitoringMode: monitoringModeField.optional(),
+    countFullscreenAsActivity: countFullscreenAsActivityField.optional(),
   })
   .strict();
 

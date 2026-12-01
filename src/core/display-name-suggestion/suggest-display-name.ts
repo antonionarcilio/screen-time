@@ -2,7 +2,7 @@ import { normalizeHostname } from '../monitoring-rules/hostname';
 import { KNOWN_SITE_NAMES } from './known-site-names';
 
 // Mirrors the display-name limit in the monitoring-rule schema (1-80 after trim).
-const MAXIMUM_DISPLAY_NAME_LENGTH = 80;
+export const MAXIMUM_DISPLAY_NAME_LENGTH = 80;
 // Second-level labels that only qualify a country suffix (example.com.br, bbc.co.uk).
 const QUALIFYING_LABELS = new Set(['com', 'co', 'org', 'net', 'gov', 'edu', 'ac', 'or', 'ne']);
 
@@ -38,6 +38,17 @@ function deriveGenericName(normalizedHostname: string): string {
   const labels = normalizedHostname.split('.').filter((label) => label !== '');
   const remaining = stripSuffix(labels);
   return capitalizeWords(remaining[remaining.length - 1] ?? '');
+}
+
+/**
+ * Whether the dictionary names this hostname (directly or through a parent domain). Shares the
+ * suffix-walk lookup with suggestDisplayName so "known" never drifts from what gets suggested.
+ *
+ * @example isKnownSite('m.youtube.com') // true
+ * @example isKnownSite('example.org') // false
+ */
+export function isKnownSite(hostname: string): boolean {
+  return lookupKnownSite(normalizeHostname(hostname)) !== undefined;
 }
 
 /**

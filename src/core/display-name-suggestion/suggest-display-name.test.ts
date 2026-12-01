@@ -1,7 +1,7 @@
 import { displayNameSchema } from '@/schemas/monitoring-rule';
 import { isValidHostname } from '../monitoring-rules/hostname';
 import { KNOWN_SITE_NAMES } from './known-site-names';
-import { suggestDisplayName } from './suggest-display-name';
+import { isKnownSite, suggestDisplayName } from './suggest-display-name';
 
 describe('suggestDisplayName dictionary', () => {
   it.each([
@@ -80,5 +80,16 @@ describe('suggestDisplayName limits', () => {
       const name = suggestDisplayName(hostname);
       expect(displayNameSchema.safeParse(name).success, hostname).toBe(true);
     }
+  });
+});
+
+describe('isKnownSite', () => {
+  it('is true for dictionary sites and their subdomains', () => {
+    expect(isKnownSite('youtube.com')).toBe(true);
+    expect(isKnownSite('m.YouTube.com')).toBe(true);
+  });
+
+  it('is false for unknown hostnames', () => {
+    expect(isKnownSite('some-shop.example')).toBe(false);
   });
 });

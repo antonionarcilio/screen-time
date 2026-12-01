@@ -38,6 +38,8 @@ export interface SimulatedBrowser {
   userActive(): Promise<void>;
   lockScreen(): Promise<void>;
   unlockScreen(): Promise<void>;
+  /** The named alarm fires, as the browser does when its period elapses. */
+  fireAlarm(name: string): Promise<void>;
   /** The idle threshold the extension last asked the browser to use, in seconds. */
   idleDetectionInterval(): number;
 }
@@ -166,6 +168,15 @@ function createEventActions(
   };
 }
 
+function createAlarmActions(): Pick<SimulatedBrowser, 'fireAlarm'> {
+  return {
+    async fireAlarm(name) {
+      const alarm = { name, scheduledTime: Date.now(), persistAcrossSessions: false };
+      await fakeBrowser.alarms.onAlarm.trigger(alarm);
+    },
+  };
+}
+
 /**
  * A small scripted browser on top of the fake browser: windows with their own active tab and
  * incognito flag, tabs with URLs, and the focus state. Actions fire the matching browser events.
@@ -188,5 +199,6 @@ export function createSimulatedBrowser(): SimulatedBrowser {
     ...createLayoutActions(model),
     ...createEventActions(model),
     ...createIdleActions(model, idleEvent),
+    ...createAlarmActions(),
   };
 }

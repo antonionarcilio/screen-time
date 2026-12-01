@@ -9,7 +9,8 @@ import {
   buildTabActivatedEvent,
   buildTabNavigatedEvent,
 } from './observe-browser';
-import { registerIdleTracking } from './idle-tracking';
+import { registerHeartbeatTracking } from './heartbeat-tracking';
+import { registerIdleTracking, type IdleTracking } from './idle-tracking';
 import {
   createSessionTracker,
   type SessionTracker,
@@ -42,7 +43,22 @@ export function registerTrackingListeners(dependencies: SessionTrackerDependenci
   const tracker = createSessionTracker(dependencies);
   const refreshFocus = () => tracker.track(buildCurrentFocusEvent);
   const idle = registerIdleTracking(tracker);
+  const heartbeat = registerHeartbeatTracking(tracker, refreshFocus);
   const subscriptions = [
+    ...subscribeToBrowserEvents(tracker, refreshFocus, idle),
+    idle.stop,
+    heartbeat.stop,
+    ...registerConfigurationRefresh(tracker, refreshFocus),
+  ];
+  return () => subscriptions.forEach((unsubscribe) => unsubscribe());
+}
+
+function subscribeToBrowserEvents(
+  tracker: SessionTracker,
+  refreshFocus: () => Promise<void>,
+  idle: IdleTracking,
+): Array<() => void> {
+  return [
     onWindowFocusChanged((windowId) => tracker.track(() => buildFocusChangedEvent(windowId))),
     onTabActivated(({ tabId }) => tracker.track(() => buildTabActivatedEvent(tabId))),
     onTabNavigated((tab) => tracker.track(async () => buildTabNavigatedEvent(tab))),
@@ -50,8 +66,5 @@ export function registerTrackingListeners(dependencies: SessionTrackerDependenci
       await refreshFocus();
       await idle.refresh();
     }),
-    idle.stop,
-    ...registerConfigurationRefresh(tracker, refreshFocus),
   ];
-  return () => subscriptions.forEach((unsubscribe) => unsubscribe());
 }

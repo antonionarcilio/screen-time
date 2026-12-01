@@ -119,5 +119,56 @@
         "content": "$1"
       }
     }
+  },
+  "popupOpenFullPage": {
+    "message": "Abrir página completa"
+  },
+  "popupTotalLabel": {
+    "message": "Tempo monitorado hoje"
+  },
+  "popupTopSitesTitle": {
+    "message": "Principais sites de hoje"
+  },
+  "popupEmptyNoRules": {
+    "message": "Nenhum site é monitorado ainda. Adicione o site em que você está para começar a medir."
+  },
+  "popupEmptyNoData": {
+    "message": "Nada registrado hoje ainda. O tempo aparece aqui conforme você usa seus sites monitorados."
+  },
+  "popupAddCurrentSite": {
+    "message": "Monitorar $HOSTNAME$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupAddCurrentSiteFailed": {
+    "message": "Não foi possível adicionar $HOSTNAME$: $DETAIL$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLoadFailed": {
+    "message": "Não foi possível carregar o tempo de hoje: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "durationHourUnit": {
+    "message": "h"
+  },
+  "durationMinuteUnit": {
+    "message": "min"
+  },
+  "durationLessThanOneMinute": {
+    "message": "<1 min"
   }
 }

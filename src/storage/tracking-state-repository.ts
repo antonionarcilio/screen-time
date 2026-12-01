@@ -1,5 +1,9 @@
 import { INITIAL_TRACKING_STATE } from '@/core/session-tracking/tracking-state';
-import { readSessionValue, writeSessionValue } from '@/platform/session-storage';
+import {
+  onSessionValueChanged,
+  readSessionValue,
+  writeSessionValue,
+} from '@/platform/session-storage';
 import { parseOrThrow } from '@/schemas/parse-or-throw';
 import { trackingStateSchema, type TrackingState } from '@/schemas/tracking-state';
 
@@ -18,4 +22,9 @@ export async function saveTrackingState(state: TrackingState): Promise<void> {
     STORAGE_KEY,
     parseOrThrow(trackingStateSchema, state, 'tracking state to save'),
   );
+}
+
+/** Subscribes to tracking state changes so pages can show the interval in progress live. */
+export function onTrackingStateChanged(listener: () => void): () => void {
+  return onSessionValueChanged(STORAGE_KEY, listener);
 }

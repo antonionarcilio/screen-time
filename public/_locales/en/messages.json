@@ -120,6 +120,94 @@
       }
     }
   },
+  "optionsNavigationLabel": {
+    "message": "Sections"
+  },
+  "optionsTabReports": {
+    "message": "Reports"
+  },
+  "optionsTabMonitoredSites": {
+    "message": "Monitored sites"
+  },
+  "reportsTitle": {
+    "message": "Reports"
+  },
+  "reportsDescription": {
+    "message": "Time spent on your monitored sites, per day and per site. Days follow your local time zone."
+  },
+  "reportsRangeLabel": {
+    "message": "Date range"
+  },
+  "reportsRangeToday": {
+    "message": "Today"
+  },
+  "reportsRangeYesterday": {
+    "message": "Yesterday"
+  },
+  "reportsRangeLast7Days": {
+    "message": "Last 7 days"
+  },
+  "reportsRangeLast30Days": {
+    "message": "Last 30 days"
+  },
+  "reportsRangeThisMonth": {
+    "message": "This month"
+  },
+  "reportsRangeCustom": {
+    "message": "Custom"
+  },
+  "reportsCustomFirstDay": {
+    "message": "From"
+  },
+  "reportsCustomLastDay": {
+    "message": "To"
+  },
+  "reportsCustomInvalid": {
+    "message": "\"$V1$\" to \"$V2$\" is not a valid range. Pick a first day on or before the last day.",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsTotalLabel": {
+    "message": "Total in range"
+  },
+  "reportsChartTitle": {
+    "message": "Time per day"
+  },
+  "reportsChartDescription": {
+    "message": "Daily total across your monitored sites."
+  },
+  "reportsTableTitle": {
+    "message": "Time per site"
+  },
+  "reportsColumnSite": {
+    "message": "Site"
+  },
+  "reportsColumnTime": {
+    "message": "Time"
+  },
+  "reportsColumnShare": {
+    "message": "Share"
+  },
+  "reportsEmpty": {
+    "message": "No time recorded in this range. Try another range, or add sites in Monitored sites so time starts being recorded."
+  },
+  "reportsLoading": {
+    "message": "Loading report..."
+  },
+  "reportsLoadFailed": {
+    "message": "Could not load the report: $V1$",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
   "popupOpenFullPage": {
     "message": "Open full page"
   },
@@ -229,5 +317,8 @@
         "content": "$3"
       }
     }
+  },
+  "optionsTabSettings": {
+    "message": "Settings"
   }
 }

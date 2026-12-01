@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import { chooseRuleDisplayName } from '@/core/display-name-suggestion/choose-rule-display-name';
+import { isKnownSite } from '@/core/display-name-suggestion/suggest-display-name';
 import { findMatchingRule } from '@/core/monitoring-rules/matching';
+import { readCurrentTabTitle } from '@/platform/active-tab';
 import { translate } from '@/platform/translate';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
 import { addMonitoringRule } from '@/storage/monitoring-rule-repository';
@@ -12,19 +15,25 @@ function isCoveredByRule(rules: readonly MonitoringRule[], hostname: string): bo
   return findMatchingRule(everyRuleEnabled, hostname) !== undefined;
 }
 
+// The tab title is read here, at click time, and only when the dictionary does not know the site.
+async function nameRuleFor(hostname: string): Promise<string> {
+  const tabTitle = isKnownSite(hostname) ? undefined : await readCurrentTabTitle();
+  return chooseRuleDisplayName(hostname, tabTitle);
+}
+
 function useAddSite(hostname: string | null) {
   const [failure, setFailure] = useState<string | null>(null);
   const addSite = () => {
     if (hostname === null) return Promise.resolve();
-    return addMonitoringRule({
-      hostnamePattern: hostname,
-      displayName: hostname,
-      enabled: true,
-    }).then(
-      () => setFailure(null),
-      (error: Error) =>
-        setFailure(translate('popupAddCurrentSiteFailed', [hostname, error.message])),
-    );
+    return nameRuleFor(hostname)
+      .then((displayName) =>
+        addMonitoringRule({ hostnamePattern: hostname, displayName, enabled: true }),
+      )
+      .then(
+        () => setFailure(null),
+        (error: Error) =>
+          setFailure(translate('popupAddCurrentSiteFailed', [hostname, error.message])),
+      );
   };
   return { failure, addSite };
 }

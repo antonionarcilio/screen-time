@@ -19,7 +19,9 @@ async function fillAddForm(
   name: string,
 ) {
   await user.type(screen.getByLabelText('Site (hostname)'), hostname);
-  await user.type(screen.getByLabelText('Display name'), name);
+  const nameInput = screen.getByLabelText('Display name');
+  await user.clear(nameInput);
+  await user.type(nameInput, name);
   await user.click(screen.getByRole('button', { name: 'Add site' }));
 }
 

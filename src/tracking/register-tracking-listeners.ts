@@ -50,7 +50,7 @@ export function registerTrackingListeners(dependencies: SessionTrackerDependenci
     ...subscribeToBrowserEvents(tracker, refreshFocus, idle),
     idle.stop,
     heartbeat.stop,
-    ...registerLimitEnforcement(tracker),
+    ...registerLimitEnforcement(tracker, dependencies),
     ...registerConfigurationRefresh(tracker, refreshFocus),
   ];
   return () => subscriptions.forEach((unsubscribe) => unsubscribe());

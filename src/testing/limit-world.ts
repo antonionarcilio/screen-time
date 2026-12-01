@@ -2,6 +2,7 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { listMonitoringRules } from '@/storage/monitoring-rule-repository';
 import { addLimit, setLimitEnabled, updateLimit } from '@/storage/limit-repository';
 import { LIMIT_ALARM_NAME } from '@/tracking/limit-enforcer';
+import { WARNING_ALARM_NAME } from '@/tracking/limit-warning-badge';
 import type { LimitDraft } from '@/schemas/limit';
 import { createTrackingWorld, type TrackingWorld } from './tracking-world';
 
@@ -30,6 +31,11 @@ export { setLimitEnabled, updateLimit };
 /** The moment the exhaustion alarm is scheduled for, or undefined when none is scheduled. */
 export async function scheduledLimitAlarmTime(): Promise<number | undefined> {
   return (await fakeBrowser.alarms.get(LIMIT_ALARM_NAME))?.scheduledTime;
+}
+
+/** The moment the 80% warning alarm is scheduled for, or undefined when none is scheduled. */
+export async function scheduledWarningAlarmTime(): Promise<number | undefined> {
+  return (await fakeBrowser.alarms.get(WARNING_ALARM_NAME))?.scheduledTime;
 }
 
 /** The block page address a redirect must carry for a limit and the address the tab was on. */

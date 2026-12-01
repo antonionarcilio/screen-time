@@ -1,6 +1,6 @@
 import { findMatchingRule } from '../monitoring-rules/matching';
 import { splitSpanByLocalHour, type HourSlice } from './hour-splitting';
-import { listDays, weekdayOf, type LocalDayKey } from './local-calendar';
+import { listDays, type LocalDayKey } from './local-calendar';
 import {
   matchesReportFilters,
   NO_REPORT_FILTERS,
@@ -49,18 +49,6 @@ export interface CategoryTotal {
   totalMilliseconds: number;
 }
 
-export interface HourTotal {
-  /** Local hour of day, 0 to 23. */
-  hour: number;
-  totalMilliseconds: number;
-}
-
-export interface WeekdayTotal {
-  /** 0 for Sunday to 6 for Saturday. */
-  weekday: number;
-  totalMilliseconds: number;
-}
-
 /** A site the filter can pick: any site with time in the range, whatever the active filters. */
 export interface SiteOption {
   siteKey: string;
@@ -76,15 +64,11 @@ export interface RangeReport {
   sites: SiteTotal[];
   /** Categories with time in the range, largest first; uncategorized time is its own entry. */
   categories: CategoryTotal[];
-  /** Time per local hour of day, always 24 entries (0 to 23). */
-  hours: HourTotal[];
-  /** Time per day of the week, always 7 entries (0 is Sunday). */
-  weekdays: WeekdayTotal[];
   /** Sites to offer in the site filter, by name; keeps the selected ones so they can be cleared. */
   siteOptions: SiteOption[];
 }
 
-interface SiteIdentity {
+export interface SiteIdentity {
   siteKey: string;
   displayName: string;
   categoryId: string | null;
@@ -99,8 +83,16 @@ function resolveCategoryId(
   return categories.some((category) => category.id === rule.categoryId) ? rule.categoryId : null;
 }
 
-// A disabled rule only stops recording; its history keeps the display name the user chose.
-function resolveSite(input: ReportInput, hostname: string): SiteIdentity {
+/**
+ * The site a hostname belongs to right now: its rule (or the raw hostname when no rule covers it)
+ * and the category that rule currently has. Shared by every report so a rename or a category
+ * change regroups the whole history the same way everywhere. A disabled rule only stops
+ * recording; its history keeps the display name the user chose.
+ */
+export function resolveSite(
+  input: Pick<ReportInput, 'rules' | 'categories'>,
+  hostname: string,
+): SiteIdentity {
   const { rules, categories = [] } = input;
   const rule = findMatchingRule(
     rules.map((candidate) => ({ ...candidate, enabled: true })),
@@ -127,8 +119,6 @@ interface Accumulated {
   siteTotals: Map<string, number>;
   siteNames: Map<string, string>;
   categoryTotals: Map<string | null, number>;
-  hourTotals: number[];
-  weekdayTotals: number[];
   /** Every site seen in the range, before filters. */
   optionNames: Map<string, string>;
 }
@@ -138,9 +128,6 @@ function addSliceToTotals(accumulated: Accumulated, site: SiteIdentity, slice: H
   addMilliseconds(accumulated.dayTotals, slice.day, milliseconds);
   addMilliseconds(accumulated.siteTotals, site.siteKey, milliseconds);
   addMilliseconds(accumulated.categoryTotals, site.categoryId, milliseconds);
-  accumulated.hourTotals[slice.hour] = (accumulated.hourTotals[slice.hour] ?? 0) + milliseconds;
-  const weekday = weekdayOf(slice.day);
-  accumulated.weekdayTotals[weekday] = (accumulated.weekdayTotals[weekday] ?? 0) + milliseconds;
   accumulated.siteNames.set(site.siteKey, site.displayName);
 }
 
@@ -169,8 +156,6 @@ function accumulate(input: ReportInput): Accumulated {
     siteTotals: new Map(),
     siteNames: new Map(),
     categoryTotals: new Map(),
-    hourTotals: Array.from({ length: 24 }, () => 0),
-    weekdayTotals: Array.from({ length: 7 }, () => 0),
     optionNames: new Map(),
   };
   for (const interval of input.intervals) addIntervalToTotals(accumulated, interval, input);
@@ -224,14 +209,6 @@ function toSiteOptions(input: ReportInput, optionNames: Map<string, string>): Si
     .sort((left, right) => left.displayName.localeCompare(right.displayName));
 }
 
-function toHourTotals(hourTotals: readonly number[]): HourTotal[] {
-  return hourTotals.map((totalMilliseconds, hour) => ({ hour, totalMilliseconds }));
-}
-
-function toWeekdayTotals(weekdayTotals: readonly number[]): WeekdayTotal[] {
-  return weekdayTotals.map((totalMilliseconds, weekday) => ({ weekday, totalMilliseconds }));
-}
-
 function toSiteTotals({ siteTotals, siteNames }: Accumulated): SiteTotal[] {
   return [...siteTotals]
     .map(([siteKey, totalMilliseconds]) => ({
@@ -243,7 +220,7 @@ function toSiteTotals({ siteTotals, siteNames }: Accumulated): SiteTotal[] {
 }
 
 /**
- * Totals per day, per site, per category, per hour of day and per day of week for a range,
+ * Totals per day, per site and per category for a range,
  * narrowed by the optional filters. Rules, display names and categories are resolved here, at
  * query time, so editing one regroups the whole history and a removed rule falls back to the raw
  * hostname. Intervals are cut at every local hour (and so at midnight) and only the part inside
@@ -264,8 +241,6 @@ export function buildRangeReport(input: ReportInput): RangeReport {
     days,
     sites: toSiteTotals(accumulated),
     categories: toCategoryTotals(accumulated.categoryTotals, input.categories ?? []),
-    hours: toHourTotals(accumulated.hourTotals),
-    weekdays: toWeekdayTotals(accumulated.weekdayTotals),
     siteOptions: toSiteOptions(input, accumulated.optionNames),
   };
 }

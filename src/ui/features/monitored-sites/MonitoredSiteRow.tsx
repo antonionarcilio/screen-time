@@ -9,6 +9,7 @@ import {
 } from '@/storage/monitoring-rule-repository';
 import { Button } from '@/ui/components/ui/button';
 import { Switch } from '@/ui/components/ui/switch';
+import { RemoveTargetButton } from '@/ui/features/limits/RemoveTargetButton';
 import { RuleForm } from './RuleForm';
 
 interface MonitoredSiteRowProps {
@@ -57,14 +58,13 @@ function EditSiteForm(props: MonitoredSiteRowProps & { onDone: () => void }) {
 
 function RemoveSiteButton({ rule }: { rule: MonitoringRule }) {
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      aria-label={translate('monitoredSitesRemoveAction', [rule.displayName])}
-      onClick={() => void removeMonitoringRule(rule.id)}
-    >
-      {translate('monitoredSitesRemoveButton')}
-    </Button>
+    <RemoveTargetButton
+      target={{ kind: 'rule', id: rule.id }}
+      targetName={rule.displayName}
+      buttonLabelMessageName="monitoredSitesRemoveButton"
+      ariaLabel={translate('monitoredSitesRemoveAction', [rule.displayName])}
+      onRemove={() => void removeMonitoringRule(rule.id)}
+    />
   );
 }
 

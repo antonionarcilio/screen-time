@@ -32,6 +32,17 @@ describe('OptionsPage', () => {
     expect(await screen.findByRole('button', { name: 'Add category' })).toBeInTheDocument();
   });
 
+  it('opens the Limits tab', async () => {
+    installEnglishTranslations();
+    stubResizeObserver();
+    const user = userEvent.setup();
+    render(<OptionsPage database={createMemoryScreenTimeDatabase()} />);
+
+    await user.click(screen.getByRole('tab', { name: 'Limits' }));
+
+    expect(await screen.findByText('Daily limits')).toBeInTheDocument();
+  });
+
   it('opens the Data tab', async () => {
     installEnglishTranslations();
     stubResizeObserver();

@@ -631,11 +631,79 @@
       }
     }
   },
-  "reportsHourChartTitle": {
-    "message": "Time by hour of day"
+  "reportsHeatmapTitle": {
+    "message": "Weekly heatmap"
   },
-  "reportsWeekdayChartTitle": {
-    "message": "Time by day of week"
+  "reportsHeatmapScope": {
+    "message": "Shows the current week, Sunday to Saturday. Only the site and category filters apply here; the date range and the days of the week do not."
+  },
+  "reportsHeatmapGridLabel": {
+    "message": "Time per hour for each day of the current week"
+  },
+  "reportsHeatmapCornerLabel": {
+    "message": "Day"
+  },
+  "reportsHeatmapPeak": {
+    "message": "Busiest hour: $DAY$ at $HOUR$, $DURATION$",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      },
+      "hour": {
+        "content": "$2"
+      },
+      "duration": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportsHeatmapEmptyWeek": {
+    "message": "Nothing was recorded this week."
+  },
+  "reportsHeatmapCellLabel": {
+    "message": "$DAY$, $HOUR$: $DURATION$",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      },
+      "hour": {
+        "content": "$2"
+      },
+      "duration": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportsHeatmapCellEmpty": {
+    "message": "$DAY$, $HOUR$: no time",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      },
+      "hour": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsHeatmapLegendLabel": {
+    "message": "Shading scale"
+  },
+  "reportsHeatmapLegendNone": {
+    "message": "No time"
+  },
+  "reportsHeatmapLegendLess": {
+    "message": "Less"
+  },
+  "reportsHeatmapLegendMore": {
+    "message": "More"
+  },
+  "reportsHeatmapLegendLevel": {
+    "message": "Level $LEVEL$ of 5",
+    "placeholders": {
+      "level": {
+        "content": "$1"
+      }
+    }
   },
   "reportsSiteShareTitle": {
     "message": "Share by site"
@@ -707,5 +775,190 @@
   },
   "errorBoundaryReload": {
     "message": "Reload page"
+  },
+  "optionsTabLimits": {
+    "message": "Limits"
+  },
+  "limitsTitle": {
+    "message": "Daily limits"
+  },
+  "limitsDescription": {
+    "message": "Set a daily time budget for a monitored site or a category. A site limit counts the site and its subdomains; a category limit counts every site in the category. The day runs from midnight to midnight. Limits only show your usage for now: nothing is blocked yet."
+  },
+  "limitsLoading": {
+    "message": "Loading limits..."
+  },
+  "limitsLoadFailed": {
+    "message": "Could not read your limits: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsEmpty": {
+    "message": "No limits yet. Pick a site or category above and set a daily allowance."
+  },
+  "limitsNoTargets": {
+    "message": "Add a monitored site or a category first: a limit needs something to apply to."
+  },
+  "limitsTargetLabel": {
+    "message": "Site or category"
+  },
+  "limitsTargetPlaceholder": {
+    "message": "Choose a site or category"
+  },
+  "limitsTargetSitesGroup": {
+    "message": "Monitored sites"
+  },
+  "limitsTargetCategoriesGroup": {
+    "message": "Categories"
+  },
+  "limitsAllowanceLabel": {
+    "message": "Daily allowance (minutes)"
+  },
+  "limitsAllowancePlaceholder": {
+    "message": "60"
+  },
+  "limitsModeLabel": {
+    "message": "Block type"
+  },
+  "limitsModeSoft": {
+    "message": "Soft"
+  },
+  "limitsModeHard": {
+    "message": "Hard"
+  },
+  "limitsExtraLabel": {
+    "message": "Extra minutes (soft)"
+  },
+  "limitsAddButton": {
+    "message": "Add limit"
+  },
+  "limitsSaveButton": {
+    "message": "Save"
+  },
+  "limitsCancelButton": {
+    "message": "Cancel"
+  },
+  "limitsEditButton": {
+    "message": "Edit"
+  },
+  "limitsRemoveButton": {
+    "message": "Remove"
+  },
+  "limitsEditAction": {
+    "message": "Edit limit for $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsRemoveAction": {
+    "message": "Remove limit for $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsToggleAction": {
+    "message": "Limit for $NAME$ is on",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsColumnTarget": {
+    "message": "Site or category"
+  },
+  "limitsColumnAllowance": {
+    "message": "Daily allowance"
+  },
+  "limitsColumnMode": {
+    "message": "Type"
+  },
+  "limitsColumnExtra": {
+    "message": "Extra"
+  },
+  "limitsColumnUsage": {
+    "message": "Today"
+  },
+  "limitsColumnEnabled": {
+    "message": "On"
+  },
+  "limitsColumnActions": {
+    "message": "Actions"
+  },
+  "limitsUsage": {
+    "message": "$USED$ of $ALLOWED$",
+    "placeholders": {
+      "used": {
+        "content": "$1"
+      },
+      "allowed": {
+        "content": "$2"
+      }
+    }
+  },
+  "limitsExhaustedMarker": {
+    "message": "Exhausted"
+  },
+  "limitsPausedMarker": {
+    "message": "Paused"
+  },
+  "limitsTargetMissing": {
+    "message": "(removed)"
+  },
+  "limitsErrorTargetMissing": {
+    "message": "Choose the site or category this limit applies to."
+  },
+  "limitsErrorTargetDuplicate": {
+    "message": "$NAME$ already has a limit. Edit that one instead: there is one limit per site or category.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsErrorAllowanceInvalid": {
+    "message": "\"$TYPED$\" is not a valid daily allowance. Enter a whole number of minutes from 1 to 1440.",
+    "placeholders": {
+      "typed": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsErrorExtraInvalid": {
+    "message": "\"$TYPED$\" is not valid for the extra minutes. Enter a whole number of minutes from 1 to 120.",
+    "placeholders": {
+      "typed": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsSaveFailed": {
+    "message": "Could not save the limit: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsRemoveTargetConfirm": {
+    "message": "Remove with limits"
+  },
+  "limitsRemoveTarget": {
+    "message": "Removing $NAME$ will also remove its limits: $COUNT$. Continue?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
   }
 }

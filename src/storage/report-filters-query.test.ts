@@ -78,75 +78,6 @@ async function reportFor(
   });
 }
 
-const nonZeroHours = (report: Awaited<ReturnType<typeof reportFor>>) =>
-  Object.fromEntries(
-    report.hours
-      .filter((entry) => entry.totalMilliseconds > 0)
-      .map((entry) => [entry.hour, entry.totalMilliseconds / MINUTE]),
-  );
-const nonZeroWeekdays = (report: Awaited<ReturnType<typeof reportFor>>) =>
-  Object.fromEntries(
-    report.weekdays
-      .filter((entry) => entry.totalMilliseconds > 0)
-      .map((entry) => [entry.weekday, entry.totalMilliseconds / MINUTE]),
-  );
-
-describe('time by hour of day and day of week', () => {
-  it('always reports 24 hours and 7 weekdays, empty ones at zero', async () => {
-    const report = await reportFor(createMemoryScreenTimeDatabase());
-
-    expect(report.hours.map((entry) => entry.hour)).toEqual([...Array(24).keys()]);
-    expect(report.weekdays.map((entry) => entry.weekday)).toEqual([0, 1, 2, 3, 4, 5, 6]);
-    expect(report.totalMilliseconds).toBe(0);
-  });
-
-  it('splits intervals across hour and midnight boundaries into local hours and weekdays', async () => {
-    const report = await reportFor(await seedWeek());
-
-    expect(nonZeroHours(report)).toEqual({ 0: 30, 9: 45, 10: 30, 23: 30 });
-    // Sunday 60, Monday 30 (before midnight), Tuesday 30 (after midnight) + 15.
-    expect(nonZeroWeekdays(report)).toEqual({ 0: 60, 1: 30, 2: 45 });
-    expect(report.totalMilliseconds).toBe(2.25 * HOUR);
-  });
-
-  it('assigns the same instants to other hours and weekdays in another time zone', async () => {
-    const report = await reportFor(await seedWeek(), { timeZone: 'Asia/Tokyo' });
-
-    // Sunday 09:30 in Sao Paulo is 21:30 in Tokyo the same day; Monday 23:30 is Tuesday 11:30.
-    expect(nonZeroHours(report)).toEqual({ 11: 30, 12: 30, 21: 45, 22: 30 });
-    expect(nonZeroWeekdays(report)).toEqual({ 0: 60, 2: 75 });
-  });
-
-  it('counts the repeated hour of a daylight saving fall-back twice', async () => {
-    const database = createMemoryScreenTimeDatabase();
-    await addInterval(database, {
-      hostname: 'youtube.com',
-      startedAt: Date.UTC(2026, 10, 1, 5, 30),
-      endedAt: Date.UTC(2026, 10, 1, 7, 30),
-    });
-
-    const report = await reportFor(database, {
-      timeZone: 'America/New_York',
-      range: { firstDay: '2026-11-01', lastDay: '2026-11-01' },
-    });
-
-    expect(nonZeroHours(report)).toEqual({ 1: 90, 2: 30 });
-    expect(nonZeroWeekdays(report)).toEqual({ 0: 120 });
-  });
-
-  it('includes the interval in progress when the range includes today', async () => {
-    const database = createMemoryScreenTimeDatabase();
-    const openInterval = { hostname: 'youtube.com', startedAt: local(20, 11, 45) };
-
-    const today = await reportFor(database, { selection: { kind: 'today' }, openInterval });
-    const yesterday = await reportFor(database, { selection: { kind: 'yesterday' }, openInterval });
-
-    expect(nonZeroHours(today)).toEqual({ 11: 15 });
-    expect(nonZeroWeekdays(today)).toEqual({ 5: 15 });
-    expect(yesterday.totalMilliseconds).toBe(0);
-  });
-});
-
 describe('report filters', () => {
   it('filters by site, and every view respects it', async () => {
     const report = await reportFor(await seedWeek(), {
@@ -156,8 +87,6 @@ describe('report filters', () => {
     expect(report.totalMilliseconds).toBe(1.25 * HOUR);
     expect(report.sites.map((site) => site.siteKey)).toEqual(['rule-facebook']);
     expect(report.categories.map((category) => category.name)).toEqual(['Social']);
-    expect(nonZeroHours(report)).toEqual({ 9: 45, 10: 30 });
-    expect(nonZeroWeekdays(report)).toEqual({ 0: 60, 2: 15 });
   });
 
   it('filters by category, including the uncategorized bucket', async () => {
@@ -170,7 +99,7 @@ describe('report filters', () => {
 
     expect(social.totalMilliseconds).toBe(1.25 * HOUR);
     expect(uncategorized.sites.map((site) => site.siteKey)).toEqual(['rule-youtube']);
-    expect(nonZeroHours(uncategorized)).toEqual({ 0: 30, 23: 30 });
+    expect(uncategorized.totalMilliseconds).toBe(1 * HOUR);
   });
 
   it('filters by day of the week, cutting an interval at midnight between a kept and a dropped day', async () => {
@@ -182,7 +111,6 @@ describe('report filters', () => {
     });
 
     expect(monday.totalMilliseconds).toBe(30 * MINUTE);
-    expect(nonZeroHours(monday)).toEqual({ 23: 30 });
     expect(sundayAndTuesday.totalMilliseconds).toBe(1.75 * HOUR);
     expect(monday.days.filter((day) => day.totalMilliseconds > 0)).toEqual([
       { day: '2026-03-16', totalMilliseconds: 30 * MINUTE },
@@ -200,7 +128,7 @@ describe('report filters', () => {
       filters: { ...NO_REPORT_FILTERS, siteKeys: ['rule-youtube'], categoryIds: ['social'] },
     });
 
-    expect(nonZeroHours(combined)).toEqual({ 9: 15 });
+    expect(combined.totalMilliseconds).toBe(15 * MINUTE);
     expect(outsideRange.totalMilliseconds).toBe(30 * MINUTE);
     expect(noOverlap.totalMilliseconds).toBe(0);
   });

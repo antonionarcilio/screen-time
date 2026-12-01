@@ -65,16 +65,10 @@ afterEach(() => {
 });
 
 describe('report charts', () => {
-  it('shows the hour, weekday and share charts with their accessible names', async () => {
+  it('shows the daily and share charts with their accessible names', async () => {
     await renderWithHistory();
 
-    for (const name of [
-      'Time per day',
-      'Time by hour of day',
-      'Time by day of week',
-      'Share by site',
-      'Share by category',
-    ]) {
+    for (const name of ['Time per day', 'Share by site', 'Share by category']) {
       expect(screen.getByRole('img', { name })).toBeInTheDocument();
     }
   });

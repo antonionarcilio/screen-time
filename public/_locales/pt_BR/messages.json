@@ -475,5 +475,154 @@
   },
   "reportsColumnCategory": {
     "message": "Categoria"
+  },
+  "optionsTabData": {
+    "message": "Dados"
+  },
+  "dataTitle": {
+    "message": "Dados"
+  },
+  "dataDescription": {
+    "message": "Faça backup, restaure ou apague o que a extensão registrou. Tudo fica neste computador."
+  },
+  "dataExportTitle": {
+    "message": "Exportar"
+  },
+  "dataExportDescription": {
+    "message": "Baixe um arquivo JSON com seus sites monitorados, categorias, configurações e todos os intervalos registrados."
+  },
+  "dataExportButton": {
+    "message": "Exportar dados"
+  },
+  "dataExportDone": {
+    "message": "Backup baixado como $FILE$.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataExportFailed": {
+    "message": "Falha ao exportar: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataImportTitle": {
+    "message": "Importar"
+  },
+  "dataImportDescription": {
+    "message": "Restaure um backup exportado por esta extensão. A importação substitui tudo: seus sites monitorados, categorias, configurações e intervalos atuais são removidos e o conteúdo do arquivo toma o lugar. Um arquivo inválido é rejeitado e nada muda."
+  },
+  "dataImportFileLabel": {
+    "message": "Arquivo de backup (JSON)"
+  },
+  "dataImportRejected": {
+    "message": "Importação rejeitada, nada foi alterado. $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataImportConfirmQuestion": {
+    "message": "Substituir TODOS os dados atuais pelo conteúdo de \"$FILE$\" ($RULES$ sites, $CATEGORIES$ categorias, $INTERVALS$ intervalos)? Isso não pode ser desfeito.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      },
+      "rules": {
+        "content": "$2"
+      },
+      "categories": {
+        "content": "$3"
+      },
+      "intervals": {
+        "content": "$4"
+      }
+    }
+  },
+  "dataImportConfirmButton": {
+    "message": "Substituir todos os dados"
+  },
+  "dataImportDone": {
+    "message": "Importação concluída: $RULES$ sites, $CATEGORIES$ categorias e $INTERVALS$ intervalos restaurados.",
+    "placeholders": {
+      "rules": {
+        "content": "$1"
+      },
+      "categories": {
+        "content": "$2"
+      },
+      "intervals": {
+        "content": "$3"
+      }
+    }
+  },
+  "dataImportFailed": {
+    "message": "Falha na importação, nada foi alterado. $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataDeleteTitle": {
+    "message": "Apagar tempo registrado"
+  },
+  "dataDeleteDescription": {
+    "message": "Apagar remove apenas os intervalos registrados. Sites monitorados, categorias e configurações são mantidos. Nada é apagado automaticamente: o histórico fica até você apagá-lo."
+  },
+  "dataDeleteAllButton": {
+    "message": "Apagar todos os intervalos"
+  },
+  "dataDeleteOlderLabel": {
+    "message": "Apagar intervalos mais antigos que (dias)"
+  },
+  "dataDeleteOlderButton": {
+    "message": "Apagar intervalos antigos"
+  },
+  "dataDeleteDaysInvalid": {
+    "message": "\"$VALUE$\" não é um número de dias válido. Informe um número inteiro positivo, como 90.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataDeleteAllQuestion": {
+    "message": "Apagar TODOS os intervalos registrados? Isso não pode ser desfeito."
+  },
+  "dataDeleteOlderQuestion": {
+    "message": "Apagar todos os intervalos com mais de $DAYS$ dias? Isso não pode ser desfeito.",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataConfirmDeleteButton": {
+    "message": "Sim, apagar"
+  },
+  "dataCancelButton": {
+    "message": "Cancelar"
+  },
+  "dataDeleteDone": {
+    "message": "$COUNT$ intervalos apagados.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataDeleteFailed": {
+    "message": "Falha ao apagar: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
   }
 }

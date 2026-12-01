@@ -31,4 +31,15 @@ describe('OptionsPage', () => {
 
     expect(await screen.findByRole('button', { name: 'Add category' })).toBeInTheDocument();
   });
+
+  it('opens the Data tab', async () => {
+    installEnglishTranslations();
+    stubResizeObserver();
+    const user = userEvent.setup();
+    render(<OptionsPage database={createMemoryScreenTimeDatabase()} />);
+
+    await user.click(screen.getByRole('tab', { name: 'Data' }));
+
+    expect(await screen.findByRole('button', { name: 'Export data' })).toBeInTheDocument();
+  });
 });

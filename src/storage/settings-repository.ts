@@ -3,12 +3,12 @@ import { parseOrThrow } from '@/schemas/parse-or-throw';
 import { settingsChangeSchema, settingsSchema, type Settings } from '@/schemas/settings';
 import { createMutationQueue } from './mutation-queue';
 
-const STORAGE_KEY = 'settings';
+export const SETTINGS_STORAGE_KEY = 'settings';
 const enqueueMutation = createMutationQueue();
 
 /** Stored settings, validated on every read; anything never saved reads as its default. */
 export async function loadSettings(): Promise<Settings> {
-  const stored = await readLocalValue(STORAGE_KEY);
+  const stored = await readLocalValue(SETTINGS_STORAGE_KEY);
   return parseOrThrow(settingsSchema, stored ?? {}, 'stored settings');
 }
 
@@ -22,12 +22,12 @@ export function updateSettings(change: unknown): Promise<Settings> {
   return enqueueMutation(async () => {
     const validChange = parseOrThrow(settingsChangeSchema, change, 'settings change');
     const updated = { ...(await loadSettings()), ...validChange };
-    await writeLocalValue(STORAGE_KEY, updated);
+    await writeLocalValue(SETTINGS_STORAGE_KEY, updated);
     return updated;
   });
 }
 
 /** Subscribes to settings changes from any extension context. Returns the unsubscribe function. */
 export function onSettingsChanged(listener: () => void): () => void {
-  return onLocalValueChanged(STORAGE_KEY, listener);
+  return onLocalValueChanged(SETTINGS_STORAGE_KEY, listener);
 }

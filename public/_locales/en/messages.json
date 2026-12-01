@@ -475,5 +475,154 @@
   },
   "reportsColumnCategory": {
     "message": "Category"
+  },
+  "optionsTabData": {
+    "message": "Data"
+  },
+  "dataTitle": {
+    "message": "Data"
+  },
+  "dataDescription": {
+    "message": "Back up, restore or delete what the extension recorded. Everything stays on this computer."
+  },
+  "dataExportTitle": {
+    "message": "Export"
+  },
+  "dataExportDescription": {
+    "message": "Download one JSON file with your monitored sites, categories, settings and all recorded intervals."
+  },
+  "dataExportButton": {
+    "message": "Export data"
+  },
+  "dataExportDone": {
+    "message": "Backup downloaded as $FILE$.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataExportFailed": {
+    "message": "Export failed: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataImportTitle": {
+    "message": "Import"
+  },
+  "dataImportDescription": {
+    "message": "Restore a backup exported by this extension. Importing replaces everything: your current monitored sites, categories, settings and intervals are removed and the file contents take their place. A file that is invalid is rejected and nothing changes."
+  },
+  "dataImportFileLabel": {
+    "message": "Backup file (JSON)"
+  },
+  "dataImportRejected": {
+    "message": "Import rejected, nothing was changed. $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataImportConfirmQuestion": {
+    "message": "Replace ALL current data with the contents of \"$FILE$\" ($RULES$ sites, $CATEGORIES$ categories, $INTERVALS$ intervals)? This cannot be undone.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      },
+      "rules": {
+        "content": "$2"
+      },
+      "categories": {
+        "content": "$3"
+      },
+      "intervals": {
+        "content": "$4"
+      }
+    }
+  },
+  "dataImportConfirmButton": {
+    "message": "Replace all data"
+  },
+  "dataImportDone": {
+    "message": "Import complete: $RULES$ sites, $CATEGORIES$ categories and $INTERVALS$ intervals restored.",
+    "placeholders": {
+      "rules": {
+        "content": "$1"
+      },
+      "categories": {
+        "content": "$2"
+      },
+      "intervals": {
+        "content": "$3"
+      }
+    }
+  },
+  "dataImportFailed": {
+    "message": "Import failed, nothing was changed. $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataDeleteTitle": {
+    "message": "Delete recorded time"
+  },
+  "dataDeleteDescription": {
+    "message": "Deleting removes recorded intervals only. Monitored sites, categories and settings are kept. Nothing is deleted automatically: history is kept until you delete it."
+  },
+  "dataDeleteAllButton": {
+    "message": "Delete all intervals"
+  },
+  "dataDeleteOlderLabel": {
+    "message": "Delete intervals older than (days)"
+  },
+  "dataDeleteOlderButton": {
+    "message": "Delete older intervals"
+  },
+  "dataDeleteDaysInvalid": {
+    "message": "\"$VALUE$\" is not a valid number of days. Enter a positive whole number, like 90.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataDeleteAllQuestion": {
+    "message": "Delete ALL recorded intervals? This cannot be undone."
+  },
+  "dataDeleteOlderQuestion": {
+    "message": "Delete all intervals older than $DAYS$ days? This cannot be undone.",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataConfirmDeleteButton": {
+    "message": "Yes, delete"
+  },
+  "dataCancelButton": {
+    "message": "Cancel"
+  },
+  "dataDeleteDone": {
+    "message": "Deleted $COUNT$ intervals.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataDeleteFailed": {
+    "message": "Delete failed: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
   }
 }

@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { translateDuration } from '@/ui/lib/translate-duration';
 import {
@@ -25,17 +26,48 @@ interface DurationBarChartProps<Entry extends { totalMilliseconds: number }> {
   accessibleName: string;
 }
 
-function DurationTooltip({ formatLabel }: { formatLabel: (value: string | number) => string }) {
+type TooltipLabel = (value: string | number) => string;
+
+type TooltipPayload = ComponentProps<typeof ChartTooltipContent>['payload'];
+
+/**
+ * The bar's own category value (day, hour or weekday number). It is read from the bar's entry and
+ * not from the `label` argument: shadcn swaps any non-string label for the series name ("Time"),
+ * so hour and weekday bars (numeric labels) got "Timeh" and a thrown "Invalid weekday: got Time"
+ * that unmounted the whole options page.
+ */
+function categoryValueOf(
+  payload: TooltipPayload,
+  categoryKey: string,
+  fallback: unknown,
+): string | number {
+  const value = (payload?.[0]?.payload as Record<string, unknown> | undefined)?.[categoryKey];
+  if (typeof value === 'string' || typeof value === 'number') return value;
+  return String(fallback);
+}
+
+/**
+ * Tooltip body of a duration chart. Exported so a test can feed it exactly what Recharts feeds it
+ * (a numeric `label` for hour and weekday bars) without needing a laid-out chart in jsdom.
+ */
+export function DurationTooltipContent({
+  categoryKey,
+  formatLabel,
+  ...tooltipProps
+}: { categoryKey: string; formatLabel: TooltipLabel } & ComponentProps<
+  typeof ChartTooltipContent
+>) {
   return (
-    <ChartTooltip
-      content={
-        <ChartTooltipContent
-          formatter={(value) => translateDuration(Number(value))}
-          labelFormatter={(label) => formatLabel(label as string | number)}
-        />
-      }
+    <ChartTooltipContent
+      {...tooltipProps}
+      formatter={(value) => translateDuration(Number(value))}
+      labelFormatter={(label, payload) => formatLabel(categoryValueOf(payload, categoryKey, label))}
     />
   );
+}
+
+function DurationTooltip(props: { categoryKey: string; formatLabel: TooltipLabel }) {
+  return <ChartTooltip content={<DurationTooltipContent {...props} />} />;
 }
 
 // A plain function (not a component) so Recharts still sees the axes as direct chart children.
@@ -62,7 +94,7 @@ function buildAxes<Entry>(
 export function DurationBarChart<Entry extends { totalMilliseconds: number }>(
   props: DurationBarChartProps<Entry>,
 ) {
-  const { categoryKey, formatAxisLabel } = props;
+  const { categoryKey, formatAxisLabel, formatTooltipLabel = formatAxisLabel } = props;
   return (
     <ChartContainer
       config={chartConfig}
@@ -73,7 +105,7 @@ export function DurationBarChart<Entry extends { totalMilliseconds: number }>(
       <BarChart data={props.entries} accessibilityLayer>
         <CartesianGrid vertical={false} />
         {buildAxes(categoryKey, formatAxisLabel)}
-        <DurationTooltip formatLabel={props.formatTooltipLabel ?? formatAxisLabel} />
+        <DurationTooltip categoryKey={categoryKey} formatLabel={formatTooltipLabel} />
         <Bar dataKey="totalMilliseconds" fill="var(--color-totalMilliseconds)" radius={4} />
       </BarChart>
     </ChartContainer>

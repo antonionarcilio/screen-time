@@ -5,4 +5,6 @@ export const INITIAL_TRACKING_STATE: TrackingState = {
   focusedTab: null,
   openInterval: null,
   idle: false,
+  locked: false,
+  windowFullscreen: false,
 };

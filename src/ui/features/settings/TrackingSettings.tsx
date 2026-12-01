@@ -16,7 +16,14 @@ function monitoringModeChoices(): Choice[] {
   ];
 }
 
-function IncognitoSwitch({ settings }: { settings: Settings }) {
+interface SettingSwitchProps {
+  settingName: 'trackIncognito' | 'countFullscreenAsActivity';
+  checked: boolean;
+  label: string;
+  help: string;
+}
+
+function SettingSwitch({ settingName, checked, label, help }: SettingSwitchProps) {
   const switchId = useId();
   const { save, errorMessage } = useSettingSaver();
   return (
@@ -24,22 +31,45 @@ function IncognitoSwitch({ settings }: { settings: Settings }) {
       <div className="flex items-center gap-3">
         <Switch
           id={switchId}
-          checked={settings.trackIncognito}
-          onCheckedChange={(enabled) => void save({ trackIncognito: enabled })}
+          checked={checked}
+          onCheckedChange={(enabled) => void save({ [settingName]: enabled })}
         />
-        <Label htmlFor={switchId}>{translate('settingsIncognitoLabel')}</Label>
+        <Label htmlFor={switchId}>{label}</Label>
       </div>
-      <p className="text-muted-foreground text-sm">{translate('settingsIncognitoHelp')}</p>
+      <p className="text-muted-foreground text-sm">{help}</p>
       <FieldError id={`${switchId}-error`} message={errorMessage} />
     </div>
   );
 }
 
-/** What gets tracked: the incognito toggle and the monitoring mode (allowlist is the only one). */
+function IncognitoSwitch({ settings }: { settings: Settings }) {
+  return (
+    <SettingSwitch
+      settingName="trackIncognito"
+      checked={settings.trackIncognito}
+      label={translate('settingsIncognitoLabel')}
+      help={translate('settingsIncognitoHelp')}
+    />
+  );
+}
+
+function FullscreenActivitySwitch({ settings }: { settings: Settings }) {
+  return (
+    <SettingSwitch
+      settingName="countFullscreenAsActivity"
+      checked={settings.countFullscreenAsActivity}
+      label={translate('settingsFullscreenActivityLabel')}
+      help={translate('settingsFullscreenActivityHelp')}
+    />
+  );
+}
+
+/** What gets tracked: the incognito and full-screen toggles and the monitoring mode (allowlist only). */
 export function TrackingSettings({ settings }: { settings: Settings }) {
   return (
     <>
       <IncognitoSwitch settings={settings} />
+      <FullscreenActivitySwitch settings={settings} />
       <SavedChoiceField
         settingName="monitoringMode"
         label={translate('settingsMonitoringModeLabel')}

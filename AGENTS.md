@@ -44,19 +44,16 @@ WXT, TypeScript (strict), React, shadcn/ui, Tailwind CSS, Recharts, TanStack Tab
 
 ```
 src/
-  entrypoints/   background.ts, popup/ (placeholder), options/ (Monitored sites and Settings sections)
-  core/          pure logic: monitoring-rules/ (hostname normalization, rule matching), session-tracking/ (counting state machine, URL to hostname)
+  entrypoints/   background.ts, popup/ (today's total and top sites), options/ (tabs: Reports, Monitored sites, Settings)
+  core/          pure logic: monitoring-rules/ (hostname normalization, rule matching), session-tracking/ (counting state machine, URL to hostname, orphan-recovery.ts, interval-noise.ts), reporting/ (local-day and range math, day splitting, per-day and per-site totals, today-summary, format-duration)
   schemas/       Zod schemas and derived types (monitoring-rule.ts, interval.ts, tracking-state.ts, settings.ts)
-  storage/       repositories: monitoring-rule-repository.ts, settings-repository.ts, tracking-state-repository.ts (session storage), Dexie database.ts and interval-repository.ts, mutation-queue.ts (serialized writes)
-  tracking/      wiring between browser events and the core: event listeners, serial queue, session tracker, idle-tracking.ts (idle threshold and idle events)
-  platform/      browser API adapters (tabs.ts, windows.ts, idle.ts, lifecycle.ts, session-storage.ts, local-storage.ts, translate.ts)
-  ui/            components/ui/ (shadcn), features/placeholder/, features/monitored-sites/, features/settings/, hooks/ (use-monitoring-rules, use-settings), lib/, mount.tsx
-  testing/       test harness: setup.ts (fake browser), fake-clock.ts, memory-database.ts, memory-screen-time-database.ts, simulated-browser.ts (windows, tabs, incognito, idle and lock), tracking-world.ts
+  storage/       repositories: monitoring-rule-repository.ts, settings-repository.ts, tracking-state-repository.ts (session storage), Dexie database.ts and interval-repository.ts (atomic discard and merge of noise), range-report-query.ts, mutation-queue.ts (serialized writes)
+  tracking/      wiring between browser events and the core: event listeners, serial queue, session tracker, idle-tracking.ts (idle threshold and idle events), heartbeat-tracking.ts, orphan-controls.ts, orphan-storage.ts (heartbeat alarm and orphan recovery)
+  platform/      browser API adapters (tabs.ts, windows.ts, idle.ts, alarms.ts, lifecycle.ts, session-storage.ts, local-storage.ts, active-tab.ts, options-page.ts, translate.ts)
+  ui/            components/ui/ (shadcn), features/popup/, features/reports/, features/options-navigation/, features/monitored-sites/, features/settings/, hooks/, lib/ (translate-duration), mount.tsx
+  testing/       test harness: setup.ts (fake browser), fake-clock.ts, memory-database.ts, memory-screen-time-database.ts, simulated-browser.ts (windows, tabs, incognito, idle, lock, alarms), tracking-world.ts, stub-resize-observer.ts
 public/_locales/ i18n (pt_BR, en)
 ```
-
-Planned, created by the issue that first needs them (no empty folders): `core/reporting`. Recharts and TanStack Table
-are added with their first use.
 
 Tests sit next to the code as `*.test.ts`.
 

@@ -24,6 +24,7 @@ interface BrowserModel {
   screenLocked: boolean;
   detectionIntervalSeconds: number;
   redirects: Array<{ tabId: number; url: string }>;
+  badge: { text: string; color: string | null };
 }
 
 type IdleState = 'active' | 'idle' | 'locked';
@@ -55,6 +56,10 @@ export interface SimulatedBrowser {
   tabUrl(tabId: number): string;
   /** Every `tabs.update` the extension made, in order: which tab was sent to which address. */
   redirects(): Array<{ tabId: number; url: string }>;
+  /** The text on the extension icon badge now; empty when there is none. */
+  badgeText(): string;
+  /** The background colour the extension last set on the icon badge, or null if it never did. */
+  badgeColor(): string | null;
   /** The idle threshold the extension last asked the browser to use, in seconds. */
   idleDetectionInterval(): number;
 }
@@ -113,6 +118,16 @@ function installTabUpdate(model: BrowserModel): void {
       fakeBrowser.tabs.onUpdated.trigger(tabId, { url }, describeTab(model, tab) as never),
     );
     return describeTab(model, tab);
+  }) as never;
+}
+
+// The toolbar badge is global in the extension: the simulated browser records what it was set to.
+function installBadge(model: BrowserModel): void {
+  fakeBrowser.action.setBadgeText = (async ({ text }: { text?: string | null }) => {
+    model.badge.text = text ?? '';
+  }) as never;
+  fakeBrowser.action.setBadgeBackgroundColor = (async ({ color }: { color: unknown }) => {
+    model.badge.color = typeof color === 'string' ? color : JSON.stringify(color);
   }) as never;
 }
 
@@ -266,6 +281,7 @@ export function createSimulatedBrowser(): SimulatedBrowser {
   const model = createBrowserModel();
   installReads(model);
   installTabUpdate(model);
+  installBadge(model);
   const idleEvent = installIdle(model);
   const boundsEvent = installBoundsEvent();
   return {
@@ -275,6 +291,8 @@ export function createSimulatedBrowser(): SimulatedBrowser {
     ...createIdleActions(model, idleEvent),
     ...createAlarmActions(),
     ...createTabReads(model),
+    badgeText: () => model.badge.text,
+    badgeColor: () => model.badge.color,
   };
 }
 
@@ -288,6 +306,7 @@ function createBrowserModel(): BrowserModel {
     screenLocked: false,
     detectionIntervalSeconds: 60,
     redirects: [],
+    badge: { text: '', color: null },
   };
 }
 

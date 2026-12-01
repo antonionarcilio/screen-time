@@ -1,0 +1,138 @@
+import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
+import { seedBackupData } from '@/testing/seed-backup-data';
+import { buildBackupDocument, serializeBackupDocument } from './backup-export';
+import { importBackup, parseBackupText } from './backup-import';
+import { listCategories } from './category-repository';
+import { listMonitoringRules } from './monitoring-rule-repository';
+import { loadSettings } from './settings-repository';
+
+async function exportedText() {
+  const source = createMemoryScreenTimeDatabase();
+  await seedBackupData(source);
+  return serializeBackupDocument(await buildBackupDocument(source));
+}
+
+function withChange(text: string, change: (document: Record<string, unknown>) => void): string {
+  const document = JSON.parse(text);
+  change(document);
+  return JSON.stringify(document);
+}
+
+describe('backup import validation', () => {
+  it('accepts an exported document', async () => {
+    const document = parseBackupText(await exportedText());
+    expect(document.intervals).toHaveLength(2);
+  });
+
+  it.each([
+    [
+      'text that is not JSON',
+      'not json at all',
+      'got text starting with "not json at all", expected valid JSON',
+    ],
+    ['a JSON value that is not an object', '[1, 2]', 'expected a JSON object with formatVersion'],
+  ])('rejects %s naming the value and the shape', (_label, text, message) => {
+    expect(() => parseBackupText(text)).toThrow(message);
+  });
+
+  it.each([
+    [
+      'an unknown format version',
+      (d: Record<string, unknown>) => (d.formatVersion = 2),
+      'got 2, expected the number 1',
+    ],
+    ['a missing section', (d: Record<string, unknown>) => delete d.intervals, 'backup intervals'],
+    ['an extra field', (d: Record<string, unknown>) => (d.extra = true), 'extra'],
+    [
+      'an invalid hostname in an interval',
+      (d: Record<string, unknown>) =>
+        ((d.intervals as { hostname: string }[])[0]!.hostname = 'https://x.com/a'),
+      'got "https://x.com/a"',
+    ],
+    [
+      'an interval ending before it starts',
+      (d: Record<string, unknown>) => ((d.intervals as { endedAt: number }[])[0]!.endedAt = 5),
+      'got start 1000 and end 5',
+    ],
+    [
+      'an invalid idle threshold',
+      (d: Record<string, unknown>) =>
+        ((d.settings as { idleThresholdSeconds: number }).idleThresholdSeconds = 3),
+      'got 3, expected an integer number of seconds from 15 to 86400',
+    ],
+    [
+      'a monitoring mode that is reserved',
+      (d: Record<string, unknown>) =>
+        ((d.settings as { monitoringMode: string }).monitoringMode = 'all'),
+      'got "all"',
+    ],
+    [
+      'an invalid category color',
+      (d: Record<string, unknown>) => ((d.categories as { color: string }[])[0]!.color = 'red'),
+      'got "red"',
+    ],
+    [
+      'a duplicated rule',
+      (d: Record<string, unknown>) =>
+        (d.monitoringRules as unknown[]).push((d.monitoringRules as unknown[])[0]),
+      'Duplicate monitoring rule: got "facebook.com"',
+    ],
+  ])('rejects %s', async (_label, change, message) => {
+    const text = withChange(await exportedText(), change);
+    expect(() => parseBackupText(text)).toThrow(message);
+  });
+
+  it('reports only the first issues of a badly corrupted file', async () => {
+    const text = withChange(await exportedText(), (document) => {
+      document.intervals = Array.from({ length: 20 }, () => ({ hostname: 'BAD HOST' }));
+    });
+    expect(() => parseBackupText(text)).toThrow(/and \d+ more/);
+  });
+});
+
+describe('backup import', () => {
+  it('replaces everything that exists with the document', async () => {
+    const document = parseBackupText(await exportedText());
+    const target = createMemoryScreenTimeDatabase();
+    await target.intervals.add({ hostname: 'old.com', startedAt: 9, endedAt: 99_999 } as never);
+
+    await importBackup(target, document);
+
+    expect((await target.intervals.toArray()).map(({ hostname }) => hostname)).toEqual([
+      'facebook.com',
+      'facebook.com',
+    ]);
+    expect(await listMonitoringRules()).toHaveLength(1);
+    expect(await listCategories()).toHaveLength(1);
+    expect(await loadSettings()).toMatchObject({ idleThresholdSeconds: 300, theme: 'dark' });
+  });
+
+  it('restores the previous configuration when the intervals cannot be written', async () => {
+    const document = parseBackupText(await exportedText());
+    // The export seeded the shared fake storage; start the target from its own fresh data.
+    fakeBrowser.reset();
+    const target = createMemoryScreenTimeDatabase();
+    await seedBackupData(target);
+    const before = { rules: await listMonitoringRules(), settings: await loadSettings() };
+    const emptyDocument = {
+      ...document,
+      monitoringRules: [],
+      settings: { ...document.settings, theme: 'light' as const },
+    };
+    // Duplicate primary keys make the Dexie transaction abort after the configuration was written.
+    const failing = {
+      ...emptyDocument,
+      intervals: [
+        { id: 1, ...document.intervals[0] },
+        { id: 1, ...document.intervals[0] },
+      ],
+    };
+
+    await expect(importBackup(target, failing as never)).rejects.toThrow();
+
+    expect(await listMonitoringRules()).toEqual(before.rules);
+    expect(await loadSettings()).toEqual(before.settings);
+    expect(await target.intervals.count()).toBe(2);
+  });
+});

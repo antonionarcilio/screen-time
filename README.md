@@ -4,7 +4,7 @@ A Chrome/Edge extension (Manifest V3) that measures how long you spend on the we
 
 Everything stays on your machine: no account, no server, no analytics and no network requests. Only the hostname is stored, never the URL, title or query string, and sites you did not add to your list are never recorded.
 
-> **Status:** early development. The extension is not usable yet. The plan lives in issue [#1](https://github.com/antonionarcilio/screen-time/issues/1) and its sub-issues.
+> **Status:** early development. The project scaffold is in place; the extension does not track anything yet. The plan lives in issue [#1](https://github.com/antonionarcilio/screen-time/issues/1) and its sub-issues.
 
 ## How time is counted
 
@@ -28,16 +28,20 @@ WXT, TypeScript, React, shadcn/ui, Tailwind CSS, Recharts, TanStack Table, Dexie
 
 ## Development
 
-The project is not scaffolded yet (see issue [#2](https://github.com/antonionarcilio/screen-time/issues/2)). Once it is, the scripts will be:
+Requires Node and pnpm.
 
 ```bash
 pnpm install
-pnpm dev        # run the extension in a development browser
-pnpm test       # Vitest
-pnpm lint       # ESLint
-pnpm typecheck  # tsc --noEmit
-pnpm build      # production build
+pnpm dev             # run the extension in a development browser
+pnpm build           # production build (Chrome/Edge) in .output/chrome-mv3
+pnpm build:firefox   # Firefox build; must keep compiling, not a supported target
+pnpm lint            # ESLint + typescript-eslint
+pnpm format          # Prettier (write); pnpm format:check only verifies
+pnpm typecheck       # tsc --noEmit
+pnpm test            # Vitest (fake browser API, in-memory IndexedDB)
 ```
+
+To load it unpacked, run `pnpm build` and select `.output/chrome-mv3` in `chrome://extensions`.
 
 ## Contributing
 

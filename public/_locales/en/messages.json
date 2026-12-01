@@ -1,0 +1,705 @@
+{
+  "extensionName": {
+    "message": "Screen Time"
+  },
+  "extensionDescription": {
+    "message": "Measures time spent on the websites you choose to monitor. Everything stays on your machine."
+  },
+  "popupTitle": {
+    "message": "Today"
+  },
+  "popupPlaceholder": {
+    "message": "Your monitored time will appear here."
+  },
+  "optionsTitle": {
+    "message": "Screen Time"
+  },
+  "optionsPlaceholder": {
+    "message": "Reports, monitored sites, categories, settings and data tools will live here."
+  },
+  "monitoredSitesTitle": {
+    "message": "Monitored sites"
+  },
+  "monitoredSitesDescription": {
+    "message": "Time is recorded only for the sites listed here. A site also covers its subdomains, so facebook.com includes m.facebook.com."
+  },
+  "monitoredSitesHostnameLabel": {
+    "message": "Site (hostname)"
+  },
+  "monitoredSitesHostnamePlaceholder": {
+    "message": "facebook.com"
+  },
+  "monitoredSitesDisplayNameLabel": {
+    "message": "Display name"
+  },
+  "monitoredSitesDisplayNamePlaceholder": {
+    "message": "Facebook"
+  },
+  "monitoredSitesAddButton": {
+    "message": "Add site"
+  },
+  "monitoredSitesSaveButton": {
+    "message": "Save"
+  },
+  "monitoredSitesCancelButton": {
+    "message": "Cancel"
+  },
+  "monitoredSitesEditButton": {
+    "message": "Edit"
+  },
+  "monitoredSitesRemoveButton": {
+    "message": "Remove"
+  },
+  "monitoredSitesEditAction": {
+    "message": "Edit $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesRemoveAction": {
+    "message": "Remove $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesToggleAction": {
+    "message": "Monitor $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesEmpty": {
+    "message": "No sites yet. Add one above to start measuring its time."
+  },
+  "monitoredSitesLoading": {
+    "message": "Loading your monitored sites..."
+  },
+  "monitoredSitesLoadFailed": {
+    "message": "Could not read your monitored sites: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesSaveFailed": {
+    "message": "Could not save your change: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesErrorHostnameInvalid": {
+    "message": "\"$VALUE$\" is not a valid site. Use a hostname like facebook.com: letters, digits, hyphens and dots, with no scheme, path or port.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesErrorHostnameDuplicate": {
+    "message": "\"$VALUE$\" is already in your list. Enter a site that is not monitored yet.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesErrorNameInvalid": {
+    "message": "\"$VALUE$\" is not a valid display name. Use 1 to 80 characters, for example Facebook.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsNavigationLabel": {
+    "message": "Sections"
+  },
+  "optionsTabReports": {
+    "message": "Reports"
+  },
+  "optionsTabMonitoredSites": {
+    "message": "Monitored sites"
+  },
+  "reportsTitle": {
+    "message": "Reports"
+  },
+  "reportsDescription": {
+    "message": "Time spent on your monitored sites, per day and per site. Days follow your local time zone."
+  },
+  "reportsRangeLabel": {
+    "message": "Date range"
+  },
+  "reportsRangeToday": {
+    "message": "Today"
+  },
+  "reportsRangeYesterday": {
+    "message": "Yesterday"
+  },
+  "reportsRangeLast7Days": {
+    "message": "Last 7 days"
+  },
+  "reportsRangeLast30Days": {
+    "message": "Last 30 days"
+  },
+  "reportsRangeThisMonth": {
+    "message": "This month"
+  },
+  "reportsRangeCustom": {
+    "message": "Custom"
+  },
+  "reportsCustomFirstDay": {
+    "message": "From"
+  },
+  "reportsCustomLastDay": {
+    "message": "To"
+  },
+  "reportsCustomInvalid": {
+    "message": "\"$V1$\" to \"$V2$\" is not a valid range. Pick a first day on or before the last day.",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsTotalLabel": {
+    "message": "Total in range"
+  },
+  "reportsChartTitle": {
+    "message": "Time per day"
+  },
+  "reportsChartDescription": {
+    "message": "Daily total across your monitored sites."
+  },
+  "reportsTableTitle": {
+    "message": "Time per site"
+  },
+  "reportsColumnSite": {
+    "message": "Site"
+  },
+  "reportsColumnTime": {
+    "message": "Time"
+  },
+  "reportsColumnShare": {
+    "message": "Share"
+  },
+  "reportsEmpty": {
+    "message": "No time recorded in this range. Try another range, or add sites in Monitored sites so time starts being recorded."
+  },
+  "reportsLoading": {
+    "message": "Loading report..."
+  },
+  "reportsLoadFailed": {
+    "message": "Could not load the report: $V1$",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupOpenFullPage": {
+    "message": "Open full page"
+  },
+  "popupTotalLabel": {
+    "message": "Monitored time today"
+  },
+  "popupTopSitesTitle": {
+    "message": "Top sites today"
+  },
+  "popupEmptyNoRules": {
+    "message": "No sites are monitored yet. Add the site you are on to start measuring."
+  },
+  "popupEmptyNoData": {
+    "message": "Nothing recorded yet today. Time shows up here as you use your monitored sites."
+  },
+  "popupAddCurrentSite": {
+    "message": "Monitor $HOSTNAME$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupAddCurrentSiteFailed": {
+    "message": "Could not add $HOSTNAME$: $DETAIL$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLoadFailed": {
+    "message": "Could not load today's time: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "durationHourUnit": {
+    "message": "h"
+  },
+  "durationMinuteUnit": {
+    "message": "min"
+  },
+  "durationLessThanOneMinute": {
+    "message": "<1 min"
+  },
+  "settingsTitle": {
+    "message": "Settings"
+  },
+  "settingsDescription": {
+    "message": "Preferences that change how time is measured."
+  },
+  "settingsIdleThresholdLabel": {
+    "message": "Idle threshold (seconds)"
+  },
+  "settingsIdleThresholdHelp": {
+    "message": "Time stops counting after this many seconds without keyboard or mouse input, and while the screen is locked, even if media is playing. Minimum $MINIMUM$, default $DEFAULT$.",
+    "placeholders": {
+      "minimum": {
+        "content": "$1"
+      },
+      "default": {
+        "content": "$2"
+      }
+    }
+  },
+  "settingsSaveButton": {
+    "message": "Save"
+  },
+  "settingsSaved": {
+    "message": "Settings saved."
+  },
+  "settingsLoading": {
+    "message": "Loading your settings..."
+  },
+  "settingsLoadFailed": {
+    "message": "Could not read your settings: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsSaveFailed": {
+    "message": "Could not save your settings: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsErrorIdleThresholdInvalid": {
+    "message": "\"$VALUE$\" is not a valid idle threshold. Use a whole number of seconds from $MINIMUM$ to $MAXIMUM$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      },
+      "minimum": {
+        "content": "$2"
+      },
+      "maximum": {
+        "content": "$3"
+      }
+    }
+  },
+  "settingsLanguageLabel": {
+    "message": "Language"
+  },
+  "settingsLanguageHelp": {
+    "message": "Changes the language of the popup and this page right away."
+  },
+  "settingsLanguageOptionBrowser": {
+    "message": "Follow the browser"
+  },
+  "settingsLanguageOptionPortuguese": {
+    "message": "Português (Brasil)"
+  },
+  "settingsLanguageOptionEnglish": {
+    "message": "English"
+  },
+  "settingsThemeLabel": {
+    "message": "Theme"
+  },
+  "settingsThemeOptionSystem": {
+    "message": "Follow the system"
+  },
+  "settingsThemeOptionLight": {
+    "message": "Light"
+  },
+  "settingsThemeOptionDark": {
+    "message": "Dark"
+  },
+  "settingsIncognitoLabel": {
+    "message": "Track incognito windows"
+  },
+  "settingsIncognitoHelp": {
+    "message": "Off by default, so private browsing stays private. When on, monitored sites in incognito windows are counted too. The browser only lets the extension run there if you also allow it: open the browser's extensions page, open this extension's details and turn on \"Allow in Incognito\" (in Firefox, \"Run in Private Windows\")."
+  },
+  "settingsMonitoringModeLabel": {
+    "message": "Monitoring mode"
+  },
+  "settingsMonitoringModeHelp": {
+    "message": "Only the sites in your monitored list are recorded. Monitoring everything is planned for a future version and cannot be selected yet."
+  },
+  "settingsMonitoringModeOptionAllowlist": {
+    "message": "Only my monitored sites"
+  },
+  "settingsMonitoringModeOptionAll": {
+    "message": "Everything (coming soon)"
+  },
+  "settingsPassiveWatchingLimitation": {
+    "message": "Known limitation: if you watch a video or read without touching the keyboard or mouse for longer than the idle threshold, time stops counting. Raising the idle threshold avoids this."
+  },
+  "optionsTabSettings": {
+    "message": "Settings"
+  },
+  "optionsTabCategories": {
+    "message": "Categories"
+  },
+  "categoryUncategorized": {
+    "message": "Uncategorized"
+  },
+  "categoriesTitle": {
+    "message": "Categories"
+  },
+  "categoriesDescription": {
+    "message": "Group your monitored sites, for example social networks, video or work. Changing a category regroups all your past time."
+  },
+  "categoriesEmpty": {
+    "message": "No categories yet. Add one above to group your sites."
+  },
+  "categoriesLoading": {
+    "message": "Loading categories..."
+  },
+  "categoriesLoadFailed": {
+    "message": "Could not read your categories: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesNameLabel": {
+    "message": "Category name"
+  },
+  "categoriesNamePlaceholder": {
+    "message": "Social networks"
+  },
+  "categoriesColorLabel": {
+    "message": "Color"
+  },
+  "categoriesAddButton": {
+    "message": "Add category"
+  },
+  "categoriesSaveButton": {
+    "message": "Save"
+  },
+  "categoriesCancelButton": {
+    "message": "Cancel"
+  },
+  "categoriesEditButton": {
+    "message": "Edit"
+  },
+  "categoriesEditAction": {
+    "message": "Edit category $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesRemoveButton": {
+    "message": "Remove"
+  },
+  "categoriesRemoveAction": {
+    "message": "Remove category $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesSaveFailed": {
+    "message": "Could not save the category: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesErrorNameInvalid": {
+    "message": "\"$VALUE$\" is not a valid category name. Use 1 to 40 characters, for example Social networks.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesErrorNameDuplicate": {
+    "message": "\"$VALUE$\" is already a category. Enter a name that no other category uses.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesErrorColorInvalid": {
+    "message": "\"$VALUE$\" is not a valid color. Use a hex color like #4f46e5.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesCategoryLabel": {
+    "message": "Category"
+  },
+  "reportsCategoriesTitle": {
+    "message": "Time per category"
+  },
+  "reportsColumnCategory": {
+    "message": "Category"
+  },
+  "optionsTabData": {
+    "message": "Data"
+  },
+  "dataTitle": {
+    "message": "Data"
+  },
+  "dataDescription": {
+    "message": "Back up, restore or delete what the extension recorded. Everything stays on this computer."
+  },
+  "dataExportTitle": {
+    "message": "Export"
+  },
+  "dataExportDescription": {
+    "message": "Download one JSON file with your monitored sites, categories, settings and all recorded intervals."
+  },
+  "dataExportButton": {
+    "message": "Export data"
+  },
+  "dataExportDone": {
+    "message": "Backup downloaded as $FILE$.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataExportFailed": {
+    "message": "Export failed: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataImportTitle": {
+    "message": "Import"
+  },
+  "dataImportDescription": {
+    "message": "Restore a backup exported by this extension. Importing replaces everything: your current monitored sites, categories, settings and intervals are removed and the file contents take their place. A file that is invalid is rejected and nothing changes."
+  },
+  "dataImportFileLabel": {
+    "message": "Backup file (JSON)"
+  },
+  "dataImportRejected": {
+    "message": "Import rejected, nothing was changed. $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataImportConfirmQuestion": {
+    "message": "Replace ALL current data with the contents of \"$FILE$\" ($RULES$ sites, $CATEGORIES$ categories, $INTERVALS$ intervals)? This cannot be undone.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      },
+      "rules": {
+        "content": "$2"
+      },
+      "categories": {
+        "content": "$3"
+      },
+      "intervals": {
+        "content": "$4"
+      }
+    }
+  },
+  "dataImportConfirmButton": {
+    "message": "Replace all data"
+  },
+  "dataImportDone": {
+    "message": "Import complete: $RULES$ sites, $CATEGORIES$ categories and $INTERVALS$ intervals restored.",
+    "placeholders": {
+      "rules": {
+        "content": "$1"
+      },
+      "categories": {
+        "content": "$2"
+      },
+      "intervals": {
+        "content": "$3"
+      }
+    }
+  },
+  "dataImportFailed": {
+    "message": "Import failed, nothing was changed. $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataDeleteTitle": {
+    "message": "Delete recorded time"
+  },
+  "dataDeleteDescription": {
+    "message": "Deleting removes recorded intervals only. Monitored sites, categories and settings are kept. Nothing is deleted automatically: history is kept until you delete it."
+  },
+  "dataDeleteAllButton": {
+    "message": "Delete all intervals"
+  },
+  "dataDeleteOlderLabel": {
+    "message": "Delete intervals older than (days)"
+  },
+  "dataDeleteOlderButton": {
+    "message": "Delete older intervals"
+  },
+  "dataDeleteDaysInvalid": {
+    "message": "\"$VALUE$\" is not a valid number of days. Enter a positive whole number, like 90.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataDeleteAllQuestion": {
+    "message": "Delete ALL recorded intervals? This cannot be undone."
+  },
+  "dataDeleteOlderQuestion": {
+    "message": "Delete all intervals older than $DAYS$ days? This cannot be undone.",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataConfirmDeleteButton": {
+    "message": "Yes, delete"
+  },
+  "dataCancelButton": {
+    "message": "Cancel"
+  },
+  "dataDeleteDone": {
+    "message": "Deleted $COUNT$ intervals.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataDeleteFailed": {
+    "message": "Delete failed: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsHourChartTitle": {
+    "message": "Time by hour of day"
+  },
+  "reportsWeekdayChartTitle": {
+    "message": "Time by day of week"
+  },
+  "reportsSiteShareTitle": {
+    "message": "Share by site"
+  },
+  "reportsCategoryShareTitle": {
+    "message": "Share by category"
+  },
+  "reportsShareOther": {
+    "message": "Other"
+  },
+  "reportsFiltersLabel": {
+    "message": "Filters"
+  },
+  "reportsFilterSite": {
+    "message": "Site"
+  },
+  "reportsFilterCategory": {
+    "message": "Category"
+  },
+  "reportsFilterAll": {
+    "message": "All"
+  },
+  "reportsFilterWeekdays": {
+    "message": "Days of the week"
+  },
+  "reportsFiltersClear": {
+    "message": "Clear filters"
+  },
+  "reportsEmptyFiltered": {
+    "message": "No time matches these filters in this range. Clear a filter or pick another range."
+  },
+  "reportsSiteSearch": {
+    "message": "Search sites"
+  },
+  "reportsWeekdaySunday": {
+    "message": "Sun"
+  },
+  "reportsWeekdayMonday": {
+    "message": "Mon"
+  },
+  "reportsWeekdayTuesday": {
+    "message": "Tue"
+  },
+  "reportsWeekdayWednesday": {
+    "message": "Wed"
+  },
+  "reportsWeekdayThursday": {
+    "message": "Thu"
+  },
+  "reportsWeekdayFriday": {
+    "message": "Fri"
+  },
+  "reportsWeekdaySaturday": {
+    "message": "Sat"
+  },
+  "errorBoundaryTitle": {
+    "message": "Something went wrong"
+  },
+  "errorBoundaryBody": {
+    "message": "This part of the page failed to display: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorBoundaryRetry": {
+    "message": "Try again"
+  },
+  "errorBoundaryReload": {
+    "message": "Reload page"
+  }
+}

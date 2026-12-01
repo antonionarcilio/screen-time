@@ -1,0 +1,705 @@
+{
+  "extensionName": {
+    "message": "Tempo de Tela"
+  },
+  "extensionDescription": {
+    "message": "Mede o tempo gasto nos sites que você escolhe monitorar. Tudo fica na sua máquina."
+  },
+  "popupTitle": {
+    "message": "Hoje"
+  },
+  "popupPlaceholder": {
+    "message": "Seu tempo monitorado vai aparecer aqui."
+  },
+  "optionsTitle": {
+    "message": "Tempo de Tela"
+  },
+  "optionsPlaceholder": {
+    "message": "Relatórios, sites monitorados, categorias, configurações e ferramentas de dados ficarão aqui."
+  },
+  "monitoredSitesTitle": {
+    "message": "Sites monitorados"
+  },
+  "monitoredSitesDescription": {
+    "message": "O tempo é registrado apenas para os sites desta lista. Um site também vale para seus subdomínios: facebook.com inclui m.facebook.com."
+  },
+  "monitoredSitesHostnameLabel": {
+    "message": "Site (nome do host)"
+  },
+  "monitoredSitesHostnamePlaceholder": {
+    "message": "facebook.com"
+  },
+  "monitoredSitesDisplayNameLabel": {
+    "message": "Nome de exibição"
+  },
+  "monitoredSitesDisplayNamePlaceholder": {
+    "message": "Facebook"
+  },
+  "monitoredSitesAddButton": {
+    "message": "Adicionar site"
+  },
+  "monitoredSitesSaveButton": {
+    "message": "Salvar"
+  },
+  "monitoredSitesCancelButton": {
+    "message": "Cancelar"
+  },
+  "monitoredSitesEditButton": {
+    "message": "Editar"
+  },
+  "monitoredSitesRemoveButton": {
+    "message": "Remover"
+  },
+  "monitoredSitesEditAction": {
+    "message": "Editar $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesRemoveAction": {
+    "message": "Remover $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesToggleAction": {
+    "message": "Monitorar $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesEmpty": {
+    "message": "Nenhum site ainda. Adicione um acima para começar a medir o tempo dele."
+  },
+  "monitoredSitesLoading": {
+    "message": "Carregando seus sites monitorados..."
+  },
+  "monitoredSitesLoadFailed": {
+    "message": "Não foi possível ler seus sites monitorados: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesSaveFailed": {
+    "message": "Não foi possível salvar a alteração: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesErrorHostnameInvalid": {
+    "message": "\"$VALUE$\" não é um site válido. Use um nome de host como facebook.com: letras, dígitos, hífens e pontos, sem esquema, caminho ou porta.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesErrorHostnameDuplicate": {
+    "message": "\"$VALUE$\" já está na sua lista. Informe um site que ainda não é monitorado.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesErrorNameInvalid": {
+    "message": "\"$VALUE$\" não é um nome de exibição válido. Use de 1 a 80 caracteres, por exemplo Facebook.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsNavigationLabel": {
+    "message": "Seções"
+  },
+  "optionsTabReports": {
+    "message": "Relatórios"
+  },
+  "optionsTabMonitoredSites": {
+    "message": "Sites monitorados"
+  },
+  "reportsTitle": {
+    "message": "Relatórios"
+  },
+  "reportsDescription": {
+    "message": "Tempo gasto nos seus sites monitorados, por dia e por site. Os dias seguem o seu fuso horário local."
+  },
+  "reportsRangeLabel": {
+    "message": "Período"
+  },
+  "reportsRangeToday": {
+    "message": "Hoje"
+  },
+  "reportsRangeYesterday": {
+    "message": "Ontem"
+  },
+  "reportsRangeLast7Days": {
+    "message": "Últimos 7 dias"
+  },
+  "reportsRangeLast30Days": {
+    "message": "Últimos 30 dias"
+  },
+  "reportsRangeThisMonth": {
+    "message": "Este mês"
+  },
+  "reportsRangeCustom": {
+    "message": "Personalizado"
+  },
+  "reportsCustomFirstDay": {
+    "message": "De"
+  },
+  "reportsCustomLastDay": {
+    "message": "Até"
+  },
+  "reportsCustomInvalid": {
+    "message": "\"$V1$\" até \"$V2$\" não é um período válido. Escolha um primeiro dia igual ou anterior ao último.",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsTotalLabel": {
+    "message": "Total no período"
+  },
+  "reportsChartTitle": {
+    "message": "Tempo por dia"
+  },
+  "reportsChartDescription": {
+    "message": "Total diário somando os seus sites monitorados."
+  },
+  "reportsTableTitle": {
+    "message": "Tempo por site"
+  },
+  "reportsColumnSite": {
+    "message": "Site"
+  },
+  "reportsColumnTime": {
+    "message": "Tempo"
+  },
+  "reportsColumnShare": {
+    "message": "Participação"
+  },
+  "reportsEmpty": {
+    "message": "Nenhum tempo registrado neste período. Tente outro período ou adicione sites em Sites monitorados para começar a registrar."
+  },
+  "reportsLoading": {
+    "message": "Carregando relatório..."
+  },
+  "reportsLoadFailed": {
+    "message": "Não foi possível carregar o relatório: $V1$",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupOpenFullPage": {
+    "message": "Abrir página completa"
+  },
+  "popupTotalLabel": {
+    "message": "Tempo monitorado hoje"
+  },
+  "popupTopSitesTitle": {
+    "message": "Principais sites de hoje"
+  },
+  "popupEmptyNoRules": {
+    "message": "Nenhum site é monitorado ainda. Adicione o site em que você está para começar a medir."
+  },
+  "popupEmptyNoData": {
+    "message": "Nada registrado hoje ainda. O tempo aparece aqui conforme você usa seus sites monitorados."
+  },
+  "popupAddCurrentSite": {
+    "message": "Monitorar $HOSTNAME$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupAddCurrentSiteFailed": {
+    "message": "Não foi possível adicionar $HOSTNAME$: $DETAIL$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLoadFailed": {
+    "message": "Não foi possível carregar o tempo de hoje: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "durationHourUnit": {
+    "message": "h"
+  },
+  "durationMinuteUnit": {
+    "message": "min"
+  },
+  "durationLessThanOneMinute": {
+    "message": "<1 min"
+  },
+  "settingsTitle": {
+    "message": "Configurações"
+  },
+  "settingsDescription": {
+    "message": "Preferências que mudam como o tempo é medido."
+  },
+  "settingsIdleThresholdLabel": {
+    "message": "Limite de inatividade (segundos)"
+  },
+  "settingsIdleThresholdHelp": {
+    "message": "O tempo deixa de contar após essa quantidade de segundos sem teclado ou mouse, e enquanto a tela estiver bloqueada, mesmo com mídia tocando. Mínimo $MINIMUM$, padrão $DEFAULT$.",
+    "placeholders": {
+      "minimum": {
+        "content": "$1"
+      },
+      "default": {
+        "content": "$2"
+      }
+    }
+  },
+  "settingsSaveButton": {
+    "message": "Salvar"
+  },
+  "settingsSaved": {
+    "message": "Configurações salvas."
+  },
+  "settingsLoading": {
+    "message": "Carregando suas configurações..."
+  },
+  "settingsLoadFailed": {
+    "message": "Não foi possível ler suas configurações: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsSaveFailed": {
+    "message": "Não foi possível salvar suas configurações: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsErrorIdleThresholdInvalid": {
+    "message": "\"$VALUE$\" não é um limite de inatividade válido. Use um número inteiro de segundos de $MINIMUM$ a $MAXIMUM$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      },
+      "minimum": {
+        "content": "$2"
+      },
+      "maximum": {
+        "content": "$3"
+      }
+    }
+  },
+  "settingsLanguageLabel": {
+    "message": "Idioma"
+  },
+  "settingsLanguageHelp": {
+    "message": "Muda o idioma do popup e desta página na hora."
+  },
+  "settingsLanguageOptionBrowser": {
+    "message": "Seguir o navegador"
+  },
+  "settingsLanguageOptionPortuguese": {
+    "message": "Português (Brasil)"
+  },
+  "settingsLanguageOptionEnglish": {
+    "message": "English"
+  },
+  "settingsThemeLabel": {
+    "message": "Tema"
+  },
+  "settingsThemeOptionSystem": {
+    "message": "Seguir o sistema"
+  },
+  "settingsThemeOptionLight": {
+    "message": "Claro"
+  },
+  "settingsThemeOptionDark": {
+    "message": "Escuro"
+  },
+  "settingsIncognitoLabel": {
+    "message": "Monitorar janelas anônimas"
+  },
+  "settingsIncognitoHelp": {
+    "message": "Desativado por padrão, para que a navegação privada continue privada. Quando ativado, os sites monitorados em janelas anônimas também são contados. O navegador só deixa a extensão rodar lá se você também permitir: abra a página de extensões do navegador, abra os detalhes desta extensão e ative \"Permitir em anônimo\" (no Firefox, \"Executar em janelas privativas\")."
+  },
+  "settingsMonitoringModeLabel": {
+    "message": "Modo de monitoramento"
+  },
+  "settingsMonitoringModeHelp": {
+    "message": "Apenas os sites da sua lista de monitorados são registrados. Monitorar tudo está previsto para uma versão futura e ainda não pode ser selecionado."
+  },
+  "settingsMonitoringModeOptionAllowlist": {
+    "message": "Apenas meus sites monitorados"
+  },
+  "settingsMonitoringModeOptionAll": {
+    "message": "Tudo (em breve)"
+  },
+  "settingsPassiveWatchingLimitation": {
+    "message": "Limitação conhecida: se você assiste a um vídeo ou lê sem tocar no teclado ou no mouse por mais tempo que o limite de inatividade, o tempo deixa de ser contado. Aumentar o limite de inatividade evita isso."
+  },
+  "optionsTabSettings": {
+    "message": "Configurações"
+  },
+  "optionsTabCategories": {
+    "message": "Categorias"
+  },
+  "categoryUncategorized": {
+    "message": "Sem categoria"
+  },
+  "categoriesTitle": {
+    "message": "Categorias"
+  },
+  "categoriesDescription": {
+    "message": "Agrupe seus sites monitorados, por exemplo redes sociais, vídeo ou trabalho. Mudar uma categoria reagrupa todo o seu tempo passado."
+  },
+  "categoriesEmpty": {
+    "message": "Nenhuma categoria ainda. Adicione uma acima para agrupar seus sites."
+  },
+  "categoriesLoading": {
+    "message": "Carregando categorias..."
+  },
+  "categoriesLoadFailed": {
+    "message": "Não foi possível ler suas categorias: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesNameLabel": {
+    "message": "Nome da categoria"
+  },
+  "categoriesNamePlaceholder": {
+    "message": "Redes sociais"
+  },
+  "categoriesColorLabel": {
+    "message": "Cor"
+  },
+  "categoriesAddButton": {
+    "message": "Adicionar categoria"
+  },
+  "categoriesSaveButton": {
+    "message": "Salvar"
+  },
+  "categoriesCancelButton": {
+    "message": "Cancelar"
+  },
+  "categoriesEditButton": {
+    "message": "Editar"
+  },
+  "categoriesEditAction": {
+    "message": "Editar categoria $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesRemoveButton": {
+    "message": "Remover"
+  },
+  "categoriesRemoveAction": {
+    "message": "Remover categoria $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesSaveFailed": {
+    "message": "Não foi possível salvar a categoria: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesErrorNameInvalid": {
+    "message": "\"$VALUE$\" não é um nome de categoria válido. Use de 1 a 40 caracteres, por exemplo Redes sociais.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesErrorNameDuplicate": {
+    "message": "\"$VALUE$\" já é uma categoria. Informe um nome que nenhuma outra categoria use.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesErrorColorInvalid": {
+    "message": "\"$VALUE$\" não é uma cor válida. Use uma cor hexadecimal como #4f46e5.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesCategoryLabel": {
+    "message": "Categoria"
+  },
+  "reportsCategoriesTitle": {
+    "message": "Tempo por categoria"
+  },
+  "reportsColumnCategory": {
+    "message": "Categoria"
+  },
+  "optionsTabData": {
+    "message": "Dados"
+  },
+  "dataTitle": {
+    "message": "Dados"
+  },
+  "dataDescription": {
+    "message": "Faça backup, restaure ou apague o que a extensão registrou. Tudo fica neste computador."
+  },
+  "dataExportTitle": {
+    "message": "Exportar"
+  },
+  "dataExportDescription": {
+    "message": "Baixe um arquivo JSON com seus sites monitorados, categorias, configurações e todos os intervalos registrados."
+  },
+  "dataExportButton": {
+    "message": "Exportar dados"
+  },
+  "dataExportDone": {
+    "message": "Backup baixado como $FILE$.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataExportFailed": {
+    "message": "Falha ao exportar: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataImportTitle": {
+    "message": "Importar"
+  },
+  "dataImportDescription": {
+    "message": "Restaure um backup exportado por esta extensão. A importação substitui tudo: seus sites monitorados, categorias, configurações e intervalos atuais são removidos e o conteúdo do arquivo toma o lugar. Um arquivo inválido é rejeitado e nada muda."
+  },
+  "dataImportFileLabel": {
+    "message": "Arquivo de backup (JSON)"
+  },
+  "dataImportRejected": {
+    "message": "Importação rejeitada, nada foi alterado. $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataImportConfirmQuestion": {
+    "message": "Substituir TODOS os dados atuais pelo conteúdo de \"$FILE$\" ($RULES$ sites, $CATEGORIES$ categorias, $INTERVALS$ intervalos)? Isso não pode ser desfeito.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      },
+      "rules": {
+        "content": "$2"
+      },
+      "categories": {
+        "content": "$3"
+      },
+      "intervals": {
+        "content": "$4"
+      }
+    }
+  },
+  "dataImportConfirmButton": {
+    "message": "Substituir todos os dados"
+  },
+  "dataImportDone": {
+    "message": "Importação concluída: $RULES$ sites, $CATEGORIES$ categorias e $INTERVALS$ intervalos restaurados.",
+    "placeholders": {
+      "rules": {
+        "content": "$1"
+      },
+      "categories": {
+        "content": "$2"
+      },
+      "intervals": {
+        "content": "$3"
+      }
+    }
+  },
+  "dataImportFailed": {
+    "message": "Falha na importação, nada foi alterado. $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataDeleteTitle": {
+    "message": "Apagar tempo registrado"
+  },
+  "dataDeleteDescription": {
+    "message": "Apagar remove apenas os intervalos registrados. Sites monitorados, categorias e configurações são mantidos. Nada é apagado automaticamente: o histórico fica até você apagá-lo."
+  },
+  "dataDeleteAllButton": {
+    "message": "Apagar todos os intervalos"
+  },
+  "dataDeleteOlderLabel": {
+    "message": "Apagar intervalos mais antigos que (dias)"
+  },
+  "dataDeleteOlderButton": {
+    "message": "Apagar intervalos antigos"
+  },
+  "dataDeleteDaysInvalid": {
+    "message": "\"$VALUE$\" não é um número de dias válido. Informe um número inteiro positivo, como 90.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataDeleteAllQuestion": {
+    "message": "Apagar TODOS os intervalos registrados? Isso não pode ser desfeito."
+  },
+  "dataDeleteOlderQuestion": {
+    "message": "Apagar todos os intervalos com mais de $DAYS$ dias? Isso não pode ser desfeito.",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataConfirmDeleteButton": {
+    "message": "Sim, apagar"
+  },
+  "dataCancelButton": {
+    "message": "Cancelar"
+  },
+  "dataDeleteDone": {
+    "message": "$COUNT$ intervalos apagados.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataDeleteFailed": {
+    "message": "Falha ao apagar: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsHourChartTitle": {
+    "message": "Tempo por hora do dia"
+  },
+  "reportsWeekdayChartTitle": {
+    "message": "Tempo por dia da semana"
+  },
+  "reportsSiteShareTitle": {
+    "message": "Participação por site"
+  },
+  "reportsCategoryShareTitle": {
+    "message": "Participação por categoria"
+  },
+  "reportsShareOther": {
+    "message": "Outros"
+  },
+  "reportsFiltersLabel": {
+    "message": "Filtros"
+  },
+  "reportsFilterSite": {
+    "message": "Site"
+  },
+  "reportsFilterCategory": {
+    "message": "Categoria"
+  },
+  "reportsFilterAll": {
+    "message": "Todos"
+  },
+  "reportsFilterWeekdays": {
+    "message": "Dias da semana"
+  },
+  "reportsFiltersClear": {
+    "message": "Limpar filtros"
+  },
+  "reportsEmptyFiltered": {
+    "message": "Nenhum tempo corresponde a estes filtros neste período. Limpe um filtro ou escolha outro período."
+  },
+  "reportsSiteSearch": {
+    "message": "Buscar sites"
+  },
+  "reportsWeekdaySunday": {
+    "message": "Dom"
+  },
+  "reportsWeekdayMonday": {
+    "message": "Seg"
+  },
+  "reportsWeekdayTuesday": {
+    "message": "Ter"
+  },
+  "reportsWeekdayWednesday": {
+    "message": "Qua"
+  },
+  "reportsWeekdayThursday": {
+    "message": "Qui"
+  },
+  "reportsWeekdayFriday": {
+    "message": "Sex"
+  },
+  "reportsWeekdaySaturday": {
+    "message": "Sáb"
+  },
+  "errorBoundaryTitle": {
+    "message": "Algo deu errado"
+  },
+  "errorBoundaryBody": {
+    "message": "Esta parte da página não pôde ser exibida: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorBoundaryRetry": {
+    "message": "Tentar novamente"
+  },
+  "errorBoundaryReload": {
+    "message": "Recarregar página"
+  }
+}

@@ -44,20 +44,22 @@ WXT, TypeScript (strict), React, shadcn/ui, Tailwind CSS, Recharts, TanStack Tab
 
 ```
 src/
-  entrypoints/   background.ts, popup/, options/ (Reports, Monitored sites, Categories, Settings, Data)
-  core/          session-tracking/, monitoring-rules/, reporting/
-  platform/      browser API adapters (tabs, idle, alarms, storage)
-  storage/       Dexie schema, migrations, repositories
-  schemas/       Zod schemas and derived types
-  ui/            components/ui/ (shadcn), features/, hooks/
-public/_locales/ i18n (pt-BR, en)
+  entrypoints/   background.ts, popup/ (today's total and top sites), options/ (tabs: Reports, Monitored sites, Categories, Settings, Data)
+  core/          pure logic: monitoring-rules/ (hostname normalization, rule matching), session-tracking/ (counting state machine, URL to hostname, orphan-recovery.ts, interval-noise.ts), reporting/ (local-day and range math, hour splitting, report-filters.ts, per-day, per-hour, per-weekday, per-site and per-category totals, today-summary, format-duration)
+  schemas/       Zod schemas and derived types (monitoring-rule.ts, category.ts, interval.ts, tracking-state.ts, settings.ts, backup-document.ts, retention-days.ts and the *-draft-check.ts form checks)
+  storage/       repositories: monitoring-rule-repository.ts, category-repository.ts, settings-repository.ts, tracking-state-repository.ts (session storage), Dexie database.ts and interval-repository.ts (atomic discard and merge of noise), range-report-query.ts, backup-export.ts, backup-import.ts, interval-deletion.ts, mutation-queue.ts (serialized writes)
+  tracking/      wiring between browser events and the core: event listeners, serial queue, session tracker, idle-tracking.ts (idle threshold and idle events), heartbeat-tracking.ts, orphan-controls.ts, orphan-storage.ts (heartbeat alarm and orphan recovery)
+  platform/      browser API adapters (tabs.ts, windows.ts, idle.ts, alarms.ts, lifecycle.ts, session-storage.ts, local-storage.ts, active-tab.ts, options-page.ts, translate.ts, message-catalog.ts)
+  ui/            components/ui/ (shadcn), PreferencesBoundary.tsx (language and theme), features/ (popup, reports, options-navigation, monitored-sites, categories, settings, data), hooks/, lib/ (translate-duration, apply-theme, download-text-file), mount.tsx
+  testing/       test harness: setup.ts (fake browser), fake-clock.ts, memory-database.ts, memory-screen-time-database.ts, simulated-browser.ts (windows, tabs, incognito, idle, lock, alarms), tracking-world.ts, seed-backup-data.ts, stub-resize-observer.ts
+public/_locales/ i18n (pt_BR, en)
 ```
 
 Tests sit next to the code as `*.test.ts`.
 
 ## Tooling
 
-- `pnpm lint` (ESLint + typescript-eslint), `pnpm format` (Prettier), `pnpm typecheck` (`tsc --noEmit`),
+- `pnpm lint` (ESLint + typescript-eslint), `pnpm format` / `pnpm format:check` (Prettier), `pnpm typecheck` (`tsc --noEmit`),
   `pnpm test` (Vitest). No pre-commit hook.
 - Every feature adds or extends a test; a bug fix gets a test that fails without the fix.
 - `wxt build -b firefox` must keep compiling, but Firefox is not a supported target in v1.
@@ -72,6 +74,16 @@ Tests sit next to the code as `*.test.ts`.
 - Never rewrite Git history without explicit approval.
 - Always preserve uncommitted changes.
 - Do not skip git hooks with `--no-verify` unless explicitly required.
+
+### Git flow
+
+The repository uses git flow with default settings: `master` holds production releases, `develop`
+is the integration branch, and supporting branches use the prefixes `feature/`, `bugfix/`,
+`release/`, `hotfix/` and `support/` (no version tag prefix). The configuration lives in the local
+`.git/config`, so a fresh clone needs `git flow init -d`.
+
+- Feature and bugfix work starts from `develop` and returns to it. Nothing is committed directly to `master`.
+- Starting or finishing a git flow branch (`git flow ... start/finish`) is a branch operation: only when the user asks.
 
 ## Comments
 

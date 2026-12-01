@@ -21,6 +21,12 @@ export type TrackingEvent =
   /** The system went idle or locked (`idle: true`) or the user is active again (`idle: false`). */
   | { type: 'idle-state-changed'; idle: boolean };
 
+/** Settings that change which tabs count; passed in so the core never reads storage. */
+export interface TrackingPolicy {
+  /** When false (the default setting), tabs of incognito windows never count. */
+  trackIncognito: boolean;
+}
+
 type TabEvent = Exclude<TrackingEvent, { type: 'idle-state-changed' }>;
 
 export interface TrackingResult {
@@ -30,18 +36,27 @@ export interface TrackingResult {
 }
 
 // Single place that decides "does this tab count" (its idle half is `countedHostname` below).
-function resolveMonitoredHostname(tab: ObservedTab, rules: readonly HostnameRule[]): string | null {
-  if (tab.incognito || tab.hostname === null) return null;
+function resolveMonitoredHostname(
+  tab: ObservedTab,
+  rules: readonly HostnameRule[],
+  policy: TrackingPolicy,
+): string | null {
+  if (tab.incognito && !policy.trackIncognito) return null;
+  if (tab.hostname === null) return null;
   // A hostname the interval schema would reject (e.g. an underscore label) is skipped, not thrown.
   if (!isValidHostname(tab.hostname)) return null;
   return findMatchingRule(rules, tab.hostname) ? tab.hostname : null;
 }
 
-function toFocusedTab(tab: ObservedTab, rules: readonly HostnameRule[]): FocusedTab {
+function toFocusedTab(
+  tab: ObservedTab,
+  rules: readonly HostnameRule[],
+  policy: TrackingPolicy,
+): FocusedTab {
   return {
     windowId: tab.windowId,
     tabId: tab.tabId,
-    monitoredHostname: resolveMonitoredHostname(tab, rules),
+    monitoredHostname: resolveMonitoredHostname(tab, rules, policy),
   };
 }
 
@@ -51,12 +66,13 @@ function nextFocusedTab(
   state: TrackingState,
   event: TabEvent,
   rules: readonly HostnameRule[],
+  policy: TrackingPolicy,
 ): FocusedTab | null | undefined {
   const current = state.focusedTab;
-  if (event.type === 'focus-changed') return event.tab && toFocusedTab(event.tab, rules);
+  if (event.type === 'focus-changed') return event.tab && toFocusedTab(event.tab, rules, policy);
   if (current?.windowId !== event.tab.windowId) return undefined;
   if (event.type === 'tab-navigated' && current.tabId !== event.tab.tabId) return undefined;
-  return toFocusedTab(event.tab, rules);
+  return toFocusedTab(event.tab, rules, policy);
 }
 
 // Idle and locked never count, even when the tab plays media: the idle flag overrides the tab.
@@ -82,12 +98,13 @@ function reconcileOpenInterval(state: TrackingState, at: number): TrackingResult
 /**
  * Pure counting rule: current state + event + time -> new state and zero or one closed interval.
  * Time counts only while the window is focused AND the tab is the active one AND its hostname
- * matches an enabled rule AND the system is not idle or locked; http(s) filtering and incognito are applied here too. Never reads the
- * clock or any browser API: `at` is epoch milliseconds passed in by the caller.
+ * matches an enabled rule AND the system is not idle or locked; http(s) filtering and incognito are applied here too
+ * (incognito only counts when `policy.trackIncognito` is true). Never reads the clock, storage or
+ * any browser API: `at` is epoch milliseconds passed in by the caller.
  *
  * @example
- * const opened = trackSession(INITIAL_TRACKING_STATE, { type: 'focus-changed', tab }, 1_000, rules);
- * const closed = trackSession(opened.state, { type: 'focus-changed', tab: null }, 9_000, rules);
+ * const opened = trackSession(INITIAL_TRACKING_STATE, { type: 'focus-changed', tab }, 1_000, rules, policy);
+ * const closed = trackSession(opened.state, { type: 'focus-changed', tab: null }, 9_000, rules, policy);
  * // closed.interval -> { hostname: 'facebook.com', startedAt: 1_000, endedAt: 9_000 }
  */
 export function trackSession(
@@ -95,11 +112,12 @@ export function trackSession(
   event: TrackingEvent,
   at: number,
   rules: readonly HostnameRule[],
+  policy: TrackingPolicy,
 ): TrackingResult {
   if (event.type === 'idle-state-changed') {
     return reconcileOpenInterval({ ...state, idle: event.idle }, at);
   }
-  const focusedTab = nextFocusedTab(state, event, rules);
+  const focusedTab = nextFocusedTab(state, event, rules, policy);
   if (focusedTab === undefined) return { state, interval: null };
   return reconcileOpenInterval({ ...state, focusedTab }, at);
 }

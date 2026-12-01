@@ -2,6 +2,7 @@ import { onBrowserSessionStart } from '@/platform/lifecycle';
 import { onTabActivated, onTabNavigated } from '@/platform/tabs';
 import { onWindowFocusChanged } from '@/platform/windows';
 import { onMonitoringRulesChanged } from '@/storage/monitoring-rule-repository';
+import { onSettingsChanged } from '@/storage/settings-repository';
 import {
   buildCurrentFocusEvent,
   buildFocusChangedEvent,
@@ -15,6 +16,21 @@ import {
   type SessionTracker,
   type SessionTrackerDependencies,
 } from './session-tracker';
+
+// Tab hostnames outside the rules are never kept, and the incognito verdict was taken under the old
+// setting, so a change to either re-reads the focused tab.
+function registerConfigurationRefresh(tracker: SessionTracker, refreshFocus: () => Promise<void>) {
+  return [
+    onMonitoringRulesChanged(() => {
+      tracker.forgetRules();
+      return refreshFocus();
+    }),
+    onSettingsChanged(() => {
+      tracker.forgetSettings();
+      return refreshFocus();
+    }),
+  ];
+}
 
 /**
  * Subscribes the tracker to every browser signal that decides what counts. Must run synchronously
@@ -32,11 +48,7 @@ export function registerTrackingListeners(dependencies: SessionTrackerDependenci
     ...subscribeToBrowserEvents(tracker, refreshFocus, idle),
     idle.stop,
     heartbeat.stop,
-    // Tab hostnames outside the rules are never kept, so a rule change re-reads the focused tab.
-    onMonitoringRulesChanged(() => {
-      tracker.forgetRules();
-      return refreshFocus();
-    }),
+    ...registerConfigurationRefresh(tracker, refreshFocus),
   ];
   return () => subscriptions.forEach((unsubscribe) => unsubscribe());
 }

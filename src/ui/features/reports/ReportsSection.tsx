@@ -6,7 +6,9 @@ import { translate } from '@/platform/translate';
 import type { ScreenTimeDatabase } from '@/storage/database';
 import { openScreenTimeDatabase } from '@/storage/database';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/ui/card';
+import { readyCategories, useCategories } from '@/ui/hooks/use-categories';
 import { useMonitoringRules } from '@/ui/hooks/use-monitoring-rules';
+import { CategoryTable } from './CategoryTable';
 import { DailyChart } from './DailyChart';
 import { RangePicker } from './RangePicker';
 import { SiteTable } from './SiteTable';
@@ -31,15 +33,27 @@ function TitledSection(props: { id: string; title: string; children: ReactNode }
   );
 }
 
+function ReportTotal({ totalMilliseconds }: { totalMilliseconds: number }) {
+  return (
+    <p>
+      <span className="text-muted-foreground text-sm">{translate('reportsTotalLabel')}: </span>
+      <strong>{translateDuration(totalMilliseconds)}</strong>
+    </p>
+  );
+}
+
 function ReportContent({ report }: { report: RangeReport }) {
   return (
     <>
-      <p>
-        <span className="text-muted-foreground text-sm">{translate('reportsTotalLabel')}: </span>
-        <strong>{translateDuration(report.totalMilliseconds)}</strong>
-      </p>
+      <ReportTotal totalMilliseconds={report.totalMilliseconds} />
       <TitledSection id="reports-chart-title" title={translate('reportsChartTitle')}>
         <DailyChart days={report.days} />
+      </TitledSection>
+      <TitledSection id="reports-categories-title" title={translate('reportsCategoriesTitle')}>
+        <CategoryTable
+          categories={report.categories}
+          totalMilliseconds={report.totalMilliseconds}
+        />
       </TitledSection>
       <TitledSection id="reports-table-title" title={translate('reportsTableTitle')}>
         <SiteTable sites={report.sites} totalMilliseconds={report.totalMilliseconds} />
@@ -78,11 +92,14 @@ function useReportContext(props: ReportsSectionProps) {
     () => (rulesState.status === 'ready' ? rulesState.rules : []),
     [rulesState],
   );
-  const state = useRangeReport({ database, rules, range, timeZone, clock });
-  return { selection, setSelection, range, state, rulesLoading: rulesState.status === 'loading' };
+  const categoriesState = useCategories();
+  const categories = readyCategories(categoriesState);
+  const state = useRangeReport({ database, rules, categories, range, timeZone, clock });
+  const loading = rulesState.status === 'loading' || categoriesState.status === 'loading';
+  return { selection, setSelection, range, state, rulesLoading: loading };
 }
 
-/** Options page section: pick a date range, see time per day (chart) and per site (table). */
+/** Options page section: pick a date range, see time per day (chart), per category and per site (tables). */
 export function ReportsSection(props: ReportsSectionProps) {
   const { selection, setSelection, range, state, rulesLoading } = useReportContext(props);
   return (

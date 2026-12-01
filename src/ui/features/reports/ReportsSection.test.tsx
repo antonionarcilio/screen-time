@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { saveTrackingState } from '@/storage/tracking-state-repository';
 import { addInterval } from '@/storage/interval-repository';
+import { addCategory, removeCategory, updateCategory } from '@/storage/category-repository';
 import { addMonitoringRule, removeMonitoringRule } from '@/storage/monitoring-rule-repository';
 import { updateMonitoringRule } from '@/storage/monitoring-rule-repository';
 import { installEnglishTranslations } from '@/testing/install-translations';
@@ -16,6 +17,9 @@ const local = (dayOffset: number, hour: number, minute = 0) =>
   Date.UTC(2026, 2, 15 + dayOffset, hour + 3, minute);
 
 const facebookDraft = { hostnamePattern: 'facebook.com', displayName: 'Facebook', enabled: true };
+
+const siteTable = () => screen.findByRole('table', { name: 'Time per site' });
+const siteCell = async (name: string) => within(await siteTable()).findByRole('cell', { name });
 
 function renderReports() {
   const database = createMemoryScreenTimeDatabase();
@@ -39,7 +43,7 @@ describe('ReportsSection', () => {
   it('shows the empty state when the range has no data', async () => {
     renderReports();
     expect(await screen.findByText(/No time recorded in this range/)).toBeInTheDocument();
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: 'Time per site' })).not.toBeInTheDocument();
   });
 
   it('shows the chart and a table with readable durations per site', async () => {
@@ -59,7 +63,7 @@ describe('ReportsSection', () => {
 
     await user.click(screen.getByRole('button', { name: 'Today' }));
 
-    const table = await screen.findByRole('table');
+    const table = await siteTable();
     const rows = within(table).getAllByRole('row');
     expect(
       within(rows[1]!)
@@ -71,7 +75,7 @@ describe('ReportsSection', () => {
         .getAllByRole('cell')
         .map((cell) => cell.textContent),
     ).toEqual(['youtube.com', '30min', '25%']);
-    expect(screen.getByText('2h')).toBeInTheDocument();
+    expect(screen.getByText('2h', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Time per day' })).toBeInTheDocument();
   });
 
@@ -88,7 +92,7 @@ describe('ReportsSection', () => {
     expect(await screen.findByText(/No time recorded/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Yesterday' }));
-    expect(await screen.findByRole('cell', { name: 'youtube.com' })).toBeInTheDocument();
+    expect(await siteCell('youtube.com')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Yesterday' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -110,7 +114,7 @@ describe('ReportsSection', () => {
     await user.type(screen.getByLabelText('From'), '2026-03-05');
     await user.clear(screen.getByLabelText('To'));
     await user.type(screen.getByLabelText('To'), '2026-03-05');
-    expect(await screen.findByRole('cell', { name: 'youtube.com' })).toBeInTheDocument();
+    expect(await siteCell('youtube.com')).toBeInTheDocument();
 
     await user.clear(screen.getByLabelText('To'));
     await user.type(screen.getByLabelText('To'), '2026-03-01');
@@ -129,7 +133,7 @@ describe('ReportsSection', () => {
       endedAt: local(0, 9, 20),
     });
 
-    expect(await screen.findByRole('cell', { name: 'youtube.com' })).toBeInTheDocument();
+    expect(await siteCell('youtube.com')).toBeInTheDocument();
   });
 
   it('counts the interval in progress when the range includes today', async () => {
@@ -143,7 +147,7 @@ describe('ReportsSection', () => {
 
     await user.click(screen.getByRole('button', { name: 'Today' }));
 
-    expect(await screen.findByRole('cell', { name: '15min' })).toBeInTheDocument();
+    expect(await siteCell('15min')).toBeInTheDocument();
   });
 
   it('shows renamed sites for past data and raw hostnames after a rule is removed', async () => {
@@ -156,13 +160,13 @@ describe('ReportsSection', () => {
       endedAt: local(0, 10),
     });
     await user.click(screen.getByRole('button', { name: 'Today' }));
-    expect(await screen.findByRole('cell', { name: 'Facebook' })).toBeInTheDocument();
+    expect(await siteCell('Facebook')).toBeInTheDocument();
 
     await updateMonitoringRule(rule.id, { ...facebookDraft, displayName: 'Meta Facebook' });
-    expect(await screen.findByRole('cell', { name: 'Meta Facebook' })).toBeInTheDocument();
+    expect(await siteCell('Meta Facebook')).toBeInTheDocument();
 
     await removeMonitoringRule(rule.id);
-    expect(await screen.findByRole('cell', { name: 'facebook.com' })).toBeInTheDocument();
+    expect(await siteCell('facebook.com')).toBeInTheDocument();
   });
 
   it('splits an interval crossing midnight between two days in the totals', async () => {
@@ -175,9 +179,46 @@ describe('ReportsSection', () => {
     });
 
     await user.click(screen.getByRole('button', { name: 'Yesterday' }));
-    expect(await screen.findByRole('cell', { name: '30min' })).toBeInTheDocument();
+    expect(await siteCell('30min')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Today' }));
-    expect(await screen.findByRole('cell', { name: '30min' })).toBeInTheDocument();
+    expect(await siteCell('30min')).toBeInTheDocument();
+  });
+
+  it('shows time per category with an uncategorized row, and regroups when the category changes', async () => {
+    const user = userEvent.setup();
+    const social = await addCategory({ name: 'Social', color: '#4f46e5' });
+    await addMonitoringRule({ ...facebookDraft, categoryId: social.id });
+    const database = renderReports();
+    await addInterval(database, {
+      hostname: 'facebook.com',
+      startedAt: local(0, 9),
+      endedAt: local(0, 10),
+    });
+    await addInterval(database, {
+      hostname: 'youtube.com',
+      startedAt: local(0, 11),
+      endedAt: local(0, 11, 20),
+    });
+    await user.click(screen.getByRole('button', { name: 'Today' }));
+
+    const table = await screen.findByRole('table', { name: 'Time per category' });
+    const cellsOf = (row: HTMLElement) =>
+      within(row)
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent);
+    expect(within(table).getAllByRole('row').slice(1).map(cellsOf)).toEqual([
+      ['Social', '1h', '75%'],
+      ['Uncategorized', '20min', '25%'],
+    ]);
+
+    await updateCategory(social.id, { name: 'Networks', color: '#4f46e5' });
+    expect(await within(table).findByRole('cell', { name: 'Networks' })).toBeInTheDocument();
+
+    await removeCategory(social.id);
+    // Both sites are uncategorized now, so the two buckets collapse into one row.
+    await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(2));
+    expect(within(table).getByRole('cell', { name: 'Uncategorized' })).toBeInTheDocument();
+    expect(within(table).getByRole('cell', { name: '1h 20min' })).toBeInTheDocument();
   });
 });

@@ -33,7 +33,7 @@ function findHostnameProblem(
  * @example checkMonitoringRuleDraft({ hostnamePattern: 'x', displayName: 'X', enabled: true }, [])
  */
 export function checkMonitoringRuleDraft(
-  input: { hostnamePattern: string; displayName: string; enabled: boolean },
+  input: { hostnamePattern: string; displayName: string; enabled: boolean; categoryId?: string },
   rules: readonly MonitoringRule[],
   ignoredRuleId?: string,
 ): DraftCheck {

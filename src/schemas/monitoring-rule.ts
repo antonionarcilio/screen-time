@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { shapeError } from './shape-error';
 import { isValidHostname, normalizeHostname } from '@/core/monitoring-rules/hostname';
 
 const HOSTNAME_PATTERN_SHAPE =
@@ -29,6 +30,8 @@ const displayNameSchema = z
   })
   .transform((raw) => raw.trim());
 
+const CATEGORY_REFERENCE_SHAPE = 'the id of a category, or no value for uncategorized';
+
 /** What the user edits: everything about a rule except its identity. */
 export const monitoringRuleDraftSchema = z.object({
   hostnamePattern: hostnamePatternSchema,
@@ -37,6 +40,12 @@ export const monitoringRuleDraftSchema = z.object({
     error: (issue) =>
       `Invalid enabled flag: got ${JSON.stringify(issue.input)}, expected true or false`,
   }),
+  // Optional so rules stored before categories existed stay valid. Not checked against the
+  // category list here: a dangling id is resolved as uncategorized at query time.
+  categoryId: z
+    .string({ error: shapeError('category reference', CATEGORY_REFERENCE_SHAPE) })
+    .min(1, { error: shapeError('category reference', CATEGORY_REFERENCE_SHAPE) })
+    .optional(),
 });
 
 export const monitoringRuleSchema = monitoringRuleDraftSchema.extend({

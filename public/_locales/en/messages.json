@@ -368,5 +368,112 @@
   },
   "optionsTabSettings": {
     "message": "Settings"
+  },
+  "optionsTabCategories": {
+    "message": "Categories"
+  },
+  "categoryUncategorized": {
+    "message": "Uncategorized"
+  },
+  "categoriesTitle": {
+    "message": "Categories"
+  },
+  "categoriesDescription": {
+    "message": "Group your monitored sites, for example social networks, video or work. Changing a category regroups all your past time."
+  },
+  "categoriesEmpty": {
+    "message": "No categories yet. Add one above to group your sites."
+  },
+  "categoriesLoading": {
+    "message": "Loading categories..."
+  },
+  "categoriesLoadFailed": {
+    "message": "Could not read your categories: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesNameLabel": {
+    "message": "Category name"
+  },
+  "categoriesNamePlaceholder": {
+    "message": "Social networks"
+  },
+  "categoriesColorLabel": {
+    "message": "Color"
+  },
+  "categoriesAddButton": {
+    "message": "Add category"
+  },
+  "categoriesSaveButton": {
+    "message": "Save"
+  },
+  "categoriesCancelButton": {
+    "message": "Cancel"
+  },
+  "categoriesEditButton": {
+    "message": "Edit"
+  },
+  "categoriesEditAction": {
+    "message": "Edit category $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesRemoveButton": {
+    "message": "Remove"
+  },
+  "categoriesRemoveAction": {
+    "message": "Remove category $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesSaveFailed": {
+    "message": "Could not save the category: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesErrorNameInvalid": {
+    "message": "\"$VALUE$\" is not a valid category name. Use 1 to 40 characters, for example Social networks.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesErrorNameDuplicate": {
+    "message": "\"$VALUE$\" is already a category. Enter a name that no other category uses.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesErrorColorInvalid": {
+    "message": "\"$VALUE$\" is not a valid color. Use a hex color like #4f46e5.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesCategoryLabel": {
+    "message": "Category"
+  },
+  "reportsCategoriesTitle": {
+    "message": "Time per category"
+  },
+  "reportsColumnCategory": {
+    "message": "Category"
   }
 }

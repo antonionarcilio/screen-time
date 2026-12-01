@@ -3,6 +3,7 @@ import { translate } from '@/platform/translate';
 import type { Category } from '@/schemas/category';
 import { removeCategory, updateCategory } from '@/storage/category-repository';
 import { Button } from '@/ui/components/ui/button';
+import { RemoveTargetButton } from '@/ui/features/limits/RemoveTargetButton';
 import { CategoryForm } from './CategoryForm';
 
 interface CategoryRowProps {
@@ -78,13 +79,12 @@ function CategoryActions({ category, onEdit }: { category: Category; onEdit: () 
 
 function RemoveCategoryButton({ category }: { category: Category }) {
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      aria-label={translate('categoriesRemoveAction', [category.name])}
-      onClick={() => void removeCategory(category.id)}
-    >
-      {translate('categoriesRemoveButton')}
-    </Button>
+    <RemoveTargetButton
+      target={{ kind: 'category', id: category.id }}
+      targetName={category.name}
+      buttonLabelMessageName="categoriesRemoveButton"
+      ariaLabel={translate('categoriesRemoveAction', [category.name])}
+      onRemove={() => void removeCategory(category.id)}
+    />
   );
 }

@@ -625,11 +625,79 @@
       }
     }
   },
-  "reportsHourChartTitle": {
-    "message": "Tempo por hora do dia"
+  "reportsHeatmapTitle": {
+    "message": "Mapa de calor semanal"
   },
-  "reportsWeekdayChartTitle": {
-    "message": "Tempo por dia da semana"
+  "reportsHeatmapScope": {
+    "message": "Mostra a semana atual, de domingo a sábado. Aqui valem apenas os filtros de site e de categoria; o período e os dias da semana não se aplicam."
+  },
+  "reportsHeatmapGridLabel": {
+    "message": "Tempo por hora em cada dia da semana atual"
+  },
+  "reportsHeatmapCornerLabel": {
+    "message": "Dia"
+  },
+  "reportsHeatmapPeak": {
+    "message": "Hora mais intensa: $DAY$ às $HOUR$, $DURATION$",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      },
+      "hour": {
+        "content": "$2"
+      },
+      "duration": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportsHeatmapEmptyWeek": {
+    "message": "Nada foi registrado nesta semana."
+  },
+  "reportsHeatmapCellLabel": {
+    "message": "$DAY$, $HOUR$: $DURATION$",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      },
+      "hour": {
+        "content": "$2"
+      },
+      "duration": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportsHeatmapCellEmpty": {
+    "message": "$DAY$, $HOUR$: sem tempo",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      },
+      "hour": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsHeatmapLegendLabel": {
+    "message": "Escala de cores"
+  },
+  "reportsHeatmapLegendNone": {
+    "message": "Sem tempo"
+  },
+  "reportsHeatmapLegendLess": {
+    "message": "Menos"
+  },
+  "reportsHeatmapLegendMore": {
+    "message": "Mais"
+  },
+  "reportsHeatmapLegendLevel": {
+    "message": "Nível $LEVEL$ de 5",
+    "placeholders": {
+      "level": {
+        "content": "$1"
+      }
+    }
   },
   "reportsSiteShareTitle": {
     "message": "Participação por site"

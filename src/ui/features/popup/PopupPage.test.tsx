@@ -11,8 +11,9 @@ import { PopupPage } from './PopupPage';
 
 const at = (hour: number, minute = 0) => new Date(2026, 0, 15, hour, minute).getTime();
 
-function showActiveTab(url: string | undefined) {
-  fakeBrowser.tabs.query = (async () => (url === undefined ? [] : [{ id: 1, url }])) as never;
+function showActiveTab(url: string | undefined, title?: string) {
+  fakeBrowser.tabs.query = (async () =>
+    url === undefined ? [] : [{ id: 1, url, title }]) as never;
 }
 
 function renderPopup() {
@@ -76,7 +77,7 @@ describe('PopupPage empty states', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Monitor facebook.com' }));
 
     expect(await listMonitoringRules()).toMatchObject([
-      { hostnamePattern: 'facebook.com', displayName: 'facebook.com', enabled: true },
+      { hostnamePattern: 'facebook.com', displayName: 'Facebook', enabled: true },
     ]);
     expect(screen.queryByRole('button', { name: 'Monitor facebook.com' })).not.toBeInTheDocument();
     expect(await screen.findByText(/Nothing recorded yet today/)).toBeInTheDocument();
@@ -116,5 +117,39 @@ describe('PopupPage empty states', () => {
     // Let the active-tab lookup settle, otherwise "absent" would be true only because it is still loading.
     await act(async () => {});
     expect(screen.queryByRole('button', { name: /^Monitor / })).not.toBeInTheDocument();
+  });
+});
+
+describe('PopupPage rule naming', () => {
+  async function addCurrentSiteAndListRules(buttonName: string) {
+    renderPopup();
+    await userEvent.click(await screen.findByRole('button', { name: buttonName }));
+    await screen.findByText(/Nothing recorded yet today/);
+    return listMonitoringRules();
+  }
+
+  it('names a known site with its dictionary name even when the tab has a title', async () => {
+    showActiveTab('https://www.youtube.com/watch?v=1', '(3) Some video - YouTube');
+    expect(await addCurrentSiteAndListRules('Monitor youtube.com')).toMatchObject([
+      { hostnamePattern: 'youtube.com', displayName: 'YouTube' },
+    ]);
+  });
+
+  it('uses a short clean tab title for an unknown site', async () => {
+    showActiveTab('https://some-shop.example/', '  Some Shop - Deals  ');
+    expect(await addCurrentSiteAndListRules('Monitor some-shop.example')).toMatchObject([
+      { hostnamePattern: 'some-shop.example', displayName: 'Some Shop - Deals' },
+    ]);
+  });
+
+  it.each([
+    ['empty', '   '],
+    ['too long', 'x'.repeat(81)],
+    ['URL-looking', 'https://some-shop.example/path?q=1'],
+  ])('ignores a %s tab title and uses the generic name', async (_label, title) => {
+    showActiveTab('https://some-shop.example/', title);
+    expect(await addCurrentSiteAndListRules('Monitor some-shop.example')).toMatchObject([
+      { hostnamePattern: 'some-shop.example', displayName: 'Some Shop' },
+    ]);
   });
 });

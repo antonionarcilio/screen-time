@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { suggestDisplayName } from '@/core/display-name-suggestion/suggest-display-name';
 import { translate } from '@/platform/translate';
 import type { Category } from '@/schemas/category';
 import type { MonitoringRule, MonitoringRuleDraft } from '@/schemas/monitoring-rule';
@@ -15,6 +16,8 @@ export interface RuleFormOptions {
     categoryId?: string;
   };
   ignoredRuleId?: string;
+  /** Fills the display name from the hostname until the user edits the name (new rules only). */
+  autofillDisplayName?: boolean;
   onSubmit: (draft: MonitoringRuleDraft) => Promise<void>;
 }
 
@@ -37,15 +40,43 @@ function toTypedDraft(
   };
 }
 
-function useRuleFields(options: RuleFormOptions) {
-  const [hostnamePattern, setHostnamePattern] = useState(options.initialValues.hostnamePattern);
-  const [displayName, setDisplayName] = useState(options.initialValues.displayName);
-  const [categoryChoice, setCategoryChoice] = useState(() => initialCategoryChoice(options));
-  const reset = () => {
-    setHostnamePattern(options.initialValues.hostnamePattern);
-    setDisplayName(options.initialValues.displayName);
-    setCategoryChoice(initialCategoryChoice(options));
+// The first manual edit of the name ends the autofill for the rest of the form session, so the
+// user's own text is never overwritten. Resetting after a save starts a new session.
+function useDisplayNameField(options: RuleFormOptions) {
+  const [displayName, setDisplayNameValue] = useState(options.initialValues.displayName);
+  const [isEditedByUser, setIsEditedByUser] = useState(false);
+  const setDisplayName = (value: string) => {
+    setIsEditedByUser(true);
+    setDisplayNameValue(value);
   };
+  const followHostname = (hostname: string) => {
+    if (options.autofillDisplayName && !isEditedByUser) {
+      setDisplayNameValue(suggestDisplayName(hostname));
+    }
+  };
+  const reset = () => {
+    setDisplayNameValue(options.initialValues.displayName);
+    setIsEditedByUser(false);
+  };
+  return { displayName, setDisplayName, followHostname, resetDisplayName: reset };
+}
+
+function useRuleFields(options: RuleFormOptions) {
+  const [hostnamePattern, setHostnamePatternValue] = useState(
+    options.initialValues.hostnamePattern,
+  );
+  const [categoryChoice, setCategoryChoice] = useState(() => initialCategoryChoice(options));
+  const name = useDisplayNameField(options);
+  const setHostnamePattern = (value: string) => {
+    setHostnamePatternValue(value);
+    name.followHostname(value);
+  };
+  const reset = () => {
+    setHostnamePatternValue(options.initialValues.hostnamePattern);
+    setCategoryChoice(initialCategoryChoice(options));
+    name.resetDisplayName();
+  };
+  const { displayName, setDisplayName } = name;
   const typed = toTypedDraft(options, { hostnamePattern, displayName, categoryChoice });
   const setters = { setHostnamePattern, setDisplayName, setCategoryChoice };
   return { hostnamePattern, displayName, categoryChoice, ...setters, typed, reset };

@@ -1,0 +1,99 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { addMonitoringRule, listMonitoringRules } from '@/storage/monitoring-rule-repository';
+import { installEnglishTranslations } from '@/testing/install-translations';
+import { MonitoredSitesSection } from './MonitoredSitesSection';
+
+type User = ReturnType<typeof userEvent.setup>;
+
+async function renderSection() {
+  installEnglishTranslations();
+  render(<MonitoredSitesSection />);
+  await screen.findByRole('button', { name: 'Add site' });
+}
+
+const hostnameField = () => screen.getByLabelText('Site (hostname)');
+const nameField = () => screen.getByLabelText('Display name');
+
+describe('display name autofill in the add form', () => {
+  it('fills the dictionary name while the hostname is typed, including subdomains', async () => {
+    const user = userEvent.setup();
+    await renderSection();
+    await user.type(hostnameField(), 'm.youtube.com');
+    expect(nameField()).toHaveValue('YouTube');
+  });
+
+  it('fills a capitalised main label for an unknown site', async () => {
+    const user = userEvent.setup();
+    await renderSection();
+    await user.type(hostnameField(), 'www.some-shop.com.br');
+    expect(nameField()).toHaveValue('Some Shop');
+  });
+
+  it('follows the hostname as it changes and clears with it', async () => {
+    const user = userEvent.setup();
+    await renderSection();
+    await user.type(hostnameField(), 'x.com');
+    expect(nameField()).toHaveValue('X');
+    await user.clear(hostnameField());
+    expect(nameField()).toHaveValue('');
+    await user.type(hostnameField(), 'linkedin.com');
+    expect(nameField()).toHaveValue('LinkedIn');
+  });
+
+  it('stops for good after the first manual edit of the name', async () => {
+    const user = userEvent.setup();
+    await renderSection();
+    await user.type(hostnameField(), 'youtube.com');
+    await user.type(nameField(), ' Videos');
+    await user.clear(nameField());
+    await user.type(hostnameField(), '2');
+    expect(nameField()).toHaveValue('');
+  });
+
+  it('saves the autofilled name without a validation error', async () => {
+    const user = userEvent.setup();
+    await renderSection();
+    await user.type(hostnameField(), 'linkedin.com');
+    await user.click(screen.getByRole('button', { name: 'Add site' }));
+    expect(await screen.findByRole('switch', { name: 'Monitor LinkedIn' })).toBeChecked();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(await listMonitoringRules()).toMatchObject([{ displayName: 'LinkedIn' }]);
+  });
+
+  it('starts autofilling again after a rule is saved', async () => {
+    const user = userEvent.setup();
+    await renderSection();
+    await user.type(hostnameField(), 'x.com');
+    await user.type(nameField(), '!');
+    await user.click(screen.getByRole('button', { name: 'Add site' }));
+    await screen.findByRole('switch', { name: 'Monitor X!' });
+    await user.type(hostnameField(), 'reddit.com');
+    expect(nameField()).toHaveValue('Reddit');
+  });
+});
+
+describe('display name autofill when editing an existing rule', () => {
+  async function openEditor(user: User) {
+    await addMonitoringRule({
+      hostnamePattern: 'facebook.com',
+      displayName: 'My Feed',
+      enabled: true,
+    });
+    await renderSection();
+    await user.click(await screen.findByRole('button', { name: 'Edit My Feed' }));
+    return within(screen.getByRole('listitem'));
+  }
+
+  it('never changes the saved name when the hostname is edited', async () => {
+    const user = userEvent.setup();
+    const row = await openEditor(user);
+    const hostname = row.getByLabelText('Site (hostname)');
+    await user.clear(hostname);
+    await user.type(hostname, 'youtube.com');
+    expect(row.getByLabelText('Display name')).toHaveValue('My Feed');
+    await user.click(row.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('My Feed')).toBeInTheDocument();
+    expect(await listMonitoringRules()).toMatchObject([{ displayName: 'My Feed' }]);
+  });
+});

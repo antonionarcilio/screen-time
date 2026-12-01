@@ -27,6 +27,11 @@ export const openIntervalSchema = z
     startedAt: z
       .number({ error: shapeError('open interval start', 'an integer epoch in milliseconds') })
       .int({ error: shapeError('open interval start', 'an integer epoch in milliseconds') }),
+    // Last time the heartbeat alarm saw this interval alive; absent until the first beat.
+    lastHeartbeatAt: z
+      .number({ error: shapeError('last heartbeat', 'an integer epoch in milliseconds') })
+      .int({ error: shapeError('last heartbeat', 'an integer epoch in milliseconds') })
+      .optional(),
   })
   .strict();
 

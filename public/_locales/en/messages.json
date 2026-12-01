@@ -993,10 +993,7 @@
     }
   },
   "limitBlockedSoft": {
-    "message": "This is a soft limit. For now the site stays blocked until the limit resets."
-  },
-  "limitBlockedHard": {
-    "message": "This is a hard limit: it stays in place until it resets."
+    "message": "This is a soft limit. You can take a few more minutes or ignore it for today."
   },
   "limitBlockedLateNote": {
     "message": "A block can take effect up to about 30 seconds after the allowance runs out."
@@ -1009,6 +1006,36 @@
   },
   "limitBlockedLoadFailed": {
     "message": "Could not read the limit: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedExitsLabel": {
+    "message": "Ways to continue"
+  },
+  "limitBlockedMoreMinutes": {
+    "message": "More $MINUTES$ minutes",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedIgnoreToday": {
+    "message": "Ignore for today"
+  },
+  "limitBlockedHardReset": {
+    "message": "This is a hard limit: there is no way around it. It resets at midnight (00:00 on $DATE$).",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedExitFailed": {
+    "message": "Could not apply your choice: $DETAIL$",
     "placeholders": {
       "detail": {
         "content": "$1"

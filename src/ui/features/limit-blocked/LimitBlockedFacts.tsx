@@ -33,6 +33,12 @@ function FactList(props: { blocking: BlockingLimit; name: string; resetDay: stri
   );
 }
 
+// A hard block has no exits, so it says plainly when it ends; a soft one points at its buttons.
+function ModeNote({ mode, resetDay }: { mode: BlockingLimit['limit']['mode']; resetDay: string }) {
+  if (mode === 'soft') return <p>{translate('limitBlockedSoft')}</p>;
+  return <p>{translate('limitBlockedHardReset', [resetDay])}</p>;
+}
+
 /** What was reached and what the user can expect: the limit, its figures and when it resets. */
 export function LimitBlockedFacts(props: { blocking: BlockingLimit; resetDay: string }) {
   const { limit, targetName } = props.blocking;
@@ -41,7 +47,7 @@ export function LimitBlockedFacts(props: { blocking: BlockingLimit; resetDay: st
     <>
       <p className="text-lg">{translate('limitBlockedIntro', [name])}</p>
       <FactList {...props} name={name} />
-      <p>{translate(limit.mode === 'soft' ? 'limitBlockedSoft' : 'limitBlockedHard')}</p>
+      <ModeNote mode={limit.mode} resetDay={props.resetDay} />
       <p className="text-muted-foreground text-sm">{translate('limitBlockedLateNote')}</p>
     </>
   );

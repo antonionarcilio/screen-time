@@ -993,10 +993,7 @@
     }
   },
   "limitBlockedSoft": {
-    "message": "Este é um limite flexível. Por enquanto o site fica bloqueado até o limite reiniciar."
-  },
-  "limitBlockedHard": {
-    "message": "Este é um limite rígido: ele vale até reiniciar."
+    "message": "Este é um limite flexível. Você pode pegar mais alguns minutos ou ignorá-lo por hoje."
   },
   "limitBlockedLateNote": {
     "message": "O bloqueio pode entrar em vigor até cerca de 30 segundos depois que o limite se esgota."
@@ -1009,6 +1006,36 @@
   },
   "limitBlockedLoadFailed": {
     "message": "Não foi possível ler o limite: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedExitsLabel": {
+    "message": "Formas de continuar"
+  },
+  "limitBlockedMoreMinutes": {
+    "message": "Mais $MINUTES$ minutos",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedIgnoreToday": {
+    "message": "Ignorar por hoje"
+  },
+  "limitBlockedHardReset": {
+    "message": "Este é um limite rígido: não há como contorná-lo. Ele reinicia à meia-noite (00:00 de $DATE$).",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedExitFailed": {
+    "message": "Não foi possível aplicar sua escolha: $DETAIL$",
     "placeholders": {
       "detail": {
         "content": "$1"

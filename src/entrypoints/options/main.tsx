@@ -1,6 +1,6 @@
-import { MonitoredSitesSection } from '@/ui/features/monitored-sites/MonitoredSitesSection';
+import { OptionsPage } from '@/ui/features/options-navigation/OptionsPage';
 import { mountPage } from '@/ui/mount';
 
-// Only the Monitored sites section exists so far; Reports, Categories, Settings and Data arrive
-// with their own issues of #1.
-mountPage(<MonitoredSitesSection />);
+// Reports and Monitored sites exist so far; Categories, Settings and Data arrive as more tabs of
+// OptionsPage with their own issues of #1.
+mountPage(<OptionsPage />);

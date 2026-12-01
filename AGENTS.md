@@ -73,6 +73,16 @@ Tests sit next to the code as `*.test.ts`.
 - Always preserve uncommitted changes.
 - Do not skip git hooks with `--no-verify` unless explicitly required.
 
+### Git flow
+
+The repository uses git flow with default settings: `master` holds production releases, `develop`
+is the integration branch, and supporting branches use the prefixes `feature/`, `bugfix/`,
+`release/`, `hotfix/` and `support/` (no version tag prefix). The configuration lives in the local
+`.git/config`, so a fresh clone needs `git flow init -d`.
+
+- Feature and bugfix work starts from `develop` and returns to it. Nothing is committed directly to `master`.
+- Starting or finishing a git flow branch (`git flow ... start/finish`) is a branch operation: only when the user asks.
+
 ## Comments
 
 - Keep existing comments; don't strip them on refactor.

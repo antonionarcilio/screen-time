@@ -2,6 +2,7 @@ import { expect, vi } from 'vitest';
 import { loadSettings } from '@/storage/settings-repository';
 import { addMonitoringRule } from '@/storage/monitoring-rule-repository';
 import { listIntervalsInRange } from '@/storage/interval-repository';
+import { HEARTBEAT_ALARM_NAME } from '@/tracking/heartbeat-tracking';
 import { registerTrackingListeners } from '@/tracking/register-tracking-listeners';
 import { createFakeClock } from './fake-clock';
 import { createMemoryScreenTimeDatabase } from './memory-screen-time-database';
@@ -16,6 +17,12 @@ async function waitForStoredIdleThreshold(browser: SimulatedBrowser) {
   await vi.waitFor(() => expect(browser.idleDetectionInterval()).toBe(idleThresholdSeconds));
 }
 
+async function addMonitoredHostnames(hostnamePatterns: string[]) {
+  for (const hostnamePattern of hostnamePatterns) {
+    await addMonitoringRule({ hostnamePattern, displayName: hostnamePattern, enabled: true });
+  }
+}
+
 /**
  * A complete tracking world for seam 1 tests: rules, fake clock, in-memory database, simulated
  * browser and the real listeners registered. Time and browser events only move when the test says so.
@@ -23,9 +30,7 @@ async function waitForStoredIdleThreshold(browser: SimulatedBrowser) {
  * @example const world = await createTrackingWorld(['facebook.com']); await focusOnTab(world, url)
  */
 export async function createTrackingWorld(monitoredHostnames = ['facebook.com', 'youtube.com']) {
-  for (const hostnamePattern of monitoredHostnames) {
-    await addMonitoringRule({ hostnamePattern, displayName: hostnamePattern, enabled: true });
-  }
+  await addMonitoredHostnames(monitoredHostnames);
   const clock = createFakeClock(START);
   const database = createMemoryScreenTimeDatabase();
   const browser = createSimulatedBrowser();
@@ -35,6 +40,8 @@ export async function createTrackingWorld(monitoredHostnames = ['facebook.com', 
   return {
     browser,
     clock,
+    /** The one-minute alarm fires now (time only moves when the test advances the clock). */
+    fireHeartbeat: () => browser.fireAlarm(HEARTBEAT_ALARM_NAME),
     storedIntervals: () => listIntervalsInRange(database, 0, START * 2),
     // A restarted worker has no memory: listeners are gone and registered again, session storage stays.
     restartWorker() {

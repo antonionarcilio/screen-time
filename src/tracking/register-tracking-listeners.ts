@@ -8,8 +8,13 @@ import {
   buildTabActivatedEvent,
   buildTabNavigatedEvent,
 } from './observe-browser';
-import { registerIdleTracking } from './idle-tracking';
-import { createSessionTracker, type SessionTrackerDependencies } from './session-tracker';
+import { registerHeartbeatTracking } from './heartbeat-tracking';
+import { registerIdleTracking, type IdleTracking } from './idle-tracking';
+import {
+  createSessionTracker,
+  type SessionTracker,
+  type SessionTrackerDependencies,
+} from './session-tracker';
 
 /**
  * Subscribes the tracker to every browser signal that decides what counts. Must run synchronously
@@ -22,15 +27,11 @@ export function registerTrackingListeners(dependencies: SessionTrackerDependenci
   const tracker = createSessionTracker(dependencies);
   const refreshFocus = () => tracker.track(buildCurrentFocusEvent);
   const idle = registerIdleTracking(tracker);
+  const heartbeat = registerHeartbeatTracking(tracker, refreshFocus);
   const subscriptions = [
-    onWindowFocusChanged((windowId) => tracker.track(() => buildFocusChangedEvent(windowId))),
-    onTabActivated(({ tabId }) => tracker.track(() => buildTabActivatedEvent(tabId))),
-    onTabNavigated((tab) => tracker.track(async () => buildTabNavigatedEvent(tab))),
-    onBrowserSessionStart(async () => {
-      await refreshFocus();
-      await idle.refresh();
-    }),
+    ...subscribeToBrowserEvents(tracker, refreshFocus, idle),
     idle.stop,
+    heartbeat.stop,
     // Tab hostnames outside the rules are never kept, so a rule change re-reads the focused tab.
     onMonitoringRulesChanged(() => {
       tracker.forgetRules();
@@ -38,4 +39,20 @@ export function registerTrackingListeners(dependencies: SessionTrackerDependenci
     }),
   ];
   return () => subscriptions.forEach((unsubscribe) => unsubscribe());
+}
+
+function subscribeToBrowserEvents(
+  tracker: SessionTracker,
+  refreshFocus: () => Promise<void>,
+  idle: IdleTracking,
+): Array<() => void> {
+  return [
+    onWindowFocusChanged((windowId) => tracker.track(() => buildFocusChangedEvent(windowId))),
+    onTabActivated(({ tabId }) => tracker.track(() => buildTabActivatedEvent(tabId))),
+    onTabNavigated((tab) => tracker.track(async () => buildTabNavigatedEvent(tab))),
+    onBrowserSessionStart(async () => {
+      await refreshFocus();
+      await idle.refresh();
+    }),
+  ];
 }

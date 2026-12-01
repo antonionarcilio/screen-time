@@ -629,10 +629,10 @@
     "message": "Weekly heatmap"
   },
   "reportsHeatmapScope": {
-    "message": "Shows the current week, Sunday to Saturday. Only the site and category filters apply here; the date range and the days of the week do not."
+    "message": "Shows one week at a time, Sunday to Saturday, starting on the current week. Only the site and category filters apply here; the date range and the days of the week do not."
   },
   "reportsHeatmapGridLabel": {
-    "message": "Time per hour for each day of the current week"
+    "message": "Time per hour for each day of the displayed week"
   },
   "reportsHeatmapCornerLabel": {
     "message": "Day"
@@ -769,5 +769,31 @@
   },
   "errorBoundaryReload": {
     "message": "Reload page"
+  },
+  "reportsWeekSelectorLabel": {
+    "message": "Week shown in the heatmap"
+  },
+  "reportsWeekPrevious": {
+    "message": "Previous week"
+  },
+  "reportsWeekNext": {
+    "message": "Next week"
+  },
+  "reportsWeekCurrent": {
+    "message": "This week"
+  },
+  "reportsWeekPickLabel": {
+    "message": "Go to the week of"
+  },
+  "reportsWeekRange": {
+    "message": "$START$ to $END$",
+    "placeholders": {
+      "start": {
+        "content": "$1"
+      },
+      "end": {
+        "content": "$2"
+      }
+    }
   }
 }

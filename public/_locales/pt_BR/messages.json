@@ -629,10 +629,10 @@
     "message": "Mapa de calor semanal"
   },
   "reportsHeatmapScope": {
-    "message": "Mostra a semana atual, de domingo a sábado. Aqui valem apenas os filtros de site e de categoria; o período e os dias da semana não se aplicam."
+    "message": "Mostra uma semana por vez, de domingo a sábado, começando pela semana atual. Aqui valem apenas os filtros de site e de categoria; o período e os dias da semana não se aplicam."
   },
   "reportsHeatmapGridLabel": {
-    "message": "Tempo por hora em cada dia da semana atual"
+    "message": "Tempo por hora em cada dia da semana exibida"
   },
   "reportsHeatmapCornerLabel": {
     "message": "Dia"
@@ -769,5 +769,31 @@
   },
   "errorBoundaryReload": {
     "message": "Recarregar página"
+  },
+  "reportsWeekSelectorLabel": {
+    "message": "Semana exibida no mapa de calor"
+  },
+  "reportsWeekPrevious": {
+    "message": "Semana anterior"
+  },
+  "reportsWeekNext": {
+    "message": "Próxima semana"
+  },
+  "reportsWeekCurrent": {
+    "message": "Esta semana"
+  },
+  "reportsWeekPickLabel": {
+    "message": "Ir para a semana de"
+  },
+  "reportsWeekRange": {
+    "message": "$START$ a $END$",
+    "placeholders": {
+      "start": {
+        "content": "$1"
+      },
+      "end": {
+        "content": "$2"
+      }
+    }
   }
 }

@@ -1,0 +1,42 @@
+import { z } from 'zod';
+import { recordedHostnameSchema } from './interval';
+import { shapeError } from './shape-error';
+
+const windowOrTabId = (label: string) =>
+  z.number({ error: shapeError(label, 'an integer browser id') }).int({
+    error: shapeError(label, 'an integer browser id'),
+  });
+
+/**
+ * The tab that currently has the user's attention. `monitoredHostname` is set only when the tab
+ * counts (http(s), not incognito, matches an enabled rule), so hostnames outside the list never
+ * reach any storage, session storage included.
+ */
+export const focusedTabSchema = z
+  .object({
+    windowId: windowOrTabId('focused window id'),
+    tabId: windowOrTabId('focused tab id'),
+    monitoredHostname: recordedHostnameSchema.nullable(),
+  })
+  .strict();
+
+/** The interval in progress: enough to close it later, nothing else. */
+export const openIntervalSchema = z
+  .object({
+    hostname: recordedHostnameSchema,
+    startedAt: z
+      .number({ error: shapeError('open interval start', 'an integer epoch in milliseconds') })
+      .int({ error: shapeError('open interval start', 'an integer epoch in milliseconds') }),
+  })
+  .strict();
+
+export const trackingStateSchema = z
+  .object({
+    focusedTab: focusedTabSchema.nullable(),
+    openInterval: openIntervalSchema.nullable(),
+  })
+  .strict();
+
+export type FocusedTab = z.infer<typeof focusedTabSchema>;
+export type OpenInterval = z.infer<typeof openIntervalSchema>;
+export type TrackingState = z.infer<typeof trackingStateSchema>;

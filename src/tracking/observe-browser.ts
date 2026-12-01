@@ -1,0 +1,36 @@
+import { hostnameFromTrackableUrl } from '@/core/session-tracking/trackable-url';
+import type { ObservedTab, TrackingEvent } from '@/core/session-tracking/session-tracking';
+import { readActiveTab, readTab, type BrowserTab } from '@/platform/tabs';
+import { readFocusedWindowId } from '@/platform/windows';
+
+// The URL is turned into a hostname right here and dropped: nothing past this point sees it.
+function toObservedTab(tab: BrowserTab): ObservedTab {
+  return {
+    windowId: tab.windowId,
+    tabId: tab.tabId,
+    hostname: hostnameFromTrackableUrl(tab.url),
+    incognito: tab.incognito,
+  };
+}
+
+/** Focus moved to a window (or left the browser: null); reads that window's active tab. */
+export async function buildFocusChangedEvent(windowId: number | null): Promise<TrackingEvent> {
+  const activeTab = windowId === null ? null : await readActiveTab(windowId);
+  return { type: 'focus-changed', tab: activeTab && toObservedTab(activeTab) };
+}
+
+/** Re-reads who has focus right now: used at browser start and after the rules changed. */
+export async function buildCurrentFocusEvent(): Promise<TrackingEvent> {
+  return buildFocusChangedEvent(await readFocusedWindowId());
+}
+
+/** A tab became active; null when it was closed before it could be read. */
+export async function buildTabActivatedEvent(tabId: number): Promise<TrackingEvent | null> {
+  const tab = await readTab(tabId);
+  return tab && { type: 'tab-activated', tab: toObservedTab(tab) };
+}
+
+/** A tab navigated; its URL arrives with the browser event. */
+export function buildTabNavigatedEvent(tab: BrowserTab): TrackingEvent {
+  return { type: 'tab-navigated', tab: toObservedTab(tab) };
+}

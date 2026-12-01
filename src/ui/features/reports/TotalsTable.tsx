@@ -1,11 +1,20 @@
 import {
+  columnFilteringFeature,
   createColumnHelper,
+  createFilteredRowModel,
+  createSortedRowModel,
+  filterFn_includesString,
+  rowSortingFeature,
+  sortFn_text,
   tableFeatures,
   useTable,
+  type Header,
   type ReactTable,
 } from '@tanstack/react-table';
 import { translateDuration } from '@/ui/lib/translate-duration';
 import { translate } from '@/platform/translate';
+import { Button } from '@/ui/components/ui/button';
+import { Input } from '@/ui/components/ui/input';
 import {
   Table,
   TableBody,
@@ -27,8 +36,15 @@ interface SharedRow extends TotalsRow {
   sharePercent: number;
 }
 
-// Core-only table: sorting and filtering belong to later issues of #1 and register their features here.
-const features = tableFeatures({});
+// Only the label column is filterable and only by substring, so just that filter function is registered.
+const features = tableFeatures({
+  rowSortingFeature,
+  columnFilteringFeature,
+  sortedRowModel: createSortedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  filterFns: { includesString: filterFn_includesString },
+  sortFns: { text: sortFn_text },
+});
 const columnHelper = createColumnHelper<typeof features, SharedRow>();
 
 function LabelCell({ row }: { row: SharedRow }) {
@@ -50,6 +66,9 @@ function buildColumns(labelHeader: string) {
   return columnHelper.columns([
     columnHelper.accessor('label', {
       header: () => labelHeader,
+      filterFn: 'includesString',
+      // Case-insensitive, so "example.com" does not sort after every capitalized name.
+      sortFn: 'text',
       cell: (cell) => <LabelCell row={cell.row.original} />,
     }),
     columnHelper.accessor('totalMilliseconds', {
@@ -72,15 +91,32 @@ function toRows(rows: TotalsRow[], totalMilliseconds: number): SharedRow[] {
 
 type TotalsReactTable = ReactTable<typeof features, SharedRow>;
 
+const SORT_ARROWS = { asc: ' ▲', desc: ' ▼' };
+const ARIA_SORT = { asc: 'ascending', desc: 'descending' } as const;
+
+function SortableHeader(props: {
+  table: TotalsReactTable;
+  header: Header<typeof features, SharedRow, unknown>;
+}) {
+  const { table, header } = props;
+  const direction = header.column.getIsSorted();
+  return (
+    <TableHead aria-sort={direction === false ? 'none' : ARIA_SORT[direction]}>
+      <Button variant="ghost" size="sm" onClick={header.column.getToggleSortingHandler()}>
+        <table.FlexRender header={header} />
+        <span aria-hidden="true">{direction === false ? '' : SORT_ARROWS[direction]}</span>
+      </Button>
+    </TableHead>
+  );
+}
+
 function TotalsTableHead({ table }: { table: TotalsReactTable }) {
   return (
     <TableHeader>
       {table.getHeaderGroups().map((group) => (
         <TableRow key={group.id}>
           {group.headers.map((header) => (
-            <TableHead key={header.id}>
-              {header.isPlaceholder ? null : <table.FlexRender header={header} />}
-            </TableHead>
+            <SortableHeader key={header.id} table={table} header={header} />
           ))}
         </TableRow>
       ))}
@@ -104,22 +140,52 @@ function TotalsTableRows({ table }: { table: TotalsReactTable }) {
   );
 }
 
+function LabelFilter(props: { table: TotalsReactTable; filterLabel: string }) {
+  const column = props.table.getColumn('label');
+  const value = column?.getFilterValue();
+  return (
+    <Input
+      type="search"
+      className="max-w-xs"
+      aria-label={props.filterLabel}
+      placeholder={props.filterLabel}
+      value={typeof value === 'string' ? value : ''}
+      onChange={(event) => column?.setFilterValue(event.target.value)}
+    />
+  );
+}
+
 interface TotalsTableProps {
   rows: TotalsRow[];
   totalMilliseconds: number;
   labelHeader: string;
   /** Id of the heading that names the table, so assistive technology (and tests) can tell tables apart. */
   titleId: string;
+  /** When given, a search box above the table filters the rows by their label. */
+  filterLabel?: string;
 }
 
-/** Time per row (site or category), as given, with its share of the range total. */
+// Largest first, the order the reports always showed; clicking a header re-sorts from here.
+const INITIAL_STATE = { sorting: [{ id: 'totalMilliseconds', desc: true }] };
+
+/** Time per row (site or category) with its share of the range total; headers sort, the label can be filtered. */
 export function TotalsTable(props: TotalsTableProps) {
   const rows = toRows(props.rows, props.totalMilliseconds);
-  const table = useTable({ features, columns: buildColumns(props.labelHeader), data: rows });
+  const table = useTable({
+    features,
+    columns: buildColumns(props.labelHeader),
+    data: rows,
+    initialState: INITIAL_STATE,
+  });
   return (
-    <Table aria-labelledby={props.titleId}>
-      <TotalsTableHead table={table} />
-      <TotalsTableRows table={table} />
-    </Table>
+    <div className="flex flex-col gap-2">
+      {props.filterLabel !== undefined && (
+        <LabelFilter table={table} filterLabel={props.filterLabel} />
+      )}
+      <Table aria-labelledby={props.titleId}>
+        <TotalsTableHead table={table} />
+        <TotalsTableRows table={table} />
+      </Table>
+    </div>
   );
 }

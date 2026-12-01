@@ -475,5 +475,65 @@
   },
   "reportsColumnCategory": {
     "message": "Categoria"
+  },
+  "reportsHourChartTitle": {
+    "message": "Tempo por hora do dia"
+  },
+  "reportsWeekdayChartTitle": {
+    "message": "Tempo por dia da semana"
+  },
+  "reportsSiteShareTitle": {
+    "message": "Participação por site"
+  },
+  "reportsCategoryShareTitle": {
+    "message": "Participação por categoria"
+  },
+  "reportsShareOther": {
+    "message": "Outros"
+  },
+  "reportsFiltersLabel": {
+    "message": "Filtros"
+  },
+  "reportsFilterSite": {
+    "message": "Site"
+  },
+  "reportsFilterCategory": {
+    "message": "Categoria"
+  },
+  "reportsFilterAll": {
+    "message": "Todos"
+  },
+  "reportsFilterWeekdays": {
+    "message": "Dias da semana"
+  },
+  "reportsFiltersClear": {
+    "message": "Limpar filtros"
+  },
+  "reportsEmptyFiltered": {
+    "message": "Nenhum tempo corresponde a estes filtros neste período. Limpe um filtro ou escolha outro período."
+  },
+  "reportsSiteSearch": {
+    "message": "Buscar sites"
+  },
+  "reportsWeekdaySunday": {
+    "message": "Dom"
+  },
+  "reportsWeekdayMonday": {
+    "message": "Seg"
+  },
+  "reportsWeekdayTuesday": {
+    "message": "Ter"
+  },
+  "reportsWeekdayWednesday": {
+    "message": "Qua"
+  },
+  "reportsWeekdayThursday": {
+    "message": "Qui"
+  },
+  "reportsWeekdayFriday": {
+    "message": "Sex"
+  },
+  "reportsWeekdaySaturday": {
+    "message": "Sáb"
   }
 }

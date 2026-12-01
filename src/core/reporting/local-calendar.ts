@@ -53,3 +53,14 @@ export function listDays(firstDay: LocalDayKey, lastDay: LocalDayKey): LocalDayK
   for (let day = firstDay; day <= lastDay; day = addDays(day, 1)) days.push(day);
   return days;
 }
+
+/**
+ * Day of the week of a calendar day, 0 for Sunday to 6 for Saturday (the `Date#getUTCDay`
+ * numbering). Read from the date fields alone, so no time zone is involved.
+ *
+ * @example weekdayOf('2026-03-15') // 0 (a Sunday)
+ */
+export function weekdayOf(dayKey: LocalDayKey): number {
+  const { year, month, day } = parseLocalDayKey(dayKey);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}

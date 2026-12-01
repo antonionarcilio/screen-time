@@ -120,6 +120,145 @@
       }
     }
   },
+  "optionsNavigationLabel": {
+    "message": "Seções"
+  },
+  "optionsTabReports": {
+    "message": "Relatórios"
+  },
+  "optionsTabMonitoredSites": {
+    "message": "Sites monitorados"
+  },
+  "reportsTitle": {
+    "message": "Relatórios"
+  },
+  "reportsDescription": {
+    "message": "Tempo gasto nos seus sites monitorados, por dia e por site. Os dias seguem o seu fuso horário local."
+  },
+  "reportsRangeLabel": {
+    "message": "Período"
+  },
+  "reportsRangeToday": {
+    "message": "Hoje"
+  },
+  "reportsRangeYesterday": {
+    "message": "Ontem"
+  },
+  "reportsRangeLast7Days": {
+    "message": "Últimos 7 dias"
+  },
+  "reportsRangeLast30Days": {
+    "message": "Últimos 30 dias"
+  },
+  "reportsRangeThisMonth": {
+    "message": "Este mês"
+  },
+  "reportsRangeCustom": {
+    "message": "Personalizado"
+  },
+  "reportsCustomFirstDay": {
+    "message": "De"
+  },
+  "reportsCustomLastDay": {
+    "message": "Até"
+  },
+  "reportsCustomInvalid": {
+    "message": "\"$V1$\" até \"$V2$\" não é um período válido. Escolha um primeiro dia igual ou anterior ao último.",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsTotalLabel": {
+    "message": "Total no período"
+  },
+  "reportsChartTitle": {
+    "message": "Tempo por dia"
+  },
+  "reportsChartDescription": {
+    "message": "Total diário somando os seus sites monitorados."
+  },
+  "reportsTableTitle": {
+    "message": "Tempo por site"
+  },
+  "reportsColumnSite": {
+    "message": "Site"
+  },
+  "reportsColumnTime": {
+    "message": "Tempo"
+  },
+  "reportsColumnShare": {
+    "message": "Participação"
+  },
+  "reportsEmpty": {
+    "message": "Nenhum tempo registrado neste período. Tente outro período ou adicione sites em Sites monitorados para começar a registrar."
+  },
+  "reportsLoading": {
+    "message": "Carregando relatório..."
+  },
+  "reportsLoadFailed": {
+    "message": "Não foi possível carregar o relatório: $V1$",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupOpenFullPage": {
+    "message": "Abrir página completa"
+  },
+  "popupTotalLabel": {
+    "message": "Tempo monitorado hoje"
+  },
+  "popupTopSitesTitle": {
+    "message": "Principais sites de hoje"
+  },
+  "popupEmptyNoRules": {
+    "message": "Nenhum site é monitorado ainda. Adicione o site em que você está para começar a medir."
+  },
+  "popupEmptyNoData": {
+    "message": "Nada registrado hoje ainda. O tempo aparece aqui conforme você usa seus sites monitorados."
+  },
+  "popupAddCurrentSite": {
+    "message": "Monitorar $HOSTNAME$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupAddCurrentSiteFailed": {
+    "message": "Não foi possível adicionar $HOSTNAME$: $DETAIL$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLoadFailed": {
+    "message": "Não foi possível carregar o tempo de hoje: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "durationHourUnit": {
+    "message": "h"
+  },
+  "durationMinuteUnit": {
+    "message": "min"
+  },
+  "durationLessThanOneMinute": {
+    "message": "<1 min"
+  },
   "settingsTitle": {
     "message": "Configurações"
   },
@@ -178,5 +317,8 @@
         "content": "$3"
       }
     }
+  },
+  "optionsTabSettings": {
+    "message": "Configurações"
   }
 }

@@ -15,3 +15,17 @@ export async function readSessionValue(key: string): Promise<unknown> {
 export async function writeSessionValue(key: string, value: unknown): Promise<void> {
   await browser.storage.session.set({ [key]: value });
 }
+
+/**
+ * Calls `listener` whenever the key changes in session storage (written by the background worker
+ * while a page is open). Returns the unsubscribe function.
+ *
+ * @example const stop = onSessionValueChanged('trackingState', reload)
+ */
+export function onSessionValueChanged(key: string, listener: () => void): () => void {
+  const onChanged = (changes: Record<string, unknown>, areaName: string) => {
+    if (areaName === 'session' && key in changes) listener();
+  };
+  browser.storage.onChanged.addListener(onChanged);
+  return () => browser.storage.onChanged.removeListener(onChanged);
+}

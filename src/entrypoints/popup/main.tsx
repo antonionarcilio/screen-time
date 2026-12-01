@@ -1,4 +1,5 @@
-import { PlaceholderPage } from '@/ui/features/placeholder/PlaceholderPage';
+import { openScreenTimeDatabase } from '@/storage/database';
+import { PopupPage } from '@/ui/features/popup/PopupPage';
 import { mountPage } from '@/ui/mount';
 
-mountPage(<PlaceholderPage titleMessageName="popupTitle" bodyMessageName="popupPlaceholder" />);
+mountPage(<PopupPage database={openScreenTimeDatabase()} />);

@@ -1,12 +1,123 @@
 {
-  "extensionName": { "message": "Tempo de Tela" },
+  "extensionName": {
+    "message": "Tempo de Tela"
+  },
   "extensionDescription": {
     "message": "Mede o tempo gasto nos sites que você escolhe monitorar. Tudo fica na sua máquina."
   },
-  "popupTitle": { "message": "Hoje" },
-  "popupPlaceholder": { "message": "Seu tempo monitorado vai aparecer aqui." },
-  "optionsTitle": { "message": "Tempo de Tela" },
+  "popupTitle": {
+    "message": "Hoje"
+  },
+  "popupPlaceholder": {
+    "message": "Seu tempo monitorado vai aparecer aqui."
+  },
+  "optionsTitle": {
+    "message": "Tempo de Tela"
+  },
   "optionsPlaceholder": {
     "message": "Relatórios, sites monitorados, categorias, configurações e ferramentas de dados ficarão aqui."
+  },
+  "monitoredSitesTitle": {
+    "message": "Sites monitorados"
+  },
+  "monitoredSitesDescription": {
+    "message": "O tempo é registrado apenas para os sites desta lista. Um site também vale para seus subdomínios: facebook.com inclui m.facebook.com."
+  },
+  "monitoredSitesHostnameLabel": {
+    "message": "Site (nome do host)"
+  },
+  "monitoredSitesHostnamePlaceholder": {
+    "message": "facebook.com"
+  },
+  "monitoredSitesDisplayNameLabel": {
+    "message": "Nome de exibição"
+  },
+  "monitoredSitesDisplayNamePlaceholder": {
+    "message": "Facebook"
+  },
+  "monitoredSitesAddButton": {
+    "message": "Adicionar site"
+  },
+  "monitoredSitesSaveButton": {
+    "message": "Salvar"
+  },
+  "monitoredSitesCancelButton": {
+    "message": "Cancelar"
+  },
+  "monitoredSitesEditButton": {
+    "message": "Editar"
+  },
+  "monitoredSitesRemoveButton": {
+    "message": "Remover"
+  },
+  "monitoredSitesEditAction": {
+    "message": "Editar $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesRemoveAction": {
+    "message": "Remover $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesToggleAction": {
+    "message": "Monitorar $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesEmpty": {
+    "message": "Nenhum site ainda. Adicione um acima para começar a medir o tempo dele."
+  },
+  "monitoredSitesLoading": {
+    "message": "Carregando seus sites monitorados..."
+  },
+  "monitoredSitesLoadFailed": {
+    "message": "Não foi possível ler seus sites monitorados: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesSaveFailed": {
+    "message": "Não foi possível salvar a alteração: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesErrorHostnameInvalid": {
+    "message": "\"$VALUE$\" não é um site válido. Use um nome de host como facebook.com: letras, dígitos, hífens e pontos, sem esquema, caminho ou porta.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesErrorHostnameDuplicate": {
+    "message": "\"$VALUE$\" já está na sua lista. Informe um site que ainda não é monitorado.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesErrorNameInvalid": {
+    "message": "\"$VALUE$\" não é um nome de exibição válido. Use de 1 a 80 caracteres, por exemplo Facebook.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
   }
 }

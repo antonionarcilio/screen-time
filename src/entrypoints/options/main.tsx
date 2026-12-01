@@ -1,4 +1,6 @@
-import { PlaceholderPage } from '@/ui/features/placeholder/PlaceholderPage';
+import { MonitoredSitesSection } from '@/ui/features/monitored-sites/MonitoredSitesSection';
 import { mountPage } from '@/ui/mount';
 
-mountPage(<PlaceholderPage titleMessageName="optionsTitle" bodyMessageName="optionsPlaceholder" />);
+// Only the Monitored sites section exists so far; Reports, Categories, Settings and Data arrive
+// with their own issues of #1.
+mountPage(<MonitoredSitesSection />);

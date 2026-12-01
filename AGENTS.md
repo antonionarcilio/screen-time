@@ -44,16 +44,19 @@ WXT, TypeScript (strict), React, shadcn/ui, Tailwind CSS, Recharts, TanStack Tab
 
 ```
 src/
-  entrypoints/   background.ts, popup/, options/ (placeholders; sections come later)
-  platform/      browser API adapters (tabs.ts, translate.ts)
-  ui/            components/ui/ (shadcn), features/placeholder/, lib/, mount.tsx
+  entrypoints/   background.ts, popup/ (placeholder), options/ (Monitored sites section)
+  core/          pure logic: monitoring-rules/ (hostname normalization, rule matching)
+  schemas/       Zod schemas and derived types (monitoring-rule.ts)
+  storage/       repositories over platform storage (monitoring-rule-repository.ts)
+  platform/      browser API adapters (tabs.ts, translate.ts, local-storage.ts)
+  ui/            components/ui/ (shadcn), features/placeholder/, features/monitored-sites/, hooks/, lib/, mount.tsx
   testing/       test harness: setup.ts (fake browser), fake-clock.ts, memory-database.ts
 public/_locales/ i18n (pt_BR, en)
 ```
 
 Planned, created by the issue that first needs them (no empty folders): `core/` (session-tracking,
-monitoring-rules, reporting), `storage/` (Dexie schema, migrations, repositories), `schemas/` (Zod
-schemas), `ui/hooks/`. Recharts, TanStack Table and Zod are added with their first use.
+reporting), `storage/` (Dexie schema, migrations, interval repository). Recharts and TanStack Table
+are added with their first use.
 
 Tests sit next to the code as `*.test.ts`.
 

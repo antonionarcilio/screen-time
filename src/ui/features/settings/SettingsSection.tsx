@@ -4,6 +4,7 @@ import { openScreenTimeDatabase, type ScreenTimeDatabase } from '@/storage/datab
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/ui/card';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
 import { useSettings, type SettingsState } from '@/ui/hooks/use-settings';
+import { ExcludedSitesCard } from '@/ui/features/excluded-sites/ExcludedSitesCard';
 import { AppearanceSettings } from './AppearanceSettings';
 import { IdleThresholdForm } from './IdleThresholdForm';
 import { TrackingSettings } from './TrackingSettings';
@@ -33,14 +34,17 @@ export function SettingsSection({ database }: { database?: ScreenTimeDatabase })
   const state = useSettings();
   const activeDatabase = useMemo(() => database ?? openScreenTimeDatabase(), [database]);
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{translate('settingsTitle')}</CardTitle>
-        <CardDescription>{translate('settingsDescription')}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-6">
-        <SectionBody state={state} database={activeDatabase} />
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>{translate('settingsTitle')}</CardTitle>
+          <CardDescription>{translate('settingsDescription')}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-6">
+          <SectionBody state={state} database={activeDatabase} />
+        </CardContent>
+      </Card>
+      <ExcludedSitesCard />
+    </div>
   );
 }

@@ -1,4 +1,6 @@
+import { hostnameMatchesPattern } from '@/core/monitoring-rules/matching';
 import { splitSpanIntoBuckets, type ObservedSpan } from '@/core/observation/observed-buckets';
+import type { ObservedDayRange } from '@/core/observation/observed-period';
 import {
   totalObservedByHostname,
   type ObservedHostnameTotal,
@@ -36,15 +38,42 @@ async function addToBucket(database: ScreenTimeDatabase, increment: ObservedBuck
 }
 
 /**
- * Observed hostnames with their total over everything retained, largest first. Reading a total
- * only: the buckets themselves (hours, days) are not exposed to the UI.
+ * Observed hostnames with their total, largest first. Without a range it covers everything
+ * retained; with one it covers only the buckets whose local `day` falls in it, inclusive, read
+ * through the `day` index. Reading a total only: hours and days are not exposed to the UI.
  *
- * @example const totals = await listObservedTotals(database)
+ * @example const lastWeek = await listObservedTotals(database, { firstDay: '2026-01-09', lastDay: '2026-01-15' })
  */
 export async function listObservedTotals(
   database: ScreenTimeDatabase,
+  range?: ObservedDayRange,
 ): Promise<ObservedHostnameTotal[]> {
-  return totalObservedByHostname(await database.observedBuckets.toArray());
+  const buckets =
+    range === undefined
+      ? database.observedBuckets.toArray()
+      : database.observedBuckets
+          .where('day')
+          .between(range.firstDay, range.lastDay, true, true)
+          .toArray();
+  return totalObservedByHostname(await buckets);
+}
+
+/**
+ * Deletes every bucket of a hostname and of its subdomains (the same coverage an exclusion has),
+ * in one transaction, and returns how many buckets went. Used by "Exclude" in Discover so
+ * excluding a site really removes what was recorded for it.
+ *
+ * @example await deleteObservedBucketsOfHostname(database, 'reddit.com') // also m.reddit.com
+ */
+export function deleteObservedBucketsOfHostname(
+  database: ScreenTimeDatabase,
+  normalizedHostname: string,
+): Promise<number> {
+  return database.transaction('rw', database.observedBuckets, () =>
+    database.observedBuckets
+      .filter((bucket) => hostnameMatchesPattern(bucket.hostname, normalizedHostname))
+      .delete(),
+  );
 }
 
 /**

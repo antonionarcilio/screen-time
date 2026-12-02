@@ -2,7 +2,7 @@ import { translate } from '@/platform/translate';
 import type { Category } from '@/schemas/category';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
 import { addMonitoringRule } from '@/storage/monitoring-rule-repository';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/ui/card';
+import { Card, CardContent } from '@/ui/components/ui/card';
 import { readyCategories, useCategories } from '@/ui/hooks/use-categories';
 import { useMonitoringRules, type MonitoringRulesState } from '@/ui/hooks/use-monitoring-rules';
 import { MonitoredSiteRow } from './MonitoredSiteRow';
@@ -58,10 +58,6 @@ export function MonitoredSitesSection() {
   const categories = readyCategories(useCategories());
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{translate('monitoredSitesTitle')}</CardTitle>
-        <CardDescription>{translate('monitoredSitesDescription')}</CardDescription>
-      </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <SectionBody state={state} categories={categories} />
       </CardContent>

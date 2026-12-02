@@ -123,6 +123,18 @@
   "optionsNavigationLabel": {
     "message": "Seções"
   },
+  "optionsPageInfoLabel": {
+    "message": "Sobre esta seção"
+  },
+  "optionsSidebarTitle": {
+    "message": "Menu de navegação"
+  },
+  "optionsSidebarDescription": {
+    "message": "Escolha qual seção das opções abrir."
+  },
+  "optionsSidebarToggleLabel": {
+    "message": "Abrir menu de navegação"
+  },
   "optionsTabReports": {
     "message": "Relatórios"
   },

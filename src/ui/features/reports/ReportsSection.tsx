@@ -9,7 +9,7 @@ import {
 import { translate } from '@/platform/translate';
 import type { ScreenTimeDatabase } from '@/storage/database';
 import { openScreenTimeDatabase } from '@/storage/database';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/ui/card';
+import { Card, CardContent } from '@/ui/components/ui/card';
 import { readyCategories, useCategories } from '@/ui/hooks/use-categories';
 import { useMonitoringRules } from '@/ui/hooks/use-monitoring-rules';
 import { ReportFilterBar } from './ReportFilterBar';
@@ -103,10 +103,6 @@ export function ReportsSection(props: ReportsSectionProps) {
   const state: RangeReportState = context.loading ? { status: 'loading' } : context.state;
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{translate('reportsTitle')}</CardTitle>
-        <CardDescription>{translate('reportsDescription')}</CardDescription>
-      </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <ReportControls context={context} state={state} />
         {!context.loading && <WeeklyHeatmapSection {...heatmapProps(context)} />}

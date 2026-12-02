@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { translate } from '@/platform/translate';
 import { openScreenTimeDatabase, type ScreenTimeDatabase } from '@/storage/database';
 import { DeleteIntervalsCard } from './DeleteIntervalsCard';
 import { ExportCard } from './ExportCard';
@@ -11,10 +10,6 @@ export function DataSection({ database }: { database?: ScreenTimeDatabase }) {
   const activeDatabase = useMemo(() => database ?? openScreenTimeDatabase(), [database]);
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h2 className="text-lg font-semibold">{translate('dataTitle')}</h2>
-        <p className="text-muted-foreground text-sm">{translate('dataDescription')}</p>
-      </div>
       <ExportCard database={activeDatabase} />
       <ImportCard database={activeDatabase} />
       <DeleteIntervalsCard database={activeDatabase} />

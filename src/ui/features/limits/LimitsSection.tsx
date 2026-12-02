@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { translate } from '@/platform/translate';
 import { addLimit } from '@/storage/limit-repository';
 import { openScreenTimeDatabase, type ScreenTimeDatabase } from '@/storage/database';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/ui/card';
+import { Card, CardContent } from '@/ui/components/ui/card';
 import { useLimitUsages, type LimitUsagesState } from '@/ui/hooks/use-limit-usages';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
 import { LimitForm } from './LimitForm';
@@ -52,10 +52,6 @@ export function LimitsSection(props: LimitsSectionProps) {
   const state = useLimitUsages(database, props.readNow ?? Date.now, timeZone);
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{translate('limitsTitle')}</CardTitle>
-        <CardDescription>{translate('limitsDescription')}</CardDescription>
-      </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <SectionBody state={state} />
       </CardContent>

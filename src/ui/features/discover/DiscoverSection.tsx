@@ -4,7 +4,7 @@ import { readLocalTimeZone } from '@/platform/time-zone';
 import { translate } from '@/platform/translate';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
 import { openScreenTimeDatabase, type ScreenTimeDatabase } from '@/storage/database';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/ui/card';
+import { Card, CardContent } from '@/ui/components/ui/card';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
 import { useObservedTotals, type ObservedTotalsState } from '@/ui/hooks/use-observed-totals';
 import { useMonitoringRules } from '@/ui/hooks/use-monitoring-rules';
@@ -84,10 +84,6 @@ export function DiscoverSection({ database, readNow = Date.now, timeZone }: Disc
   const view = useDiscoverView({ database, period, readNow, timeZone });
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{translate('discoverTitle')}</CardTitle>
-        <CardDescription>{translate('discoverDescription')}</CardDescription>
-      </CardHeader>
       <CardContent className="flex flex-col gap-6">
         {view.modeIsOff && <ModeOffNotice />}
         <DiscoverPeriodSelect period={period} onChange={setPeriod} />

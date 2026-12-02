@@ -123,6 +123,18 @@
   "optionsNavigationLabel": {
     "message": "Sections"
   },
+  "optionsPageInfoLabel": {
+    "message": "About this section"
+  },
+  "optionsSidebarTitle": {
+    "message": "Navigation menu"
+  },
+  "optionsSidebarDescription": {
+    "message": "Choose which section of the options to open."
+  },
+  "optionsSidebarToggleLabel": {
+    "message": "Open navigation menu"
+  },
   "optionsTabReports": {
     "message": "Reports"
   },

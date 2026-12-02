@@ -75,3 +75,33 @@ export function deleteObservedBucketsOfHostname(
       .delete(),
   );
 }
+
+/**
+ * Deletes every bucket whose local day is BEFORE `oldestRetainedDay` (that day is kept), in one
+ * transaction. Day keys are zero-padded, so string order is chronological. Returns how many
+ * buckets were deleted. Monitored intervals are another table and are never touched.
+ *
+ * @example await deleteObservedBucketsBefore(database, oldestRetainedDay(now, zone, 90))
+ */
+export async function deleteObservedBucketsBefore(
+  database: ScreenTimeDatabase,
+  oldestRetainedDay: string,
+): Promise<number> {
+  return database.transaction('rw', database.observedBuckets, () =>
+    database.observedBuckets.where('day').below(oldestRetainedDay).delete(),
+  );
+}
+
+/**
+ * Clears the whole observed table (the "delete all observed data" action). Returns how many
+ * buckets were deleted.
+ *
+ * @example const count = await deleteAllObservedBuckets(database)
+ */
+export async function deleteAllObservedBuckets(database: ScreenTimeDatabase): Promise<number> {
+  return database.transaction('rw', database.observedBuckets, async () => {
+    const count = await database.observedBuckets.count();
+    await database.observedBuckets.clear();
+    return count;
+  });
+}

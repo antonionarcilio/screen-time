@@ -15,6 +15,18 @@ export const idleThresholdSecondsSchema = z
   .min(MINIMUM_IDLE_THRESHOLD_SECONDS, { error: idleThresholdError })
   .max(MAXIMUM_IDLE_THRESHOLD_SECONDS, { error: idleThresholdError });
 
+export const DEFAULT_OBSERVED_RETENTION_DAYS = 90;
+const observedRetentionDaysError = shapeError(
+  'observed data retention',
+  'a positive whole number of days',
+);
+
+/** How long observed buckets are kept: a positive whole number of days (see core/observation). */
+export const observedRetentionDaysSchema = z
+  .number({ error: observedRetentionDaysError })
+  .int({ error: observedRetentionDaysError })
+  .positive({ error: observedRetentionDaysError });
+
 export const LANGUAGE_CHOICES = ['browser', 'pt_BR', 'en'] as const;
 export const THEME_CHOICES = ['system', 'light', 'dark'] as const;
 
@@ -51,6 +63,7 @@ export const settingsSchema = z
     trackIncognito: trackIncognitoField.default(false),
     monitoringMode: monitoringModeField.default('allowlist'),
     countFullscreenAsActivity: countFullscreenAsActivityField.default(false),
+    observedRetentionDays: observedRetentionDaysSchema.default(DEFAULT_OBSERVED_RETENTION_DAYS),
   })
   .strict();
 
@@ -67,6 +80,7 @@ export const settingsChangeSchema = z
     trackIncognito: trackIncognitoField.optional(),
     monitoringMode: monitoringModeField.optional(),
     countFullscreenAsActivity: countFullscreenAsActivityField.optional(),
+    observedRetentionDays: observedRetentionDaysSchema.optional(),
   })
   .strict();
 

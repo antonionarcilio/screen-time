@@ -1,10 +1,13 @@
 import { useId, useState } from 'react';
 import { translate } from '@/platform/translate';
 import type { Settings } from '@/schemas/settings';
+import type { ScreenTimeDatabase } from '@/storage/database';
+import { turnMonitoringModeOff, type ObservedDataChoice } from '@/storage/observed-data-controls';
 import { Label } from '@/ui/components/ui/label';
 import { Switch } from '@/ui/components/ui/switch';
 import { ConfirmationPanel } from '@/ui/features/data/ConfirmationPanel';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
+import { MonitorEverythingOffConfirmation } from './MonitorEverythingOffConfirmation';
 import { useSettingSaver } from './use-setting-saver';
 
 const WARNING_MESSAGE_NAMES = [
@@ -44,28 +47,31 @@ function MonitorEverythingConfirmation(props: MonitorEverythingConfirmationProps
   );
 }
 
-// Turning ON only opens the warning: nothing is saved (and nothing records) until the user
-// confirms. Turning OFF saves at once; what happens to already observed data is a later ticket.
-function useMonitorEverythingFlow() {
+type PendingChange = 'turning-on' | 'turning-off' | null;
+
+// Turning ON or OFF only opens a confirmation: nothing is saved (and nothing starts or stops
+// recording) until the user confirms. Turning OFF also asks what to do with the observed data.
+function useMonitorEverythingFlow(database: ScreenTimeDatabase) {
   const { save, errorMessage } = useSettingSaver();
-  const [confirming, setConfirming] = useState(false);
+  const [pending, setPending] = useState<PendingChange>(null);
 
   async function confirmTurningOn() {
-    setConfirming(false);
+    setPending(null);
     await save({ monitoringMode: 'all' });
   }
 
-  function requestChange(checked: boolean) {
-    if (checked) return setConfirming(true);
-    void save({ monitoringMode: 'allowlist' });
+  async function confirmTurningOff(choice: ObservedDataChoice) {
+    setPending(null);
+    await save(() => turnMonitoringModeOff(database, choice));
   }
 
   return {
-    confirming,
+    pending,
     errorMessage,
-    requestChange,
+    requestChange: (checked: boolean) => setPending(checked ? 'turning-on' : 'turning-off'),
     confirmTurningOn: () => void confirmTurningOn(),
-    cancel: () => setConfirming(false),
+    confirmTurningOff: (choice: ObservedDataChoice) => void confirmTurningOff(choice),
+    cancel: () => setPending(null),
   };
 }
 
@@ -84,19 +90,34 @@ function MonitorEverythingSwitch({ enabled, onChange }: MonitorEverythingSwitchP
   );
 }
 
-/** Switch for the "monitor everything" mode; turning it on needs the confirmed warning. */
-export function MonitorEverythingSetting({ settings }: { settings: Settings }) {
-  const flow = useMonitorEverythingFlow();
+type MonitorEverythingFlow = ReturnType<typeof useMonitorEverythingFlow>;
+
+function MonitorEverythingConfirmations({ flow }: { flow: MonitorEverythingFlow }) {
+  if (flow.pending === 'turning-on') {
+    return (
+      <MonitorEverythingConfirmation onConfirm={flow.confirmTurningOn} onCancel={flow.cancel} />
+    );
+  }
+  if (flow.pending !== 'turning-off') return null;
+  return (
+    <MonitorEverythingOffConfirmation onConfirm={flow.confirmTurningOff} onCancel={flow.cancel} />
+  );
+}
+
+/** Switch for the "monitor everything" mode; both directions need a confirmation. */
+export function MonitorEverythingSetting(props: {
+  settings: Settings;
+  database: ScreenTimeDatabase;
+}) {
+  const flow = useMonitorEverythingFlow(props.database);
   return (
     <div className="flex flex-col gap-1.5">
       <MonitorEverythingSwitch
-        enabled={settings.monitoringMode === 'all'}
+        enabled={props.settings.monitoringMode === 'all'}
         onChange={flow.requestChange}
       />
       <p className="text-muted-foreground text-sm">{translate('settingsMonitorEverythingHelp')}</p>
-      {flow.confirming && (
-        <MonitorEverythingConfirmation onConfirm={flow.confirmTurningOn} onCancel={flow.cancel} />
-      )}
+      <MonitorEverythingConfirmations flow={flow} />
       <FieldError id="monitor-everything-error" message={flow.errorMessage} />
     </div>
   );

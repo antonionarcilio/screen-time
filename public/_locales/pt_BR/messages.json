@@ -1091,7 +1091,7 @@
     "message": "Onde fica guardado: somente neste computador, no perfil deste navegador, sem criptografia. Nada é enviado para lugar nenhum."
   },
   "settingsMonitorEverythingWarningDeletion": {
-    "message": "Como apagar: você poderá apagar pela aba Descobrir; até lá, remover a extensão apaga tudo. Desativar o modo interrompe o registro imediatamente."
+    "message": "Como apagar: os dados são apagados automaticamente após o período de retenção definido abaixo (90 dias por padrão), e você pode apagar tudo de uma vez com o botão \"Apagar todos os dados observados\" abaixo. Desligar o modo interrompe o registro na hora e pergunta se os dados devem ser mantidos ou apagados."
   },
   "settingsMonitorEverythingConfirmButton": {
     "message": "Sim, ativar"
@@ -1127,6 +1127,68 @@
         "content": "$1"
       }
     }
+  },
+  "settingsMonitorEverythingOffQuestion": {
+    "message": "Desligar o monitoramento de todos os sites? O registro para agora. O que fazer com os dados observados?"
+  },
+  "settingsMonitorEverythingOffKeep": {
+    "message": "Mantê-los até o fim do período de retenção (depois são apagados automaticamente)"
+  },
+  "settingsMonitorEverythingOffDelete": {
+    "message": "Apagá-los agora"
+  },
+  "settingsMonitorEverythingOffConfirmButton": {
+    "message": "Sim, desligar"
+  },
+  "settingsMonitorEverythingOffChoiceLabel": {
+    "message": "O que fazer com os dados observados"
+  },
+  "settingsObservedRetentionLabel": {
+    "message": "Manter dados observados por (dias)"
+  },
+  "settingsObservedRetentionHelp": {
+    "message": "Os totais observados mais antigos que isso são apagados automaticamente, mesmo com o modo desligado. Um número inteiro positivo de dias, padrão $DEFAULT$.",
+    "placeholders": {
+      "default": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsErrorObservedRetentionInvalid": {
+    "message": "\"$VALUE$\" não é uma retenção válida. Use um número inteiro positivo de dias, por exemplo 90.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsDeleteObservedButton": {
+    "message": "Apagar todos os dados observados"
+  },
+  "settingsDeleteObservedQuestion": {
+    "message": "Apagar todos os dados observados? Todos os totais registrados de sites fora da sua lista são removidos de vez. Seus sites monitorados, o tempo deles, categorias e limites não são afetados."
+  },
+  "settingsDeleteObservedConfirmButton": {
+    "message": "Sim, apagar todos os dados observados"
+  },
+  "settingsDeleteObservedDone": {
+    "message": "Dados observados apagados ($COUNT$ totais removidos).",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsDeleteObservedFailed": {
+    "message": "Não foi possível apagar os dados observados: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsObservedRetentionSaveButton": {
+    "message": "Salvar retenção"
   },
   "discoverPeriodLabel": {
     "message": "Período"

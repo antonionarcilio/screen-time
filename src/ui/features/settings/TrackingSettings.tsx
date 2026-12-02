@@ -1,10 +1,13 @@
 import { useId } from 'react';
 import { translate } from '@/platform/translate';
 import type { Settings } from '@/schemas/settings';
+import type { ScreenTimeDatabase } from '@/storage/database';
 import { Label } from '@/ui/components/ui/label';
 import { Switch } from '@/ui/components/ui/switch';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
+import { DeleteObservedData } from './DeleteObservedData';
 import { MonitorEverythingSetting } from './MonitorEverythingSetting';
+import { ObservedRetentionForm } from './ObservedRetentionForm';
 import { useSettingSaver } from './use-setting-saver';
 
 interface SettingSwitchProps {
@@ -56,12 +59,15 @@ function FullscreenActivitySwitch({ settings }: { settings: Settings }) {
 }
 
 /** What gets tracked: the incognito and full-screen toggles and the monitor-everything mode. */
-export function TrackingSettings({ settings }: { settings: Settings }) {
+export function TrackingSettings(props: { settings: Settings; database: ScreenTimeDatabase }) {
+  const { settings, database } = props;
   return (
     <>
       <IncognitoSwitch settings={settings} />
       <FullscreenActivitySwitch settings={settings} />
-      <MonitorEverythingSetting settings={settings} />
+      <MonitorEverythingSetting settings={settings} database={database} />
+      <ObservedRetentionForm settings={settings} />
+      <DeleteObservedData database={database} />
     </>
   );
 }

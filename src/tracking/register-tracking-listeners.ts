@@ -13,6 +13,7 @@ import {
 } from './observe-browser';
 import { registerLimitEnforcement } from './limit-enforcement-registration';
 import { registerHeartbeatTracking } from './heartbeat-tracking';
+import { registerObservedRetentionCleanup } from './observed-retention-cleanup';
 import { registerIdleTracking, type IdleTracking } from './idle-tracking';
 import {
   createSessionTracker,
@@ -56,6 +57,7 @@ export function registerTrackingListeners(dependencies: SessionTrackerDependenci
     ...subscribeToBrowserEvents(tracker, refreshFocus, idle),
     idle.stop,
     heartbeat.stop,
+    registerObservedRetentionCleanup(dependencies),
     ...registerLimitEnforcement(tracker, dependencies),
     ...registerConfigurationRefresh(tracker, refreshFocus),
   ];

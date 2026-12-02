@@ -1091,7 +1091,7 @@
     "message": "Where it is kept: only on this computer, in this browser profile, unencrypted. Nothing is sent anywhere."
   },
   "settingsMonitorEverythingWarningDeletion": {
-    "message": "How to delete it: you will be able to delete it from the Discover tab; until then, removing the extension deletes it. Turning the mode off stops recording at once."
+    "message": "How to delete it: it is deleted automatically after the retention period set below (90 days by default), and you can delete it all at once with the \"Delete all observed data\" button below. Turning the mode off stops recording at once and asks whether to keep or delete it."
   },
   "settingsMonitorEverythingConfirmButton": {
     "message": "Yes, turn on"
@@ -1127,6 +1127,68 @@
         "content": "$1"
       }
     }
+  },
+  "settingsMonitorEverythingOffQuestion": {
+    "message": "Turn off monitoring of every site? Recording stops now. What should happen to the observed data?"
+  },
+  "settingsMonitorEverythingOffKeep": {
+    "message": "Keep it until the retention period expires (it is then deleted automatically)"
+  },
+  "settingsMonitorEverythingOffDelete": {
+    "message": "Delete it now"
+  },
+  "settingsMonitorEverythingOffConfirmButton": {
+    "message": "Yes, turn off"
+  },
+  "settingsMonitorEverythingOffChoiceLabel": {
+    "message": "What to do with the observed data"
+  },
+  "settingsObservedRetentionLabel": {
+    "message": "Keep observed data for (days)"
+  },
+  "settingsObservedRetentionHelp": {
+    "message": "Observed totals older than this are deleted automatically, even when the mode is off. A positive whole number of days, default $DEFAULT$.",
+    "placeholders": {
+      "default": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsErrorObservedRetentionInvalid": {
+    "message": "\"$VALUE$\" is not a valid retention. Use a positive whole number of days, for example 90.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsDeleteObservedButton": {
+    "message": "Delete all observed data"
+  },
+  "settingsDeleteObservedQuestion": {
+    "message": "Delete all observed data? Every total recorded for sites outside your list is removed for good. Your monitored sites, their time, categories and limits are not touched."
+  },
+  "settingsDeleteObservedConfirmButton": {
+    "message": "Yes, delete all observed data"
+  },
+  "settingsDeleteObservedDone": {
+    "message": "Observed data deleted ($COUNT$ totals removed).",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsDeleteObservedFailed": {
+    "message": "Could not delete the observed data: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsObservedRetentionSaveButton": {
+    "message": "Save retention"
   },
   "discoverPeriodLabel": {
     "message": "Period"

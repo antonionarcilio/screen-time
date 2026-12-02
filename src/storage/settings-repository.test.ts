@@ -7,6 +7,7 @@ const DEFAULT_SETTINGS = {
   trackIncognito: false,
   monitoringMode: 'allowlist',
   countFullscreenAsActivity: false,
+  observedRetentionDays: 90,
 };
 
 describe('settings repository', () => {
@@ -43,6 +44,7 @@ describe('settings repository', () => {
       trackIncognito: true,
       monitoringMode: 'allowlist',
       countFullscreenAsActivity: false,
+      observedRetentionDays: 90,
     });
   });
 
@@ -85,4 +87,21 @@ describe('settings repository', () => {
     await updateSettings({ monitoringMode: 'allowlist' });
     expect((await loadSettings()).monitoringMode).toBe('allowlist');
   });
+
+  it('defaults the observed retention to 90 days and keeps it through other changes', async () => {
+    expect((await loadSettings()).observedRetentionDays).toBe(90);
+    await updateSettings({ observedRetentionDays: 7 });
+    await updateSettings({ theme: 'dark' });
+    expect(await loadSettings()).toMatchObject({ observedRetentionDays: 7, theme: 'dark' });
+  });
+
+  it.each([0, -3, 1.5, '30', null, Number.NaN])(
+    'rejects the observed retention %j naming the value and the expected shape',
+    async (value) => {
+      await expect(updateSettings({ observedRetentionDays: value })).rejects.toThrow(
+        /Invalid observed data retention: got .*, expected a positive whole number of days/,
+      );
+      expect(await loadSettings()).toEqual(DEFAULT_SETTINGS);
+    },
+  );
 });

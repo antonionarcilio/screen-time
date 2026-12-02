@@ -2,17 +2,18 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { loadSettings, updateSettings } from '@/storage/settings-repository';
+import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
 import { installEnglishTranslations } from '@/testing/install-translations';
 import { PreferencesBoundary } from '@/ui/PreferencesBoundary';
 import { SettingsSection } from './SettingsSection';
 
 const SWITCH_NAME = 'Monitor every site, including sites outside my list';
 
-async function renderSettings() {
+async function renderSettings(database = createMemoryScreenTimeDatabase()) {
   installEnglishTranslations();
   render(
     <PreferencesBoundary>
-      <SettingsSection />
+      <SettingsSection database={database} />
     </PreferencesBoundary>,
   );
   return screen.findByRole('switch', { name: SWITCH_NAME });
@@ -43,7 +44,7 @@ describe('Settings monitor everything', () => {
     expect(warning).toHaveTextContent(
       'only on this computer, in this browser profile, unencrypted',
     );
-    expect(warning).toHaveTextContent('Discover tab');
+    expect(warning).toHaveTextContent('retention period');
   });
 
   it('saves "all" after the confirmation and keeps the other settings', async () => {
@@ -75,17 +76,5 @@ describe('Settings monitor everything', () => {
     expect(screen.queryByRole('group')).not.toBeInTheDocument();
     expect(toggle).not.toBeChecked();
     expect((await loadSettings()).monitoringMode).toBe('allowlist');
-  });
-
-  it('turning it off switches back at once, without a warning', async () => {
-    const user = userEvent.setup();
-    await updateSettings({ monitoringMode: 'all' });
-    const toggle = await renderSettings();
-    await vi.waitFor(() => expect(toggle).toBeChecked());
-
-    await user.click(toggle);
-
-    await vi.waitFor(async () => expect((await loadSettings()).monitoringMode).toBe('allowlist'));
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
   });
 });

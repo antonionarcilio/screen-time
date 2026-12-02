@@ -10,9 +10,10 @@ import { updateSettings } from '@/storage/settings-repository';
  */
 export function useSettingSaver() {
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
-  async function save(change: Record<string, unknown>) {
+  // A change is either the settings to update or a custom action that saves them (the off flow).
+  async function save(change: Record<string, unknown> | (() => Promise<unknown>)) {
     try {
-      await updateSettings(change);
+      await (typeof change === 'function' ? change() : updateSettings(change));
       setErrorMessage(undefined);
     } catch (error) {
       setErrorMessage(translate('settingsSaveFailed', [(error as Error).message]));

@@ -65,10 +65,10 @@ afterEach(() => {
 });
 
 describe('report charts', () => {
-  it('shows the daily and share charts with their accessible names', async () => {
+  it('shows the stacked daily chart and the site share chart with their accessible names', async () => {
     await renderWithHistory();
 
-    for (const name of ['Time per day', 'Share by site', 'Share by category']) {
+    for (const name of ['Time per day, by category', 'Share by site']) {
       expect(screen.getByRole('img', { name })).toBeInTheDocument();
     }
   });
@@ -82,12 +82,12 @@ describe('report charts', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual(['Facebook01:00:00 (48%)', 'example.com00:45:00 (36%)', 'youtube.com00:20:00 (16%)']);
-    const categories = screen.getByRole('img', { name: 'Share by category' }).parentElement!;
+    const categories = screen.getByRole('region', { name: 'Share by category' });
     expect(
       within(categories)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Uncategorized01:05:00 (52%)', 'Social01:00:00 (48%)']);
+    ).toEqual(['Uncategorized52%', 'Social48%']);
   });
 });
 

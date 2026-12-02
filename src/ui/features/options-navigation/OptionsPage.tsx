@@ -59,7 +59,7 @@ const SECTION_TABS: SectionTab[] = [
 /** Options page shell: one tab per section. */
 export function OptionsPage({ database }: { database?: ScreenTimeDatabase }) {
   return (
-    <Tabs defaultValue="reports" className="mx-auto w-full max-w-[1050px] gap-6">
+    <Tabs defaultValue="reports" className="mx-auto w-full max-w-[1200px] gap-6">
       <TabsList aria-label={translate('optionsNavigationLabel')}>
         {SECTION_TABS.map((tab) => (
           <TabsTrigger key={tab.value} value={tab.value}>

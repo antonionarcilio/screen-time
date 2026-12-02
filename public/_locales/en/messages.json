@@ -176,9 +176,6 @@
   "reportsTotalLabel": {
     "message": "Total in range"
   },
-  "reportsChartTitle": {
-    "message": "Time per day"
-  },
   "reportsChartDescription": {
     "message": "Daily total across your monitored sites."
   },
@@ -456,12 +453,6 @@
     }
   },
   "monitoredSitesCategoryLabel": {
-    "message": "Category"
-  },
-  "reportsCategoriesTitle": {
-    "message": "Time per category"
-  },
-  "reportsColumnCategory": {
     "message": "Category"
   },
   "optionsTabData": {
@@ -1370,13 +1361,16 @@
   "settingsFullscreenOptionNever": {
     "message": "Never count in full screen"
   },
-  "reportsGroupingLabel": {
-    "message": "Group time by"
+  "reportsDailyByCategoryTitle": {
+    "message": "Time per day, by category"
   },
-  "reportsGroupBySite": {
-    "message": "By site"
+  "reportsColumnDay": {
+    "message": "Day"
   },
-  "reportsGroupByCategory": {
-    "message": "By category"
+  "reportsClearSelection": {
+    "message": "Show all"
+  },
+  "reportsCategoryLegendLabel": {
+    "message": "Categories"
   }
 }

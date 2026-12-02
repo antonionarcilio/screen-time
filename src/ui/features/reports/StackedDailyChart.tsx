@@ -1,0 +1,183 @@
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts';
+import { formatClockAxisDuration, formatClockDuration } from '@/core/reporting/format-duration';
+import type { StackedDay } from '@/core/reporting/stacked-days';
+import { translate } from '@/platform/translate';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/ui/components/ui/chart';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/ui/components/ui/table';
+import type { ShareSlice } from './share-slices';
+import { isDimmed, type SelectionProps } from './use-toggle-selection';
+
+interface StackedDailyChartProps extends Pick<SelectionProps, 'selectedKey' | 'onToggle'> {
+  days: StackedDay[];
+  /** One stacked series per category, bottom to top. */
+  series: ShareSlice[];
+  accessibleName: string;
+}
+
+const QUIET_AXIS = { tickLine: false, axisLine: false } as const;
+const STACK_ID = 'day';
+// Room above the tallest bar for its total label.
+const CHART_MARGIN = { top: 20 } as const;
+
+// "2026-03-09" -> "03-09": the year is implied by the range and would crowd the axis.
+const shortDay = (day: string | number) => String(day).slice(5);
+
+// A category with no time that day gets no key at all (not a zero), so the tooltip skips it.
+function toChartRow(entry: StackedDay): Record<string, string | number> {
+  return { day: entry.day, totalMilliseconds: entry.totalMilliseconds, ...entry.byCategory };
+}
+
+function toChartConfig(series: ShareSlice[]): ChartConfig {
+  return Object.fromEntries(
+    series.map((slice) => [slice.key, { label: slice.label, color: slice.color }]),
+  );
+}
+
+function TableHeaderRow({ series }: { series: ShareSlice[] }) {
+  return (
+    <TableHeader>
+      <TableRow>
+        <TableHead>{translate('reportsColumnDay')}</TableHead>
+        {series.map((slice) => (
+          <TableHead key={slice.key}>{slice.label}</TableHead>
+        ))}
+        <TableHead>{translate('reportsColumnTime')}</TableHead>
+      </TableRow>
+    </TableHeader>
+  );
+}
+
+function DayTableRow({ entry, series }: { entry: StackedDay; series: ShareSlice[] }) {
+  return (
+    <TableRow>
+      <TableCell>{entry.day}</TableCell>
+      {series.map((slice) => (
+        <TableCell key={slice.key}>
+          {formatClockDuration(entry.byCategory[slice.key] ?? 0)}
+        </TableCell>
+      ))}
+      <TableCell>{formatClockDuration(entry.totalMilliseconds)}</TableCell>
+    </TableRow>
+  );
+}
+
+// The SVG bars carry no text a screen reader can walk, so the same numbers are also a real table.
+function ScreenReaderTable(props: StackedDailyChartProps) {
+  return (
+    <div className="sr-only">
+      <Table aria-label={props.accessibleName}>
+        <TableHeaderRow series={props.series} />
+        <TableBody>
+          {props.days.map((entry) => (
+            <DayTableRow key={entry.day} entry={entry} series={props.series} />
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+interface TotalLabelProps {
+  x?: number | string;
+  y?: number | string;
+  width?: number | string;
+  index?: number;
+}
+
+// Drawn at the top of the stack by the last series (whose own height may be zero).
+function renderDayTotal(days: StackedDay[], labelProps: TotalLabelProps) {
+  const total = days[labelProps.index ?? -1]?.totalMilliseconds ?? 0;
+  if (total === 0) return null;
+  const centerX = Number(labelProps.x) + Number(labelProps.width) / 2;
+  return (
+    <text
+      x={centerX}
+      y={Number(labelProps.y) - 6}
+      textAnchor="middle"
+      className="fill-muted-foreground text-[10px] tabular-nums"
+    >
+      {formatClockAxisDuration(total)}
+    </text>
+  );
+}
+
+// A plain function (not a component) so Recharts still sees the bars as direct chart children.
+function buildBars(props: StackedDailyChartProps) {
+  const lastIndex = props.series.length - 1;
+  return props.series.map((slice, index) => (
+    <Bar
+      key={slice.key}
+      dataKey={slice.key}
+      name={slice.label}
+      stackId={STACK_ID}
+      fill={slice.color}
+      fillOpacity={isDimmed(props.selectedKey, slice.key) ? 0.25 : 1}
+      className="cursor-pointer"
+      onClick={() => props.onToggle(slice.key)}
+    >
+      {index === lastIndex && (
+        <LabelList content={(labelProps) => renderDayTotal(props.days, labelProps)} />
+      )}
+    </Bar>
+  ));
+}
+
+function DayTooltip() {
+  return (
+    <ChartTooltip
+      content={
+        <ChartTooltipContent
+          labelFormatter={(label) => String(label)}
+          formatter={(value, name) => `${name}: ${formatClockDuration(Number(value))}`}
+        />
+      }
+    />
+  );
+}
+
+function DailyBars(props: StackedDailyChartProps) {
+  return (
+    <BarChart data={props.days.map(toChartRow)} margin={CHART_MARGIN} accessibilityLayer>
+      <CartesianGrid vertical={false} />
+      <XAxis dataKey="day" tickFormatter={shortDay} {...QUIET_AXIS} />
+      <YAxis tickFormatter={formatClockAxisDuration} width={64} {...QUIET_AXIS} />
+      <DayTooltip />
+      {buildBars(props)}
+    </BarChart>
+  );
+}
+
+/**
+ * One bar per day of the range (empty days included), stacked by category in each category's
+ * color, with the day's total above it. Clicking a segment selects its category (the others
+ * are dimmed); the same selection is driven by the legend and the category list. Beside it, a
+ * screen-reader-only table with the same numbers.
+ */
+export function StackedDailyChart(props: StackedDailyChartProps) {
+  const config = toChartConfig(props.series);
+  return (
+    <div>
+      <ChartContainer
+        config={config}
+        role="img"
+        aria-label={props.accessibleName}
+        className="h-64 w-full"
+      >
+        <DailyBars {...props} />
+      </ChartContainer>
+      <ScreenReaderTable {...props} />
+    </div>
+  );
+}

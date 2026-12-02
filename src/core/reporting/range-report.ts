@@ -49,6 +49,14 @@ export interface CategoryTotal {
   totalMilliseconds: number;
 }
 
+/** Time of one category on one day; only combinations with time are listed. */
+export interface CategoryDayTotal {
+  day: LocalDayKey;
+  /** Category id, or null for the "uncategorized" bucket. */
+  categoryId: string | null;
+  totalMilliseconds: number;
+}
+
 /** A site the filter can pick: any site with time in the range, whatever the active filters. */
 export interface SiteOption {
   siteKey: string;
@@ -64,6 +72,8 @@ export interface RangeReport {
   sites: SiteTotal[];
   /** Categories with time in the range, largest first; uncategorized time is its own entry. */
   categories: CategoryTotal[];
+  /** Time per day and category (the stacked daily chart); sums to the same totals as `days`. */
+  categoryDays: CategoryDayTotal[];
   /** Sites to offer in the site filter, by name; keeps the selected ones so they can be cleared. */
   siteOptions: SiteOption[];
 }
@@ -119,6 +129,8 @@ interface Accumulated {
   siteTotals: Map<string, number>;
   siteNames: Map<string, string>;
   categoryTotals: Map<string | null, number>;
+  /** Day, then category id (null when uncategorized), then milliseconds. */
+  categoryDayTotals: Map<string, Map<string | null, number>>;
   /** Every site seen in the range, before filters. */
   optionNames: Map<string, string>;
 }
@@ -129,6 +141,17 @@ function addSliceToTotals(accumulated: Accumulated, site: SiteIdentity, slice: H
   addMilliseconds(accumulated.siteTotals, site.siteKey, milliseconds);
   addMilliseconds(accumulated.categoryTotals, site.categoryId, milliseconds);
   accumulated.siteNames.set(site.siteKey, site.displayName);
+  addCategoryDayMilliseconds(accumulated, site, slice);
+}
+
+function addCategoryDayMilliseconds(
+  accumulated: Accumulated,
+  site: SiteIdentity,
+  slice: HourSlice,
+): void {
+  const forDay = accumulated.categoryDayTotals.get(slice.day) ?? new Map();
+  addMilliseconds(forDay, site.categoryId, slice.milliseconds);
+  accumulated.categoryDayTotals.set(slice.day, forDay);
 }
 
 function addIntervalToTotals(
@@ -156,6 +179,7 @@ function accumulate(input: ReportInput): Accumulated {
     siteTotals: new Map(),
     siteNames: new Map(),
     categoryTotals: new Map(),
+    categoryDayTotals: new Map(),
     optionNames: new Map(),
   };
   for (const interval of input.intervals) addIntervalToTotals(accumulated, interval, input);
@@ -209,6 +233,12 @@ function toSiteOptions(input: ReportInput, optionNames: Map<string, string>): Si
     .sort((left, right) => left.displayName.localeCompare(right.displayName));
 }
 
+function toCategoryDayTotals({ categoryDayTotals }: Accumulated): CategoryDayTotal[] {
+  return [...categoryDayTotals].flatMap(([day, forDay]) =>
+    [...forDay].map(([categoryId, totalMilliseconds]) => ({ day, categoryId, totalMilliseconds })),
+  );
+}
+
 function toSiteTotals({ siteTotals, siteNames }: Accumulated): SiteTotal[] {
   return [...siteTotals]
     .map(([siteKey, totalMilliseconds]) => ({
@@ -220,7 +250,7 @@ function toSiteTotals({ siteTotals, siteNames }: Accumulated): SiteTotal[] {
 }
 
 /**
- * Totals per day, per site and per category for a range,
+ * Totals per day, per site, per category and per day-and-category for a range,
  * narrowed by the optional filters. Rules, display names and categories are resolved here, at
  * query time, so editing one regroups the whole history and a removed rule falls back to the raw
  * hostname. Intervals are cut at every local hour (and so at midnight) and only the part inside
@@ -241,6 +271,7 @@ export function buildRangeReport(input: ReportInput): RangeReport {
     days,
     sites: toSiteTotals(accumulated),
     categories: toCategoryTotals(accumulated.categoryTotals, input.categories ?? []),
+    categoryDays: toCategoryDayTotals(accumulated),
     siteOptions: toSiteOptions(input, accumulated.optionNames),
   };
 }

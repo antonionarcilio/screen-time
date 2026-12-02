@@ -1,6 +1,8 @@
 import type { ScreenTimeDatabase } from '@/storage/database';
 import { addCategory } from '@/storage/category-repository';
 import { addInterval } from '@/storage/interval-repository';
+import { addExcludedHostname } from '@/storage/exclusion-list-repository';
+import { addObservedSpan } from '@/storage/observed-bucket-repository';
 import { addLimit } from '@/storage/limit-repository';
 import { addMonitoringRule, listMonitoringRules } from '@/storage/monitoring-rule-repository';
 import { updateSettings } from '@/storage/settings-repository';
@@ -39,4 +41,26 @@ export async function seedBackupLimit(): Promise<void> {
     extraMinutes: 10,
     enabled: true,
   });
+}
+
+/**
+ * Adds one excluded site, monitor-everything settings and observed time on two hostnames (three
+ * hour buckets in UTC), for tests that need a backup with the observed parts.
+ *
+ * @example await seedObservedBackupData(database)
+ */
+export async function seedObservedBackupData(database: ScreenTimeDatabase): Promise<void> {
+  await addExcludedHostname('bank.example.com');
+  await updateSettings({ monitoringMode: 'all', observedRetentionDays: 30 });
+  const hour = 3_600_000;
+  await addObservedSpan(
+    database,
+    { hostname: 'reddit.com', startedAt: 0, endedAt: 90 * 60_000 },
+    'UTC',
+  );
+  await addObservedSpan(
+    database,
+    { hostname: 'news.example.org', startedAt: hour * 30, endedAt: hour * 30 + 60_000 },
+    'UTC',
+  );
 }

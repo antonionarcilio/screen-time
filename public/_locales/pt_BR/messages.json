@@ -477,7 +477,7 @@
     "message": "Exportar"
   },
   "dataExportDescription": {
-    "message": "Baixe um arquivo JSON com seus sites monitorados, categorias, limites, configurações e todos os intervalos registrados."
+    "message": "Baixe um arquivo JSON com seus sites monitorados, categorias, limites, configurações, sites excluídos, intervalos registrados e, se você usa monitorar tudo, os totais observados."
   },
   "dataExportButton": {
     "message": "Exportar dados"
@@ -502,7 +502,7 @@
     "message": "Importar"
   },
   "dataImportDescription": {
-    "message": "Restaure um backup exportado por esta extensão. A importação substitui tudo: seus sites monitorados, categorias, configurações e intervalos atuais são removidos e o conteúdo do arquivo toma o lugar. Um arquivo inválido é rejeitado e nada muda."
+    "message": "Restaure um backup exportado por esta extensão. A importação substitui tudo: seus sites monitorados, categorias, configurações, sites excluídos, intervalos e totais observados atuais são removidos e o conteúdo do arquivo toma o lugar deles. Um backup de uma versão antiga não tem sites excluídos nem totais observados, então esses ficam vazios. Um arquivo inválido é rejeitado e nada muda."
   },
   "dataImportFileLabel": {
     "message": "Arquivo de backup (JSON)"
@@ -1337,6 +1337,23 @@
     "message": "Não foi possível excluir o site: $DETAIL$",
     "placeholders": {
       "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataExportObservedWarning": {
+    "message": "Este arquivo contém totais de navegação observados: os hostnames que você visitou fora dos seus sites monitorados e o tempo em cada um, por hora. Não o compartilhe sem cuidado."
+  },
+  "dataExportNoObservedNote": {
+    "message": "Não há totais de navegação observados para exportar, então este arquivo contém apenas sua configuração e o tempo monitorado."
+  },
+  "dataImportConfirmMonitorEverything": {
+    "message": "Este backup ativa o monitorar tudo: depois da importação a extensão registra o tempo em todos os sites que você visitar, como totais de hostname por hora."
+  },
+  "dataImportConfirmObserved": {
+    "message": "Este backup contém totais de navegação observados ($COUNT$ totais de hostname e hora). Eles substituem os registrados agora.",
+    "placeholders": {
+      "count": {
         "content": "$1"
       }
     }

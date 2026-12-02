@@ -59,21 +59,15 @@ describe('observed time stays out of reports, limits and the backup', () => {
     expect(await world.storedIntervals()).toMatchObject([{ hostname: 'facebook.com' }]);
   });
 
-  it('is not part of the exported backup', async () => {
+  it('reaches the exported backup only through the separate observed section', async () => {
     const world = await createObservingWorld();
     await observeReddit(world);
 
     const document = await buildBackupDocument(world.database);
-    const text = serializeBackupDocument(document);
+    const { observed, ...everythingElse } = JSON.parse(serializeBackupDocument(document));
 
-    expect(Object.keys(document).sort()).toEqual([
-      'categories',
-      'formatVersion',
-      'intervals',
-      'limits',
-      'monitoringRules',
-      'settings',
-    ]);
-    expect(text).not.toContain('reddit.com');
+    expect(JSON.stringify(observed)).toContain('reddit.com');
+    expect(document.intervals).toEqual([]);
+    expect(JSON.stringify(everythingElse)).not.toContain('reddit.com');
   });
 });

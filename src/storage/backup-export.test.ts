@@ -1,7 +1,10 @@
 import { backupDocumentSchema } from '@/schemas/backup-document';
-import { addObservedSpan } from './observed-bucket-repository';
 import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
-import { seedBackupData, seedBackupLimit } from '@/testing/seed-backup-data';
+import {
+  seedBackupData,
+  seedBackupLimit,
+  seedObservedBackupData,
+} from '@/testing/seed-backup-data';
 import { buildBackupDocument, serializeBackupDocument } from './backup-export';
 
 describe('backup export document', () => {
@@ -11,7 +14,7 @@ describe('backup export document', () => {
 
     const document = await buildBackupDocument(database);
 
-    expect(document.formatVersion).toBe(2);
+    expect(document.formatVersion).toBe(3);
     expect(document.monitoringRules).toHaveLength(1);
     expect(document.categories).toHaveLength(1);
     expect(document.settings).toMatchObject({ idleThresholdSeconds: 300, theme: 'dark' });
@@ -33,7 +36,9 @@ describe('backup export document', () => {
     const document = await buildBackupDocument(createMemoryScreenTimeDatabase());
 
     expect(document).toMatchObject({
-      formatVersion: 2,
+      formatVersion: 3,
+      excludedHostnames: [],
+      observed: [],
       limits: [],
       monitoringRules: [],
       categories: [],
@@ -53,32 +58,52 @@ describe('backup export document', () => {
       expect.objectContaining({ allowanceMinutes: 45, mode: 'soft', extraMinutes: 10 }),
     ]);
     expect(Object.keys(document).sort()).toEqual(
-      ['categories', 'formatVersion', 'intervals', 'limits', 'monitoringRules', 'settings'].sort(),
+      [
+        'categories',
+        'excludedHostnames',
+        'formatVersion',
+        'intervals',
+        'limits',
+        'monitoringRules',
+        'observed',
+        'settings',
+      ].sort(),
     );
     expect(
       backupDocumentSchema.safeParse(JSON.parse(serializeBackupDocument(document))).success,
     ).toBe(true);
   });
 
-  it('contains no observed buckets: the backup of observed totals is a separate, later feature', async () => {
+  it('puts the exclusions, the new settings and the observed totals in the document', async () => {
     const database = createMemoryScreenTimeDatabase();
     await seedBackupData(database);
-    await addObservedSpan(
-      database,
-      { hostname: 'reddit.com', startedAt: 0, endedAt: 60_000 },
-      'UTC',
-    );
+    await seedObservedBackupData(database);
 
-    const text = serializeBackupDocument(await buildBackupDocument(database));
+    const document = await buildBackupDocument(database);
 
-    expect(text).not.toContain('reddit.com');
-    expect(Object.keys(JSON.parse(text)).sort()).toEqual([
-      'categories',
-      'formatVersion',
-      'intervals',
-      'limits',
-      'monitoringRules',
-      'settings',
+    expect(document.excludedHostnames).toEqual(['bank.example.com']);
+    expect(document.settings).toMatchObject({
+      monitoringMode: 'all',
+      observedRetentionDays: 30,
+      countFullscreenAsActivity: false,
+    });
+    expect(document.observed).toEqual([
+      { day: '1970-01-01', hour: 0, hostname: 'reddit.com', milliseconds: 3_600_000 },
+      { day: '1970-01-01', hour: 1, hostname: 'reddit.com', milliseconds: 1_800_000 },
+      { day: '1970-01-02', hour: 6, hostname: 'news.example.org', milliseconds: 60_000 },
     ]);
+  });
+
+  it('keeps observed hostnames only inside the separate observed section', async () => {
+    const database = createMemoryScreenTimeDatabase();
+    await seedBackupData(database);
+    await seedObservedBackupData(database);
+
+    const parsed = JSON.parse(serializeBackupDocument(await buildBackupDocument(database)));
+    const { observed, ...everythingElse } = parsed;
+
+    expect(JSON.stringify(observed)).toContain('reddit.com');
+    expect(JSON.stringify(everythingElse)).not.toContain('reddit.com');
+    expect(backupDocumentSchema.safeParse(parsed).success).toBe(true);
   });
 });

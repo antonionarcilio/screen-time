@@ -20,3 +20,13 @@ export function totalObservedByHostname(
     .map(([hostname, milliseconds]) => ({ hostname, milliseconds }))
     .sort((a, b) => b.milliseconds - a.milliseconds || a.hostname.localeCompare(b.hostname));
 }
+
+/**
+ * Sum of every hostname's observed time: the single "time outside your list" figure. It is a
+ * separate number on purpose and is never added to a monitored total.
+ *
+ * @example sumObservedMilliseconds([{ hostname: 'a.com', milliseconds: 5 }, { hostname: 'b.com', milliseconds: 7 }]) // 12
+ */
+export function sumObservedMilliseconds(totals: readonly ObservedHostnameTotal[]): number {
+  return totals.reduce((sum, total) => sum + total.milliseconds, 0);
+}

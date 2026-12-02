@@ -2,6 +2,7 @@ import { hostnameMatchesPattern } from '@/core/monitoring-rules/matching';
 import { splitSpanIntoBuckets, type ObservedSpan } from '@/core/observation/observed-buckets';
 import type { ObservedDayRange } from '@/core/observation/observed-period';
 import {
+  sumObservedMilliseconds,
   totalObservedByHostname,
   type ObservedHostnameTotal,
 } from '@/core/observation/observed-totals';
@@ -56,6 +57,20 @@ export async function listObservedTotals(
           .between(range.firstDay, range.lastDay, true, true)
           .toArray();
   return totalObservedByHostname(await buckets);
+}
+
+/**
+ * Total observed time over the buckets whose local day falls in the range (inclusive), across all
+ * hostnames. Observed buckets are flushed when a session closes, so the interval still in progress
+ * is not included: a small, accepted lag.
+ *
+ * @example const outside = await totalObservedMilliseconds(database, { firstDay: '2026-01-09', lastDay: '2026-01-15' })
+ */
+export async function totalObservedMilliseconds(
+  database: ScreenTimeDatabase,
+  range: ObservedDayRange,
+): Promise<number> {
+  return sumObservedMilliseconds(await listObservedTotals(database, range));
 }
 
 /**

@@ -1357,5 +1357,11 @@
         "content": "$1"
       }
     }
+  },
+  "reportsOutsideListLabel": {
+    "message": "Time outside your list"
+  },
+  "reportsOutsideListModeOff": {
+    "message": "Monitoring of every site is off. This total comes from data kept earlier and is not growing."
   }
 }

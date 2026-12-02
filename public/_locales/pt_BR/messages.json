@@ -1357,5 +1357,11 @@
         "content": "$1"
       }
     }
+  },
+  "reportsOutsideListLabel": {
+    "message": "Tempo fora da sua lista"
+  },
+  "reportsOutsideListModeOff": {
+    "message": "O monitoramento de todos os sites está desligado. Este total vem de dados guardados antes e não está aumentando."
   }
 }

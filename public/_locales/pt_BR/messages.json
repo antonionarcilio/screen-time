@@ -1127,5 +1127,113 @@
         "content": "$1"
       }
     }
+  },
+  "excludedSitesTitle": {
+    "message": "Sites excluídos"
+  },
+  "excludedSitesDescription": {
+    "message": "Sites que nunca são registrados, nem sequer observados. Cada entrada também cobre seus subdomínios. O tempo já registrado de um site permanece até você apagá-lo (a ação Excluir na aba Descobrir apaga para você)."
+  },
+  "excludedSitesHostnameLabel": {
+    "message": "Nome de host a excluir"
+  },
+  "excludedSitesHostnamePlaceholder": {
+    "message": "banco.exemplo.com"
+  },
+  "excludedSitesAddButton": {
+    "message": "Excluir site"
+  },
+  "excludedSitesRemoveButton": {
+    "message": "Remover"
+  },
+  "excludedSitesRemoveAction": {
+    "message": "Parar de excluir $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesEmpty": {
+    "message": "Nenhum site excluído."
+  },
+  "excludedSitesLoading": {
+    "message": "Carregando sites excluídos…"
+  },
+  "excludedSitesLoadFailed": {
+    "message": "Não foi possível ler os sites excluídos: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesSaveFailed": {
+    "message": "Não foi possível salvar o site excluído: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesErrorInvalid": {
+    "message": "\"$VALUE$\" não é um site válido. Use um nome de host como banco.exemplo.com: letras, dígitos, hífens e pontos, sem esquema, caminho ou porta.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesErrorDuplicate": {
+    "message": "\"$VALUE$\" já está excluído. Informe um site que ainda não está na lista.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesErrorConflict": {
+    "message": "\"$VALUE$\" não pode ser excluído porque desativaria em silêncio seus sites monitorados: $RULES$. Remova primeiro esse site monitorado e depois exclua.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      },
+      "rules": {
+        "content": "$2"
+      }
+    }
+  },
+  "discoverColumnActions": {
+    "message": "Ações"
+  },
+  "discoverExcludeButton": {
+    "message": "Excluir"
+  },
+  "discoverExcludeAction": {
+    "message": "Excluir $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "discoverExcludeQuestion": {
+    "message": "Excluir $NAME$? Ele nunca mais será registrado, e tudo o que já foi registrado para ele e seus subdomínios (todo o tempo observado, por dia e hora) será apagado. Isso não pode ser desfeito.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "discoverExcludeConfirm": {
+    "message": "Sim, excluir e apagar"
+  },
+  "discoverExcludeFailed": {
+    "message": "Não foi possível excluir o site: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
   }
 }

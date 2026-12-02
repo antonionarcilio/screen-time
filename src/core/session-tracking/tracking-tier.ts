@@ -20,6 +20,18 @@ export interface TrackingTierInput {
 }
 
 /**
+ * True when an excluded pattern covers the hostname (the pattern itself or any subdomain).
+ *
+ * @example isHostnameExcluded('m.bank.com', ['bank.com']) // true
+ */
+export function isHostnameExcluded(
+  hostname: string,
+  excludedHostnames: readonly string[],
+): boolean {
+  return excludedHostnames.some((pattern) => hostnameMatchesPattern(hostname, pattern));
+}
+
+/**
  * The single decision "what does the product keep for this hostname". Order matters: automatic
  * skips and the exclusion list come first so they are ignored completely (not even observed); an
  * enabled rule comes before the mode so a monitored hostname is never observed (never counted
@@ -30,9 +42,7 @@ export interface TrackingTierInput {
 export function classifyHostname(input: TrackingTierInput): TrackingTier {
   const { hostname, monitoringMode, rules, excludedHostnames } = input;
   if (isAutomaticallySkippedHostname(hostname)) return 'ignored';
-  if (excludedHostnames.some((pattern) => hostnameMatchesPattern(hostname, pattern))) {
-    return 'ignored';
-  }
+  if (isHostnameExcluded(hostname, excludedHostnames)) return 'ignored';
   if (findMatchingRule(rules, hostname)) return 'monitored';
   return monitoringMode === 'all' ? 'observed' : 'ignored';
 }

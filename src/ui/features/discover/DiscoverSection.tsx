@@ -13,24 +13,41 @@ import {
 } from '@/ui/components/ui/table';
 import { translateDuration } from '@/ui/lib/translate-duration';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
+import { ExcludeSiteAction } from './ExcludeSiteAction';
 import { useObservedTotals, type ObservedTotalsState } from '@/ui/hooks/use-observed-totals';
 import { useSettings } from '@/ui/hooks/use-settings';
 
-function ObservedTable({ totals }: { totals: readonly ObservedHostnameTotal[] }) {
+interface ObservedTableProps {
+  totals: readonly ObservedHostnameTotal[];
+  database: ScreenTimeDatabase;
+}
+
+function ObservedRow(props: { total: ObservedHostnameTotal; database: ScreenTimeDatabase }) {
+  const { hostname, milliseconds } = props.total;
+  return (
+    <TableRow>
+      <TableCell>{hostname}</TableCell>
+      <TableCell>{translateDuration(milliseconds)}</TableCell>
+      <TableCell>
+        <ExcludeSiteAction hostname={hostname} database={props.database} />
+      </TableCell>
+    </TableRow>
+  );
+}
+
+function ObservedTable({ totals, database }: ObservedTableProps) {
   return (
     <Table>
       <TableHeader>
         <TableRow>
           <TableHead>{translate('discoverColumnSite')}</TableHead>
           <TableHead>{translate('discoverColumnTime')}</TableHead>
+          <TableHead>{translate('discoverColumnActions')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {totals.map(({ hostname, milliseconds }) => (
-          <TableRow key={hostname}>
-            <TableCell>{hostname}</TableCell>
-            <TableCell>{translateDuration(milliseconds)}</TableCell>
-          </TableRow>
+        {totals.map((total) => (
+          <ObservedRow key={total.hostname} total={total} database={database} />
         ))}
       </TableBody>
     </Table>
@@ -46,7 +63,13 @@ function ModeOffNotice() {
 }
 
 // With the mode off and nothing kept, the off explanation says it all: no second, redundant message.
-function ObservedList({ state, modeIsOff }: { state: ObservedTotalsState; modeIsOff: boolean }) {
+interface ObservedListProps {
+  state: ObservedTotalsState;
+  modeIsOff: boolean;
+  database: ScreenTimeDatabase;
+}
+
+function ObservedList({ state, modeIsOff, database }: ObservedListProps) {
   if (state.status === 'loading') return <p>{translate('discoverLoading')}</p>;
   if (state.status === 'failed') {
     return (
@@ -60,7 +83,7 @@ function ObservedList({ state, modeIsOff }: { state: ObservedTotalsState; modeIs
     if (modeIsOff) return null;
     return <p className="text-muted-foreground text-sm">{translate('discoverEmpty')}</p>;
   }
-  return <ObservedTable totals={state.totals} />;
+  return <ObservedTable totals={state.totals} database={database} />;
 }
 
 function useModeIsOff(): boolean {
@@ -84,7 +107,7 @@ export function DiscoverSection({ database }: { database?: ScreenTimeDatabase })
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         {modeIsOff && <ModeOffNotice />}
-        <ObservedList state={state} modeIsOff={modeIsOff} />
+        <ObservedList state={state} modeIsOff={modeIsOff} database={activeDatabase} />
       </CardContent>
     </Card>
   );

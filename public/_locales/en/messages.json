@@ -1127,5 +1127,113 @@
         "content": "$1"
       }
     }
+  },
+  "excludedSitesTitle": {
+    "message": "Excluded sites"
+  },
+  "excludedSitesDescription": {
+    "message": "Sites that are never recorded, not even observed. Each entry also covers its subdomains. Time already recorded for a site stays until you delete it (the Exclude action in the Discover tab deletes it for you)."
+  },
+  "excludedSitesHostnameLabel": {
+    "message": "Hostname to exclude"
+  },
+  "excludedSitesHostnamePlaceholder": {
+    "message": "bank.example.com"
+  },
+  "excludedSitesAddButton": {
+    "message": "Exclude site"
+  },
+  "excludedSitesRemoveButton": {
+    "message": "Remove"
+  },
+  "excludedSitesRemoveAction": {
+    "message": "Stop excluding $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesEmpty": {
+    "message": "No site is excluded."
+  },
+  "excludedSitesLoading": {
+    "message": "Loading excluded sites…"
+  },
+  "excludedSitesLoadFailed": {
+    "message": "Could not read the excluded sites: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesSaveFailed": {
+    "message": "Could not save the excluded site: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesErrorInvalid": {
+    "message": "\"$VALUE$\" is not a valid site. Use a hostname like bank.example.com: letters, digits, hyphens and dots, with no scheme, path or port.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesErrorDuplicate": {
+    "message": "\"$VALUE$\" is already excluded. Enter a site that is not in the list yet.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesErrorConflict": {
+    "message": "\"$VALUE$\" cannot be excluded because it would silently disable your monitored site(s): $RULES$. Remove that monitored site first, then exclude it.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      },
+      "rules": {
+        "content": "$2"
+      }
+    }
+  },
+  "discoverColumnActions": {
+    "message": "Actions"
+  },
+  "discoverExcludeButton": {
+    "message": "Exclude"
+  },
+  "discoverExcludeAction": {
+    "message": "Exclude $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "discoverExcludeQuestion": {
+    "message": "Exclude $NAME$? It will never be recorded again, and everything already recorded for it and its subdomains (all observed time, per day and hour) will be deleted. This cannot be undone.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "discoverExcludeConfirm": {
+    "message": "Yes, exclude and delete"
+  },
+  "discoverExcludeFailed": {
+    "message": "Could not exclude the site: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
   }
 }

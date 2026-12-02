@@ -12,8 +12,10 @@ WXT, TypeScript (strict), React, shadcn/ui, Tailwind CSS, Recharts, TanStack Tab
 
 - Time counts only when: browser window focused AND tab is the active one AND hostname is monitored
   (an enabled rule covers it) or, in "monitor everything" mode, observed AND `chrome.idle` state is
-  `active`. Idle/locked never counts, even with media playing (the opt-in full-screen setting only
-  overrides plain idle, never a locked screen).
+  `active`. Idle/locked never counts, even with media playing. Full screen has a three-valued
+  setting: "normal" (the default, a full-screen window counts like any other), "counts-when-idle"
+  (it keeps counting while the system reports idle) and "never-counts" (a full-screen window never
+  counts, even while the user is active). A locked screen never counts in any of them.
 - Store the hostname only. Never store URL, title or query string.
 - Hostnames that match no rule: with the monitoring mode "allowlist" (the default) they are never
   persisted. With the mode "all" (explicit opt-in, behind a confirmation warning) they are persisted

@@ -12,11 +12,12 @@ const rules: HostnameRule[] = [{ hostnamePattern: 'youtube.com', enabled: true }
 const tab: ObservedTab = { windowId: 1, tabId: 1, hostname: 'youtube.com', incognito: false };
 const optedIn: TrackingPolicy = {
   trackIncognito: false,
-  countFullscreenAsActivity: true,
+  fullscreenBehavior: 'counts-when-idle',
   monitoringMode: 'allowlist',
   excludedHostnames: [],
 };
-const optedOut: TrackingPolicy = { ...optedIn, countFullscreenAsActivity: false };
+const optedOut: TrackingPolicy = { ...optedIn, fullscreenBehavior: 'normal' };
+const never: TrackingPolicy = { ...optedIn, fullscreenBehavior: 'never-counts' };
 
 function run(policy: TrackingPolicy, events: TrackingEvent[]): TrackingState {
   return events.reduce(
@@ -34,6 +35,14 @@ describe('full screen rule of the tracking core', () => {
   it('counts an idle full-screen window only when the option is on', () => {
     expect(run(optedIn, [focusFullscreen, idle]).openInterval).not.toBeNull();
     expect(run(optedOut, [focusFullscreen, idle]).openInterval).toBeNull();
+  });
+
+  it('never counts a full-screen window in "never-counts" mode, active or idle, but a normal one yes', () => {
+    const focusNormal: TrackingEvent = { ...focusFullscreen, fullscreen: false };
+    expect(run(never, [focusFullscreen]).openInterval).toBeNull();
+    expect(run(never, [focusFullscreen, idle]).openInterval).toBeNull();
+    expect(run(never, [focusNormal]).openInterval).not.toBeNull();
+    expect(run(optedOut, [focusFullscreen]).openInterval).not.toBeNull();
   });
 
   it('never counts a locked screen', () => {

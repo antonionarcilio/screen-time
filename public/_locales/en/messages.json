@@ -784,12 +784,6 @@
       }
     }
   },
-  "settingsFullscreenActivityLabel": {
-    "message": "Count full screen as activity"
-  },
-  "settingsFullscreenActivityHelp": {
-    "message": "Off by default. When on, a focused browser window in full screen keeps counting even when the system reports you as idle, so watching a full-screen video without touching the keyboard or mouse is not cut off, whether or not the page plays sound. A locked screen never counts. It needs no extra permission. Limitation: it relies on the browser reporting the window as full screen; if a browser only reports its own full-screen mode (F11) and not a page's video full screen, only that mode is recognised."
-  },
   "optionsTabLimits": {
     "message": "Limits"
   },
@@ -1363,5 +1357,20 @@
   },
   "reportsOutsideListModeOff": {
     "message": "Monitoring of every site is off. This total comes from data kept earlier and is not growing."
+  },
+  "settingsFullscreenLabel": {
+    "message": "Full screen"
+  },
+  "settingsFullscreenHelp": {
+    "message": "How a browser window in full screen is counted. \"Count normally\" treats it like any window: it stops counting when the system reports you as idle. \"Keep counting even when idle\" keeps counting while you watch, for example a video, without touching the keyboard or mouse. \"Never count in full screen\" leaves a full-screen window out, even while you move the mouse. A locked screen never counts. It needs no extra permission. It relies on the browser reporting the window as full screen, which Chrome does for a page's video."
+  },
+  "settingsFullscreenOptionNormal": {
+    "message": "Count normally"
+  },
+  "settingsFullscreenOptionCountsWhenIdle": {
+    "message": "Keep counting even when idle"
+  },
+  "settingsFullscreenOptionNever": {
+    "message": "Never count in full screen"
   }
 }

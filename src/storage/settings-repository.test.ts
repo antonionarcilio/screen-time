@@ -1,3 +1,4 @@
+import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { loadSettings, updateSettings } from './settings-repository';
 
 const DEFAULT_SETTINGS = {
@@ -6,7 +7,7 @@ const DEFAULT_SETTINGS = {
   theme: 'system',
   trackIncognito: false,
   monitoringMode: 'allowlist',
-  countFullscreenAsActivity: false,
+  fullscreenBehavior: 'normal',
   observedRetentionDays: 90,
 };
 
@@ -43,23 +44,41 @@ describe('settings repository', () => {
       theme: 'dark',
       trackIncognito: true,
       monitoringMode: 'allowlist',
-      countFullscreenAsActivity: false,
+      fullscreenBehavior: 'normal',
       observedRetentionDays: 90,
     });
   });
 
-  it('persists the full screen option and a later one-field change does not reset it', async () => {
-    await updateSettings({ countFullscreenAsActivity: true });
+  it('persists the full screen behavior and a later one-field change does not reset it', async () => {
+    await updateSettings({ fullscreenBehavior: 'never-counts' });
     await updateSettings({ theme: 'dark' });
-    expect(await loadSettings()).toMatchObject({ countFullscreenAsActivity: true, theme: 'dark' });
+    expect(await loadSettings()).toMatchObject({
+      fullscreenBehavior: 'never-counts',
+      theme: 'dark',
+    });
+  });
+
+  // Profiles and backups written before the three-valued setting carry the old boolean.
+  it.each([
+    [true, 'counts-when-idle'],
+    [false, 'normal'],
+  ])('reads the old full screen boolean %s as "%s"', async (legacy, expected) => {
+    await fakeBrowser.storage.local.set({
+      settings: { countFullscreenAsActivity: legacy, theme: 'dark' },
+    });
+    expect(await loadSettings()).toMatchObject({ fullscreenBehavior: expected, theme: 'dark' });
+    await updateSettings({ language: 'en' });
+    const stored = (await fakeBrowser.storage.local.get('settings')).settings;
+    expect(stored).not.toHaveProperty('countFullscreenAsActivity');
+    expect(stored).toMatchObject({ fullscreenBehavior: expected });
   });
 
   it.each([
     [{ language: 'fr' }, /Invalid language: got "fr", expected one of browser, pt_BR, en/],
     [{ theme: 'sepia' }, /Invalid theme: got "sepia", expected one of system, light, dark/],
     [
-      { countFullscreenAsActivity: 'yes' },
-      /Invalid full screen as activity: got "yes", expected true or false/,
+      { fullscreenBehavior: 'sometimes' },
+      /Invalid full screen behavior: got "sometimes", expected one of "normal", "counts-when-idle", "never-counts"/,
     ],
     [{ trackIncognito: 'yes' }, /Invalid incognito tracking: got "yes", expected true or false/],
   ])('rejects %j naming the value and the expected shape', async (change, message) => {

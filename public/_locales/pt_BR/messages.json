@@ -784,12 +784,6 @@
       }
     }
   },
-  "settingsFullscreenActivityLabel": {
-    "message": "Contar tela cheia como atividade"
-  },
-  "settingsFullscreenActivityHelp": {
-    "message": "Desativado por padrão. Quando ativado, uma janela do navegador em foco em tela cheia continua sendo contada mesmo quando o sistema indica que você está inativo, para que assistir a um vídeo em tela cheia sem tocar no teclado ou no mouse não seja interrompido, com ou sem som na página. Tela bloqueada nunca é contada. Não precisa de nenhuma permissão extra. Limitação: depende de o navegador informar a janela como tela cheia; se um navegador informar apenas o modo de tela cheia próprio (F11) e não a tela cheia de um vídeo da página, só esse modo é reconhecido."
-  },
   "optionsTabLimits": {
     "message": "Limites"
   },
@@ -1363,5 +1357,20 @@
   },
   "reportsOutsideListModeOff": {
     "message": "O monitoramento de todos os sites está desligado. Este total vem de dados guardados antes e não está aumentando."
+  },
+  "settingsFullscreenLabel": {
+    "message": "Tela cheia"
+  },
+  "settingsFullscreenHelp": {
+    "message": "Como uma janela do navegador em tela cheia é contada. \"Contar normalmente\" trata a janela como qualquer outra: deixa de contar quando o sistema indica que você está inativo. \"Continuar contando mesmo ocioso\" segue contando enquanto você assiste, por exemplo a um vídeo, sem tocar no teclado nem no mouse. \"Nunca contar em tela cheia\" deixa a janela em tela cheia de fora, mesmo enquanto você mexe o mouse. Tela bloqueada nunca é contada. Não precisa de nenhuma permissão extra. Depende de o navegador informar a janela como tela cheia, o que o Chrome faz para o vídeo de uma página."
+  },
+  "settingsFullscreenOptionNormal": {
+    "message": "Contar normalmente"
+  },
+  "settingsFullscreenOptionCountsWhenIdle": {
+    "message": "Continuar contando mesmo ocioso"
+  },
+  "settingsFullscreenOptionNever": {
+    "message": "Nunca contar em tela cheia"
   }
 }

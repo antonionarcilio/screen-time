@@ -183,7 +183,7 @@ describe('observed time follows the rules of monitored time', () => {
   });
 
   it('counts an idle full-screen window only when full screen counts as activity', async () => {
-    await updateSettings({ countFullscreenAsActivity: true });
+    await updateSettings({ fullscreenBehavior: 'counts-when-idle' });
     const world = await createObservingWorld();
     const { windowId } = await focusOnTab(world, 'https://reddit.com/');
     await world.browser.setWindowFullscreen(windowId, true);

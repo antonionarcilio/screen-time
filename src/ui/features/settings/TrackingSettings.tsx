@@ -8,10 +8,12 @@ import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
 import { DeleteObservedData } from './DeleteObservedData';
 import { MonitorEverythingSetting } from './MonitorEverythingSetting';
 import { ObservedRetentionForm } from './ObservedRetentionForm';
+import type { Choice } from './ChoiceSettingField';
+import { SavedChoiceField } from './SavedChoiceField';
 import { useSettingSaver } from './use-setting-saver';
 
 interface SettingSwitchProps {
-  settingName: 'trackIncognito' | 'countFullscreenAsActivity';
+  settingName: 'trackIncognito';
   checked: boolean;
   label: string;
   help: string;
@@ -47,24 +49,33 @@ function IncognitoSwitch({ settings }: { settings: Settings }) {
   );
 }
 
-function FullscreenActivitySwitch({ settings }: { settings: Settings }) {
+function fullscreenChoices(): Choice[] {
+  return [
+    { value: 'normal', label: translate('settingsFullscreenOptionNormal') },
+    { value: 'counts-when-idle', label: translate('settingsFullscreenOptionCountsWhenIdle') },
+    { value: 'never-counts', label: translate('settingsFullscreenOptionNever') },
+  ];
+}
+
+function FullscreenBehaviorField({ settings }: { settings: Settings }) {
   return (
-    <SettingSwitch
-      settingName="countFullscreenAsActivity"
-      checked={settings.countFullscreenAsActivity}
-      label={translate('settingsFullscreenActivityLabel')}
-      help={translate('settingsFullscreenActivityHelp')}
+    <SavedChoiceField
+      settingName="fullscreenBehavior"
+      label={translate('settingsFullscreenLabel')}
+      help={translate('settingsFullscreenHelp')}
+      value={settings.fullscreenBehavior}
+      choices={fullscreenChoices()}
     />
   );
 }
 
-/** What gets tracked: the incognito and full-screen toggles and the monitor-everything mode. */
+/** What gets tracked: the incognito toggle, the full-screen behavior and the monitor-everything mode. */
 export function TrackingSettings(props: { settings: Settings; database: ScreenTimeDatabase }) {
   const { settings, database } = props;
   return (
     <>
       <IncognitoSwitch settings={settings} />
-      <FullscreenActivitySwitch settings={settings} />
+      <FullscreenBehaviorField settings={settings} />
       <MonitorEverythingSetting settings={settings} database={database} />
       <ObservedRetentionForm settings={settings} />
       <DeleteObservedData database={database} />

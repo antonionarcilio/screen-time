@@ -10,6 +10,6 @@ export function buildTrackingPolicy(
   settings: Settings,
   excludedHostnames: readonly string[],
 ): TrackingPolicy {
-  const { trackIncognito, countFullscreenAsActivity, monitoringMode } = settings;
-  return { trackIncognito, countFullscreenAsActivity, monitoringMode, excludedHostnames };
+  const { trackIncognito, fullscreenBehavior, monitoringMode } = settings;
+  return { trackIncognito, fullscreenBehavior, monitoringMode, excludedHostnames };
 }

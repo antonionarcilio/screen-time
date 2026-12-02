@@ -33,7 +33,13 @@ export const THEME_CHOICES = ['system', 'light', 'dark'] as const;
 const languageError = shapeError('language', `one of ${LANGUAGE_CHOICES.join(', ')}`);
 const themeError = shapeError('theme', `one of ${THEME_CHOICES.join(', ')}`);
 const trackIncognitoError = shapeError('incognito tracking', 'true or false');
-const countFullscreenAsActivityError = shapeError('full screen as activity', 'true or false');
+// How a window in full screen is counted: "normal" counts it like any window (the default),
+// "counts-when-idle" keeps counting it while the system is idle, "never-counts" leaves it out.
+export const FULLSCREEN_BEHAVIORS = ['normal', 'counts-when-idle', 'never-counts'] as const;
+const fullscreenBehaviorError = shapeError(
+  'full screen behavior',
+  `one of "${FULLSCREEN_BEHAVIORS.join('", "')}"`,
+);
 
 // "allowlist" records only the user's monitored sites (the default); "all" also observes the sites
 // outside the list, as totals per local day and hour (see core/session-tracking/tracking-tier).
@@ -48,24 +54,39 @@ const idleThresholdField = idleThresholdSecondsSchema;
 const languageField = z.enum(LANGUAGE_CHOICES, { error: languageError });
 const themeField = z.enum(THEME_CHOICES, { error: themeError });
 const trackIncognitoField = z.boolean({ error: trackIncognitoError });
-const countFullscreenAsActivityField = z.boolean({ error: countFullscreenAsActivityError });
+const fullscreenBehaviorField = z.enum(FULLSCREEN_BEHAVIORS, { error: fullscreenBehaviorError });
 const monitoringModeField = z.enum(MONITORING_MODES, { error: monitoringModeError });
 
 /**
  * Every setting has a default, so an empty store (or one written before a setting existed) reads
  * as complete. Later settings are added as fields here and in the change schema below.
  */
-export const settingsSchema = z
+const settingsObjectSchema = z
   .object({
     idleThresholdSeconds: idleThresholdField.default(DEFAULT_IDLE_THRESHOLD_SECONDS),
     language: languageField.default('browser'),
     theme: themeField.default('system'),
     trackIncognito: trackIncognitoField.default(false),
     monitoringMode: monitoringModeField.default('allowlist'),
-    countFullscreenAsActivity: countFullscreenAsActivityField.default(false),
+    fullscreenBehavior: fullscreenBehaviorField.default('normal'),
     observedRetentionDays: observedRetentionDaysSchema.default(DEFAULT_OBSERVED_RETENTION_DAYS),
   })
   .strict();
+
+// Settings written before the three-valued full-screen setting carry a boolean, "count full screen
+// as activity": true becomes "counts-when-idle" and false "normal". Stored profiles and old backups
+// keep loading, and the next save writes only the new field. A value that is not a boolean is left
+// for the strict schema to reject with its own message.
+function migrateLegacyFullscreenSetting(raw: unknown): unknown {
+  if (typeof raw !== 'object' || raw === null) return raw;
+  if (!('countFullscreenAsActivity' in raw)) return raw;
+  const { countFullscreenAsActivity, ...rest } = raw as Record<string, unknown>;
+  if ('fullscreenBehavior' in rest) return rest;
+  if (typeof countFullscreenAsActivity !== 'boolean') return raw;
+  return { ...rest, fullscreenBehavior: countFullscreenAsActivity ? 'counts-when-idle' : 'normal' };
+}
+
+export const settingsSchema = z.preprocess(migrateLegacyFullscreenSetting, settingsObjectSchema);
 
 /**
  * A change to some settings: any subset of the fields, each one validated like in the full shape.
@@ -79,7 +100,7 @@ export const settingsChangeSchema = z
     theme: themeField.optional(),
     trackIncognito: trackIncognitoField.optional(),
     monitoringMode: monitoringModeField.optional(),
-    countFullscreenAsActivity: countFullscreenAsActivityField.optional(),
+    fullscreenBehavior: fullscreenBehaviorField.optional(),
     observedRetentionDays: observedRetentionDaysSchema.optional(),
   })
   .strict();
@@ -90,3 +111,4 @@ export type SettingsChange = z.infer<typeof settingsChangeSchema>;
 export type LanguageChoice = Settings['language'];
 export type ThemeChoice = Settings['theme'];
 export type MonitoringMode = Settings['monitoringMode'];
+export type FullscreenBehavior = Settings['fullscreenBehavior'];

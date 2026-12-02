@@ -11,16 +11,21 @@ import {
 
 const IDLE_BY_DEFAULT = 120;
 
+type FullscreenBehavior = 'normal' | 'counts-when-idle' | 'never-counts';
+
 // The setting reaches the worker through storage events, so give it a moment before the first focus.
-async function setFullscreenActivity(enabled: boolean) {
-  await updateSettings({ countFullscreenAsActivity: enabled });
+async function setFullscreenBehavior(behavior: FullscreenBehavior) {
+  await updateSettings({ fullscreenBehavior: behavior });
   await new Promise((resolve) => setTimeout(resolve, 50));
 }
 
-async function createWorldWithOption(enabled: boolean): Promise<TrackingWorld> {
-  await setFullscreenActivity(enabled);
+async function createWorldWithBehavior(behavior: FullscreenBehavior): Promise<TrackingWorld> {
+  await setFullscreenBehavior(behavior);
   return createTrackingWorld();
 }
+
+const createWorldWithOption = (enabled: boolean) =>
+  createWorldWithBehavior(enabled ? 'counts-when-idle' : 'normal');
 
 // Seam 1: simulated window state, idle and lock events and the setting in, stored intervals out.
 describe('full screen counts as activity', () => {
@@ -181,14 +186,84 @@ describe('full screen counts as activity', () => {
     await world.browser.userInactiveFor(IDLE_BY_DEFAULT);
 
     world.clock.advance(50 * SECOND);
-    await updateSettings({ countFullscreenAsActivity: true });
+    await updateSettings({ fullscreenBehavior: 'counts-when-idle' });
     await vi.waitFor(async () => expect((await loadTrackingState()).openInterval).not.toBeNull());
     world.clock.advance(20 * SECOND);
-    await updateSettings({ countFullscreenAsActivity: false });
+    await updateSettings({ fullscreenBehavior: 'normal' });
     await vi.waitFor(async () => expect((await loadTrackingState()).openInterval).toBeNull());
 
     expect(await world.storedIntervals()).toMatchObject([
       { startedAt: START + 50 * SECOND, endedAt: START + 70 * SECOND },
+    ]);
+  });
+});
+
+// The user's report: watching YouTube in full screen with the mouse moving kept counting and they
+// wanted full screen to be left out altogether. "Never counts" ignores a full-screen window even
+// when the user is active, and counting resumes when it leaves full screen.
+describe('full screen never counts', () => {
+  it('stops counting in full screen while the user is active, and resumes after leaving it', async () => {
+    const world = await createWorldWithBehavior('never-counts');
+    const { windowId } = await focusOnTab(world, 'https://youtube.com/watch?v=1', true);
+
+    world.clock.advance(10 * SECOND);
+    await world.browser.setWindowFullscreen(windowId, true);
+    world.clock.advance(600 * SECOND);
+    await world.browser.setWindowFullscreen(windowId, false);
+    world.clock.advance(5 * SECOND);
+    await world.browser.focusWindow(null);
+
+    expect(await world.storedIntervals()).toMatchObject([
+      { startedAt: START, endedAt: START + 10 * SECOND },
+      { startedAt: START + 610 * SECOND, endedAt: START + 615 * SECOND },
+    ]);
+  });
+
+  it('notices a full-screen change whose event never arrived at the next heartbeat', async () => {
+    const world = await createWorldWithBehavior('never-counts');
+    const { windowId } = await focusOnTab(world, 'https://youtube.com/watch?v=1');
+
+    world.clock.advance(40 * SECOND);
+    await world.browser.setWindowFullscreen(windowId, true, { silent: true });
+    world.clock.advance(20 * SECOND);
+    await world.fireHeartbeat();
+    world.clock.advance(300 * SECOND);
+    await world.browser.focusWindow(null);
+
+    expect(await world.storedIntervals()).toMatchObject([
+      { startedAt: START, endedAt: START + 60 * SECOND },
+    ]);
+  });
+
+  it('stops and resumes counting when the option is switched while in full screen', async () => {
+    const world = await createWorldWithBehavior('normal');
+    const { windowId } = await focusOnTab(world, 'https://youtube.com/watch?v=1');
+    await world.browser.setWindowFullscreen(windowId, true);
+
+    world.clock.advance(50 * SECOND);
+    await updateSettings({ fullscreenBehavior: 'never-counts' });
+    await vi.waitFor(async () => expect((await loadTrackingState()).openInterval).toBeNull());
+    world.clock.advance(20 * SECOND);
+    await updateSettings({ fullscreenBehavior: 'normal' });
+    await vi.waitFor(async () => expect((await loadTrackingState()).openInterval).not.toBeNull());
+    world.clock.advance(5 * SECOND);
+    await world.browser.focusWindow(null);
+
+    expect(await world.storedIntervals()).toMatchObject([
+      { startedAt: START, endedAt: START + 50 * SECOND },
+      { startedAt: START + 70 * SECOND, endedAt: START + 75 * SECOND },
+    ]);
+  });
+
+  it('keeps counting normally outside full screen', async () => {
+    const world = await createWorldWithBehavior('never-counts');
+    await focusOnTab(world, 'https://youtube.com/watch?v=1');
+
+    world.clock.advance(30 * SECOND);
+    await world.browser.focusWindow(null);
+
+    expect(await world.storedIntervals()).toMatchObject([
+      { startedAt: START, endedAt: START + 30 * SECOND },
     ]);
   });
 });

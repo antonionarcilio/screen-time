@@ -85,7 +85,7 @@ describe('backup export document', () => {
     expect(document.settings).toMatchObject({
       monitoringMode: 'all',
       observedRetentionDays: 30,
-      countFullscreenAsActivity: false,
+      fullscreenBehavior: 'normal',
     });
     expect(document.observed).toEqual([
       { day: '1970-01-01', hour: 0, hostname: 'reddit.com', milliseconds: 3_600_000 },

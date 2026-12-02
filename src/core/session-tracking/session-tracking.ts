@@ -2,7 +2,7 @@ import { isValidHostname } from '@/core/monitoring-rules/hostname';
 import type { HostnameRule } from '@/core/monitoring-rules/matching';
 import type { ObservedSpan } from '@/core/observation/observed-buckets';
 import type { Interval } from '@/schemas/interval';
-import type { MonitoringMode } from '@/schemas/settings';
+import type { FullscreenBehavior, MonitoringMode } from '@/schemas/settings';
 import type { FocusedTab, TrackingState } from '@/schemas/tracking-state';
 import { classifyHostname, type TrackingTier } from './tracking-tier';
 
@@ -37,10 +37,11 @@ export interface TrackingPolicy {
   /** When false (the default setting), tabs of incognito windows never count. */
   trackIncognito: boolean;
   /**
-   * When true, a focused window in full screen keeps counting while the system reports idle (never
-   * while locked, whatever the audio). Off by default: behaviour is then exactly as without it.
+   * How a focused window in full screen counts: "normal" like any window (the default),
+   * "counts-when-idle" keeps counting while the system reports idle (never while locked, whatever
+   * the audio), "never-counts" leaves a full-screen window out even while the user is active.
    */
-  countFullscreenAsActivity: boolean;
+  fullscreenBehavior: FullscreenBehavior;
   /** "all" also observes the sites outside the list; "allowlist" (the default) ignores them. */
   monitoringMode: MonitoringMode;
   /** Normalized hostnames never recorded, each covering its subdomains (empty until the list exists). */
@@ -121,15 +122,19 @@ function nextFocusedTab(
 }
 
 // Idle and locked never count, even when the tab plays media: the idle flag overrides the tab.
-// The one exception is plain idleness in a full-screen focused window when the user opted in:
-// someone watching a video without touching anything is not away. A locked screen has no such
-// exception. The full-screen fact is the window state from the windows API; if a browser did not
-// report it for page-requested full screen (an HTML video), only browser-level full screen (F11)
-// would be recognised, a limitation documented in the setting's help text.
+// Full screen is the one thing the user can change. "counts-when-idle" opts in to plain idleness in
+// a full-screen focused window still counting (someone watching a video without touching anything
+// is not away); "never-counts" leaves a full-screen window out even while the user is active (a
+// user who watches in full screen with the mouse moving would otherwise still be counted, because
+// the browser then reports them active). A locked screen never counts in any mode. The full-screen
+// fact is the window state from the windows API, which a real Chrome reports for a page-requested
+// full screen such as a YouTube video; a browser that did not would only recognise browser-level
+// full screen (F11), a limitation documented in the setting's help text.
 function isInactive(state: TrackingState, policy: TrackingPolicy): boolean {
   if (state.locked) return true;
+  if (policy.fullscreenBehavior === 'never-counts' && state.windowFullscreen) return true;
   if (!state.idle) return false;
-  return !(policy.countFullscreenAsActivity && state.windowFullscreen);
+  return !(policy.fullscreenBehavior === 'counts-when-idle' && state.windowFullscreen);
 }
 
 function countedHostname(state: TrackingState, policy: TrackingPolicy): string | null {
@@ -183,7 +188,7 @@ function reconcileObservedSession(
  * Pure counting rule: current state + event + time -> new state and zero or one closed interval.
  * Time counts only while the window is focused AND the tab is the active one AND its hostname
  * matches an enabled rule AND the system is not idle or locked (idle alone is overridden by a
- * full-screen focused window when `policy.countFullscreenAsActivity` is true); http(s) filtering and
+ * full-screen focused window when `policy.fullscreenBehavior` is "counts-when-idle"); http(s) filtering and
  * incognito are applied here too (incognito only counts when `policy.trackIncognito` is true).
  * A hostname no rule covers follows the same rules when `policy.monitoringMode` is "all", but it
  * closes into `observedSpan` (bucket material) instead of `interval`. Never reads the clock,

@@ -93,23 +93,22 @@ describe('Settings incognito and passive watching', () => {
   });
 });
 
-describe('Settings full screen as activity', () => {
-  it('is off by default, explains the rule and the missing permission, and saves the toggle', async () => {
+describe('Settings full screen behavior', () => {
+  it('counts normally by default, explains the options and the missing permission, and saves the choice', async () => {
     const user = userEvent.setup();
     await renderSettings();
-    const toggle = screen.getByRole('switch', { name: 'Count full screen as activity' });
-    expect(toggle).not.toBeChecked();
+    const field = screen.getByLabelText('Full screen');
+    expect(field).toHaveValue('normal');
     expect(screen.getByText(/It needs no extra permission/)).toBeInTheDocument();
 
-    await user.click(toggle);
+    await user.selectOptions(field, 'Never count in full screen');
     await vi.waitFor(async () =>
-      expect(await loadSettings()).toMatchObject({ countFullscreenAsActivity: true }),
+      expect(await loadSettings()).toMatchObject({ fullscreenBehavior: 'never-counts' }),
     );
-    expect(toggle).toBeChecked();
 
-    await user.click(toggle);
+    await user.selectOptions(field, 'Keep counting even when idle');
     await vi.waitFor(async () =>
-      expect(await loadSettings()).toMatchObject({ countFullscreenAsActivity: false }),
+      expect(await loadSettings()).toMatchObject({ fullscreenBehavior: 'counts-when-idle' }),
     );
   });
 
@@ -118,11 +117,11 @@ describe('Settings full screen as activity', () => {
     await updateSettings({ theme: 'dark' });
     await renderSettings();
 
-    await user.click(screen.getByRole('switch', { name: 'Count full screen as activity' }));
+    await user.selectOptions(screen.getByLabelText('Full screen'), 'Never count in full screen');
 
     await vi.waitFor(async () =>
       expect(await loadSettings()).toMatchObject({
-        countFullscreenAsActivity: true,
+        fullscreenBehavior: 'never-counts',
         theme: 'dark',
       }),
     );

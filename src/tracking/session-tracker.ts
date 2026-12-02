@@ -3,6 +3,7 @@ import type { MonitoringRule } from '@/schemas/monitoring-rule';
 import type { ScreenTimeDatabase } from '@/storage/database';
 import { addInterval } from '@/storage/interval-repository';
 import { listMonitoringRules } from '@/storage/monitoring-rule-repository';
+import { listExcludedHostnames } from '@/storage/exclusion-list-repository';
 import { loadSettings } from '@/storage/settings-repository';
 import { loadTrackingState, saveTrackingState } from '@/storage/tracking-state-repository';
 import { recordObservedSpan } from './observed-recording';
@@ -39,11 +40,13 @@ export interface SessionTracker {
   enforce(): Promise<void>;
   /** Forgets the cached rules; the next event reads them again from storage. */
   forgetRules(): void;
+  /** Forgets the cached exclusion list; the next event reads it again from storage. */
+  forgetExclusions(): void;
   /** Forgets the cached settings; the next event reads them again from storage. */
   forgetSettings(): void;
 }
 
-// Rules and settings are read on every event, so they are cached until storage reports a change.
+// Rules, exclusions and settings are read on every event, so they are cached until storage reports a change.
 function createStoredValueCache<Value>(read: () => Promise<Value>) {
   let cached: Promise<Value> | null = null;
   return {
@@ -54,13 +57,24 @@ function createStoredValueCache<Value>(read: () => Promise<Value>) {
   };
 }
 
-function createEventApplier(dependencies: SessionTrackerDependencies) {
+function createConfigurationCaches() {
   const rules = createStoredValueCache<MonitoringRule[]>(listMonitoringRules);
   const settings = createStoredValueCache(loadSettings);
+  const exclusions = createStoredValueCache(listExcludedHostnames);
+  const forgetters = {
+    forgetRules: rules.forget,
+    forgetSettings: settings.forget,
+    forgetExclusions: exclusions.forget,
+  };
+  return { rules, settings, exclusions, forgetters };
+}
+
+function createEventApplier(dependencies: SessionTrackerDependencies) {
+  const { rules, settings, exclusions, forgetters } = createConfigurationCaches();
   const enforcer = createLimitEnforcer(dependencies.database);
   async function applyEvent(event: TrackingEvent, at: number): Promise<void> {
     const state = await loadTrackingState();
-    const policy = buildTrackingPolicy(await settings.load());
+    const policy = buildTrackingPolicy(await settings.load(), await exclusions.load());
     const currentRules = await rules.load();
     // An exhausted site is redirected before trackSession runs, so no interval opens for it.
     const screened = await enforcer.screenEvent(state, event, at, currentRules, policy);
@@ -70,7 +84,7 @@ function createEventApplier(dependencies: SessionTrackerDependencies) {
     if (result.state !== state) await saveTrackingState(result.state);
     await enforcer.syncAlarm(result.state, at, currentRules);
   }
-  return { applyEvent, forgetRules: rules.forget, forgetSettings: settings.forget };
+  return { applyEvent, ...forgetters };
 }
 
 /**
@@ -83,7 +97,7 @@ function createEventApplier(dependencies: SessionTrackerDependencies) {
  */
 export function createSessionTracker(dependencies: SessionTrackerDependencies): SessionTracker {
   const enqueue = createSerialQueue();
-  const { applyEvent, forgetRules, forgetSettings } = createEventApplier(dependencies);
+  const { applyEvent, ...forgetters } = createEventApplier(dependencies);
 
   const enqueueEvent = (buildEvent: () => Promise<TrackingEvent | null>, at: number) =>
     enqueue(async () => {
@@ -95,7 +109,6 @@ export function createSessionTracker(dependencies: SessionTrackerDependencies): 
     ...createOrphanControls(dependencies, enqueue),
     track: (buildEvent) => enqueueEvent(buildEvent, dependencies.now()),
     enforce: () => enqueueEvent(buildEnforcementEvent, dependencies.now()),
-    forgetRules,
-    forgetSettings,
+    ...forgetters,
   };
 }

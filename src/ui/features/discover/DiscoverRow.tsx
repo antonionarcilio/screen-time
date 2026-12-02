@@ -2,10 +2,12 @@ import { findCoveringRule } from '@/core/monitoring-rules/rule-coverage';
 import type { ObservedHostnameTotal } from '@/core/observation/observed-totals';
 import { translate } from '@/platform/translate';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
+import type { ScreenTimeDatabase } from '@/storage/database';
 import { Button } from '@/ui/components/ui/button';
 import { TableCell, TableRow } from '@/ui/components/ui/table';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
 import { translateDuration } from '@/ui/lib/translate-duration';
+import { ExcludeSiteAction } from './ExcludeSiteAction';
 import { useMonitorSite } from './use-monitor-site';
 
 function MonitorAction({ hostname }: { hostname: string }) {
@@ -38,18 +40,22 @@ interface DiscoverRowProps {
   total: ObservedHostnameTotal;
   /** Undefined while the rules are still loading: the action waits so it never offers a duplicate. */
   rules: readonly MonitoringRule[] | undefined;
+  database: ScreenTimeDatabase;
 }
 
 /** One observed site: its total and the actions available for it. */
-export function DiscoverRow({ total, rules }: DiscoverRowProps) {
+export function DiscoverRow({ total, rules, database }: DiscoverRowProps) {
   const coveringRule = rules && findCoveringRule(rules, total.hostname);
   return (
     <TableRow>
       <TableCell>{total.hostname}</TableCell>
       <TableCell>{translateDuration(total.milliseconds)}</TableCell>
       <TableCell>
-        {coveringRule && <AlreadyMonitored rule={coveringRule} />}
-        {rules && !coveringRule && <MonitorAction hostname={total.hostname} />}
+        <div className="flex flex-wrap items-start gap-2">
+          {coveringRule && <AlreadyMonitored rule={coveringRule} />}
+          {rules && !coveringRule && <MonitorAction hostname={total.hostname} />}
+          <ExcludeSiteAction hostname={total.hostname} database={database} />
+        </div>
       </TableCell>
     </TableRow>
   );

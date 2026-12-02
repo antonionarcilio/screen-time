@@ -1,3 +1,4 @@
+import { hostnameMatchesPattern } from '@/core/monitoring-rules/matching';
 import { splitSpanIntoBuckets, type ObservedSpan } from '@/core/observation/observed-buckets';
 import type { ObservedDayRange } from '@/core/observation/observed-period';
 import {
@@ -55,4 +56,22 @@ export async function listObservedTotals(
           .between(range.firstDay, range.lastDay, true, true)
           .toArray();
   return totalObservedByHostname(await buckets);
+}
+
+/**
+ * Deletes every bucket of a hostname and of its subdomains (the same coverage an exclusion has),
+ * in one transaction, and returns how many buckets went. Used by "Exclude" in Discover so
+ * excluding a site really removes what was recorded for it.
+ *
+ * @example await deleteObservedBucketsOfHostname(database, 'reddit.com') // also m.reddit.com
+ */
+export function deleteObservedBucketsOfHostname(
+  database: ScreenTimeDatabase,
+  normalizedHostname: string,
+): Promise<number> {
+  return database.transaction('rw', database.observedBuckets, () =>
+    database.observedBuckets
+      .filter((bucket) => hostnameMatchesPattern(bucket.hostname, normalizedHostname))
+      .delete(),
+  );
 }

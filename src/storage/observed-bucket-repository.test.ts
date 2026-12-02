@@ -1,5 +1,9 @@
 import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
-import { addObservedSpan, listObservedTotals } from './observed-bucket-repository';
+import {
+  addObservedSpan,
+  deleteObservedBucketsOfHostname,
+  listObservedTotals,
+} from './observed-bucket-repository';
 
 const NINE_FIFTY = Date.UTC(2026, 0, 15, 9, 50);
 const MINUTE = 60_000;
@@ -68,6 +72,34 @@ describe('observed bucket repository', () => {
     expect(await listObservedTotals(database)).toEqual([
       { hostname: 'a.com', milliseconds: 5 * MINUTE },
       { hostname: 'b.com', milliseconds: 3 * MINUTE },
+    ]);
+  });
+
+  it('deletes only the buckets of the hostname and its subdomains', async () => {
+    const database = createMemoryScreenTimeDatabase();
+    for (const hostname of ['reddit.com', 'old.reddit.com', 'notreddit.com', 'other.com']) {
+      await addObservedSpan(
+        database,
+        { hostname, startedAt: NINE_FIFTY, endedAt: NINE_FIFTY + MINUTE },
+        'UTC',
+      );
+    }
+    await addObservedSpan(
+      database,
+      {
+        hostname: 'reddit.com',
+        startedAt: NINE_FIFTY + 3_600_000,
+        endedAt: NINE_FIFTY + 3_660_000,
+      },
+      'UTC',
+    );
+
+    expect(await deleteObservedBucketsOfHostname(database, 'reddit.com')).toBe(3);
+
+    const remaining = await database.observedBuckets.toArray();
+    expect(remaining.map((bucket) => bucket.hostname).sort()).toEqual([
+      'notreddit.com',
+      'other.com',
     ]);
   });
 });

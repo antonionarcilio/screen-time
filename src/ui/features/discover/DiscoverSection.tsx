@@ -37,12 +37,13 @@ function ObservedList(props: {
   modeIsOff: boolean;
   period: ObservedPeriod;
   rules: readonly MonitoringRule[] | undefined;
+  database: ScreenTimeDatabase;
 }) {
-  const { state, modeIsOff, period, rules } = props;
+  const { state, modeIsOff, period, rules, database } = props;
   if (state.status === 'loading') return <p>{translate('discoverLoading')}</p>;
   if (state.status === 'failed') return <LoadFailure detail={state.detail} />;
   if (state.totals.length === 0) return modeIsOff ? null : <EmptyNotice period={period} />;
-  return <DiscoverTable totals={state.totals} rules={rules} />;
+  return <DiscoverTable totals={state.totals} rules={rules} database={database} />;
 }
 
 function useModeIsOff(): boolean {
@@ -63,7 +64,7 @@ function useDiscoverView({ database, period, readNow, timeZone }: DiscoverViewOp
   const state = useObservedTotals(activeDatabase, { period, readNow, timeZone: zone });
   const rulesState = useMonitoringRules();
   const rules = rulesState.status === 'ready' ? rulesState.rules : undefined;
-  return { state, rules, modeIsOff: useModeIsOff() };
+  return { state, rules, database: activeDatabase, modeIsOff: useModeIsOff() };
 }
 
 interface DiscoverSectionProps {
@@ -80,7 +81,7 @@ interface DiscoverSectionProps {
  */
 export function DiscoverSection({ database, readNow = Date.now, timeZone }: DiscoverSectionProps) {
   const [period, setPeriod] = useState<ObservedPeriod>('retained');
-  const { state, rules, modeIsOff } = useDiscoverView({ database, period, readNow, timeZone });
+  const view = useDiscoverView({ database, period, readNow, timeZone });
   return (
     <Card>
       <CardHeader>
@@ -88,9 +89,9 @@ export function DiscoverSection({ database, readNow = Date.now, timeZone }: Disc
         <CardDescription>{translate('discoverDescription')}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
-        {modeIsOff && <ModeOffNotice />}
+        {view.modeIsOff && <ModeOffNotice />}
         <DiscoverPeriodSelect period={period} onChange={setPeriod} />
-        <ObservedList state={state} modeIsOff={modeIsOff} period={period} rules={rules} />
+        <ObservedList {...view} period={period} />
       </CardContent>
     </Card>
   );

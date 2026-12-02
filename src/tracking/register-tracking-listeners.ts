@@ -1,6 +1,7 @@
 import { onBrowserSessionStart } from '@/platform/lifecycle';
 import { onTabActivated, onTabNavigated } from '@/platform/tabs';
 import { onWindowFocusChanged, onWindowBoundsChanged } from '@/platform/windows';
+import { onExcludedHostnamesChanged } from '@/storage/exclusion-list-repository';
 import { onMonitoringRulesChanged } from '@/storage/monitoring-rule-repository';
 import { onSettingsChanged } from '@/storage/settings-repository';
 import {
@@ -25,6 +26,11 @@ function registerConfigurationRefresh(tracker: SessionTracker, refreshFocus: () 
   return [
     onMonitoringRulesChanged(() => {
       tracker.forgetRules();
+      return refreshFocus();
+    }),
+    // An excluded site stops being recorded at once, even if it is the tab in focus right now.
+    onExcludedHostnamesChanged(() => {
+      tracker.forgetExclusions();
       return refreshFocus();
     }),
     onSettingsChanged(() => {

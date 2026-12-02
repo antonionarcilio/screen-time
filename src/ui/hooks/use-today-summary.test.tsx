@@ -63,7 +63,7 @@ describe('useTodaySummary', () => {
       callback: () => void,
       delay?: number,
     ) => {
-      if (delay === 5_000) ticks.push(callback);
+      if (delay === 1_000) ticks.push(callback);
       return realSetInterval(callback, delay);
     }) as never);
     const { clock, view } = setup();

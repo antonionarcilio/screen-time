@@ -115,21 +115,23 @@ describe('weekly heatmap on the Reports page', () => {
     const database = renderReports();
     await seedBusyTuesday(database);
 
-    expect(await screen.findByText('Busiest hour: Tue 03-17 at 21:00, 1h')).toBeInTheDocument();
-    expect((await cellNamed('Tue 03-17, 21:00: 1h')).getAttribute('data-level')).toBe('5');
-    expect((await cellNamed('Tue 03-17, 22:00: 30min')).getAttribute('data-level')).toBe('3');
-    expect((await cellNamed('Wed 03-18, 08:00: 30min')).getAttribute('data-level')).toBe('3');
+    expect(
+      await screen.findByText('Busiest hour: Tue 03-17 at 21:00, 01:00:00'),
+    ).toBeInTheDocument();
+    expect((await cellNamed('Tue 03-17, 21:00: 01:00:00')).getAttribute('data-level')).toBe('5');
+    expect((await cellNamed('Tue 03-17, 22:00: 00:30:00')).getAttribute('data-level')).toBe('3');
+    expect((await cellNamed('Wed 03-18, 08:00: 00:30:00')).getAttribute('data-level')).toBe('3');
   });
 
   it('shows the exact value of a cell on hover and on keyboard focus', async () => {
     const user = userEvent.setup();
     const database = renderReports();
     await seedBusyTuesday(database);
-    const busy = await cellNamed('Tue 03-17, 21:00: 1h');
+    const busy = await cellNamed('Tue 03-17, 21:00: 01:00:00');
 
     await user.hover(busy);
-    expect(readout()).toHaveTextContent('Tue 03-17, 21:00: 1h');
-    expect(busy).toHaveAttribute('title', 'Tue 03-17, 21:00: 1h');
+    expect(readout()).toHaveTextContent('Tue 03-17, 21:00: 01:00:00');
+    expect(busy).toHaveAttribute('title', 'Tue 03-17, 21:00: 01:00:00');
     await user.unhover(busy);
     expect(readout()).toHaveTextContent('');
 
@@ -159,7 +161,7 @@ describe('weekly heatmap on the Reports page', () => {
     });
     renderReports();
 
-    expect(await cellNamed('Wed 03-18, 11:00: 15min')).toBeInTheDocument();
+    expect(await cellNamed('Wed 03-18, 11:00: 00:15:00')).toBeInTheDocument();
   });
 
   it('updates live when an interval is stored while the page is open', async () => {
@@ -171,7 +173,7 @@ describe('weekly heatmap on the Reports page', () => {
       startedAt: local(0, 9),
       endedAt: local(0, 9, 20),
     });
-    expect(await cellNamed('Wed 03-18, 09:00: 20min')).toBeInTheDocument();
+    expect(await cellNamed('Wed 03-18, 09:00: 00:20:00')).toBeInTheDocument();
   });
 
   it('applies the site and category filters but not the date range or the day of the week', async () => {
@@ -185,20 +187,20 @@ describe('weekly heatmap on the Reports page', () => {
     });
     const database = renderReports();
     await seedBusyTuesday(database);
-    await cellNamed('Wed 03-18, 08:00: 30min');
+    await cellNamed('Wed 03-18, 08:00: 00:30:00');
 
     await user.click(screen.getByRole('button', { name: 'Yesterday' }));
     await user.click(screen.getByRole('button', { name: 'Thu' }));
-    expect(await cellNamed('Tue 03-17, 21:00: 1h')).toBeInTheDocument();
+    expect(await cellNamed('Tue 03-17, 21:00: 01:00:00')).toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText('Category'), 'Social');
     await waitFor(() =>
       expect(
-        screen.queryByRole('gridcell', { name: 'Tue 03-17, 21:00: 1h' }),
+        screen.queryByRole('gridcell', { name: 'Tue 03-17, 21:00: 01:00:00' }),
       ).not.toBeInTheDocument(),
     );
-    expect(await cellNamed('Wed 03-18, 08:00: 30min')).toBeInTheDocument();
-    expect(screen.getByText('Busiest hour: Wed 03-18 at 08:00, 30min')).toBeInTheDocument();
+    expect(await cellNamed('Wed 03-18, 08:00: 00:30:00')).toBeInTheDocument();
+    expect(screen.getByText('Busiest hour: Wed 03-18 at 08:00, 00:30:00')).toBeInTheDocument();
   });
 
   it('replaces the hour and weekday charts and keeps the daily chart and the tables', async () => {
@@ -223,6 +225,6 @@ describe('weekly heatmap on the Reports page', () => {
     await user.click(screen.getByRole('button', { name: 'Today' }));
     await user.click(screen.getByRole('button', { name: 'Yesterday' }));
 
-    expect(await cellNamed('Tue 03-17, 21:00: 1h')).toBeInTheDocument();
+    expect(await cellNamed('Tue 03-17, 21:00: 01:00:00')).toBeInTheDocument();
   });
 });

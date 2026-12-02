@@ -1,6 +1,6 @@
 import type { HeatmapCell, HeatmapDay, HeatmapPeak } from '@/core/reporting/weekly-heatmap';
 import { translate } from '@/platform/translate';
-import { translateDuration } from '@/ui/lib/translate-duration';
+import { formatClockDuration } from '@/core/reporting/format-duration';
 import { weekdayLabel } from './weekday-labels';
 
 /** "00" to "23": the column header of an hour. */
@@ -21,7 +21,7 @@ export function dayRowLabel(day: { day: string; weekday: number }): string {
  * The exact value of a cell in words, used as its accessible name, its hover title and the
  * readout line, so colour is never the only carrier of the value.
  *
- * @example describeHeatmapCell(sunday, { hour: 9, milliseconds: 5_400_000, level: 5 }) // "Sun 03-15, 09:00: 1h 30min"
+ * @example describeHeatmapCell(sunday, { hour: 9, milliseconds: 5_400_000, level: 5 }) // "Sun 03-15, 09:00: 01:30:00"
  */
 export function describeHeatmapCell(day: HeatmapDay, cell: HeatmapCell): string {
   const dayLabel = dayRowLabel(day);
@@ -30,7 +30,7 @@ export function describeHeatmapCell(day: HeatmapDay, cell: HeatmapCell): string 
   return translate('reportsHeatmapCellLabel', [
     dayLabel,
     hour,
-    translateDuration(cell.milliseconds),
+    formatClockDuration(cell.milliseconds),
   ]);
 }
 
@@ -41,6 +41,6 @@ export function describeHeatmapPeak(peak: HeatmapPeak, days: readonly HeatmapDay
   return translate('reportsHeatmapPeak', [
     dayLabel,
     hourStartLabel(peak.hour),
-    translateDuration(peak.milliseconds),
+    formatClockDuration(peak.milliseconds),
   ]);
 }

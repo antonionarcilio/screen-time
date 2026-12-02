@@ -8,7 +8,9 @@ export interface OpenIntervalClock {
 }
 
 // The worker only writes the open interval on events, so a slow tick is enough to keep the
-// in-progress time moving without a message bus (there is none in v1).
+// in-progress time moving without a message bus (there is none in v1). Refreshing the whole
+// report every second is not worth the recomputation, so the seconds of the running interval
+// advance in steps of this tick (the popup, which is tiny, ticks every second instead).
 const TICK_MILLISECONDS = 15_000;
 
 async function readClock(): Promise<OpenIntervalClock> {

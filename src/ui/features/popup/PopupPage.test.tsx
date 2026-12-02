@@ -21,10 +21,12 @@ function renderPopup() {
   const database = createMemoryScreenTimeDatabase();
   const clock = createFakeClock(at(18));
   render(<PopupPage database={database} readNow={clock.now} />);
-  return { database };
+  return { database, clock };
 }
 
 describe('PopupPage with data', () => {
+  afterEach(() => vi.useRealTimers());
+
   it('shows the total and the top sites with duration and share, open interval included', async () => {
     showActiveTab(undefined);
     const { database } = renderPopup();
@@ -52,11 +54,40 @@ describe('PopupPage with data', () => {
       openInterval: { hostname: 'youtube.com', startedAt: at(17, 30) },
     });
 
-    expect(await screen.findByText('2h 30min')).toBeInTheDocument();
+    expect(await screen.findByText('02:30:00')).toBeInTheDocument();
     expect(screen.getByText('Facebook')).toBeInTheDocument();
-    expect(screen.getByText('1h 30min · 60%')).toBeInTheDocument();
+    expect(screen.getByText('01:30:00 · 60%')).toBeInTheDocument();
     expect(screen.getByText('youtube.com')).toBeInTheDocument();
-    expect(screen.getByText('1h · 40%')).toBeInTheDocument();
+    expect(screen.getByText('01:00:00 · 40%')).toBeInTheDocument();
+  });
+
+  it('shows the seconds of the interval in progress running every second', async () => {
+    // Only the interval timers are faked: waitFor and findBy poll with setTimeout.
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    showActiveTab(undefined);
+    const { clock } = renderPopup();
+    await addMonitoringRule({
+      hostnamePattern: 'facebook.com',
+      displayName: 'Facebook',
+      enabled: true,
+    });
+    await saveTrackingState({
+      focusedTab: null,
+      idle: false,
+      locked: false,
+      windowFullscreen: false,
+      openObservedSession: null,
+      openInterval: { hostname: 'facebook.com', startedAt: at(17, 59) },
+    });
+    expect(await screen.findAllByText('00:01:00')).not.toHaveLength(0);
+
+    clock.advance(1_000);
+    act(() => vi.advanceTimersByTime(1_000));
+    expect((await screen.findAllByText('00:01:01')).length).toBeGreaterThan(0);
+
+    clock.advance(1_000);
+    act(() => vi.advanceTimersByTime(1_000));
+    expect((await screen.findAllByText('00:01:02')).length).toBeGreaterThan(0);
   });
 
   it('opens the full options page', async () => {

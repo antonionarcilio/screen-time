@@ -1,5 +1,5 @@
 import { Pie, PieChart } from 'recharts';
-import { translateDuration } from '@/ui/lib/translate-duration';
+import { formatClockDuration } from '@/core/reporting/format-duration';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/ui/components/ui/chart';
 import type { ShareSlice } from './share-slices';
 
@@ -25,8 +25,9 @@ function ShareLegend({ slices, totalMilliseconds }: Omit<ShareChartProps, 'acces
             style={{ backgroundColor: slice.color }}
           />
           <span>{slice.label}</span>
-          <span className="text-muted-foreground">
-            {translateDuration(slice.totalMilliseconds)} ({sharePercent(slice, totalMilliseconds)}%)
+          <span className="text-muted-foreground tabular-nums">
+            {formatClockDuration(slice.totalMilliseconds)} ({sharePercent(slice, totalMilliseconds)}
+            %)
           </span>
         </li>
       ))}
@@ -40,7 +41,7 @@ function ShareTooltip() {
       content={
         <ChartTooltipContent
           hideLabel
-          formatter={(value, name) => `${name}: ${translateDuration(Number(value))}`}
+          formatter={(value, name) => `${name}: ${formatClockDuration(Number(value))}`}
         />
       }
     />

@@ -11,7 +11,7 @@ import {
   type Header,
   type ReactTable,
 } from '@tanstack/react-table';
-import { translateDuration } from '@/ui/lib/translate-duration';
+import { formatClockDuration } from '@/core/reporting/format-duration';
 import { translate } from '@/platform/translate';
 import { Button } from '@/ui/components/ui/button';
 import { Input } from '@/ui/components/ui/input';
@@ -73,7 +73,7 @@ function buildColumns(labelHeader: string) {
     }),
     columnHelper.accessor('totalMilliseconds', {
       header: () => translate('reportsColumnTime'),
-      cell: (cell) => translateDuration(cell.getValue()),
+      cell: (cell) => <span className="tabular-nums">{formatClockDuration(cell.getValue())}</span>,
     }),
     columnHelper.accessor('sharePercent', {
       header: () => translate('reportsColumnShare'),

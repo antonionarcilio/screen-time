@@ -81,13 +81,13 @@ describe('report charts', () => {
       within(sites)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Facebook1h (48%)', 'example.com45min (36%)', 'youtube.com20min (16%)']);
+    ).toEqual(['Facebook01:00:00 (48%)', 'example.com00:45:00 (36%)', 'youtube.com00:20:00 (16%)']);
     const categories = screen.getByRole('img', { name: 'Share by category' }).parentElement!;
     expect(
       within(categories)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Uncategorized1h 5min (52%)', 'Social1h (48%)']);
+    ).toEqual(['Uncategorized01:05:00 (52%)', 'Social01:00:00 (48%)']);
   });
 });
 
@@ -97,8 +97,10 @@ describe('report filters', () => {
 
     await user.selectOptions(screen.getByLabelText('Site'), 'youtube.com');
 
-    await waitFor(async () => expect(await siteRows()).toEqual([['youtube.com', '20min', '100%']]));
-    expect(screen.getByText('20min', { selector: 'strong' })).toBeInTheDocument();
+    await waitFor(async () =>
+      expect(await siteRows()).toEqual([['youtube.com', '00:20:00', '100%']]),
+    );
+    expect(screen.getByText('00:20:00', { selector: 'strong' })).toBeInTheDocument();
     const share = screen.getByRole('img', { name: 'Share by site' }).parentElement!;
     expect(within(share).getAllByRole('listitem')).toHaveLength(1);
     const options = within(screen.getByLabelText('Site')).getAllByRole('option');
@@ -114,13 +116,13 @@ describe('report filters', () => {
     const user = await renderWithHistory();
 
     await user.selectOptions(screen.getByLabelText('Category'), 'Social');
-    await waitFor(async () => expect(await siteRows()).toEqual([['Facebook', '1h', '100%']]));
+    await waitFor(async () => expect(await siteRows()).toEqual([['Facebook', '01:00:00', '100%']]));
 
     await user.selectOptions(screen.getByLabelText('Category'), 'Uncategorized');
     await waitFor(async () =>
       expect(await siteRows()).toEqual([
-        ['example.com', '45min', '69%'],
-        ['youtube.com', '20min', '31%'],
+        ['example.com', '00:45:00', '69%'],
+        ['youtube.com', '00:20:00', '31%'],
       ]),
     );
   });
@@ -131,13 +133,15 @@ describe('report filters', () => {
 
     await user.click(saturday);
     expect(saturday).toHaveAttribute('aria-pressed', 'true');
-    await waitFor(async () => expect(await siteRows()).toEqual([['youtube.com', '20min', '100%']]));
+    await waitFor(async () =>
+      expect(await siteRows()).toEqual([['youtube.com', '00:20:00', '100%']]),
+    );
 
     await user.click(screen.getByRole('button', { name: 'Sun' }));
     await waitFor(async () =>
       expect(await siteRows()).toEqual([
-        ['Facebook', '1h', '75%'],
-        ['youtube.com', '20min', '25%'],
+        ['Facebook', '01:00:00', '75%'],
+        ['youtube.com', '00:20:00', '25%'],
       ]),
     );
 
@@ -150,7 +154,9 @@ describe('report filters', () => {
 
     await user.selectOptions(screen.getByLabelText('Category'), 'Uncategorized');
     await user.click(screen.getByRole('button', { name: 'Fri' }));
-    await waitFor(async () => expect(await siteRows()).toEqual([['example.com', '45min', '100%']]));
+    await waitFor(async () =>
+      expect(await siteRows()).toEqual([['example.com', '00:45:00', '100%']]),
+    );
 
     await user.click(screen.getByRole('button', { name: 'Yesterday' }));
     expect(await screen.findByText(/No time matches these filters/)).toBeInTheDocument();
@@ -197,7 +203,9 @@ describe('site table', () => {
     const user = await renderWithHistory();
 
     await user.type(screen.getByRole('searchbox', { name: 'Search sites' }), 'EXAMPLE');
-    await waitFor(async () => expect(await siteRows()).toEqual([['example.com', '45min', '36%']]));
+    await waitFor(async () =>
+      expect(await siteRows()).toEqual([['example.com', '00:45:00', '36%']]),
+    );
 
     await user.clear(screen.getByRole('searchbox', { name: 'Search sites' }));
     await waitFor(async () => expect(await siteRows()).toHaveLength(3));

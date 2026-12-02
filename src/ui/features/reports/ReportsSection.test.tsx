@@ -73,11 +73,11 @@ describe('ReportsSection', () => {
     await waitFor(async () => {
       const rows = within(await siteTable()).getAllByRole('row');
       expect(rows.slice(1).map(cellTexts)).toEqual([
-        ['Facebook', '1h 30min', '75%'],
-        ['youtube.com', '30min', '25%'],
+        ['Facebook', '01:30:00', '75%'],
+        ['youtube.com', '00:30:00', '25%'],
       ]);
     });
-    expect(screen.getByText('2h', { selector: 'strong' })).toBeInTheDocument();
+    expect(screen.getByText('02:00:00', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Time per day' })).toBeInTheDocument();
   });
 
@@ -152,7 +152,7 @@ describe('ReportsSection', () => {
 
     await user.click(screen.getByRole('button', { name: 'Today' }));
 
-    expect(await siteCell('15min')).toBeInTheDocument();
+    expect(await siteCell('00:15:00')).toBeInTheDocument();
   });
 
   it('shows renamed sites for past data and raw hostnames after a rule is removed', async () => {
@@ -184,10 +184,10 @@ describe('ReportsSection', () => {
     });
 
     await user.click(screen.getByRole('button', { name: 'Yesterday' }));
-    expect(await siteCell('30min')).toBeInTheDocument();
+    expect(await siteCell('00:30:00')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Today' }));
-    expect(await siteCell('30min')).toBeInTheDocument();
+    expect(await siteCell('00:30:00')).toBeInTheDocument();
   });
 
   it('shows time per category with an uncategorized row, and regroups when the category changes', async () => {
@@ -216,8 +216,8 @@ describe('ReportsSection', () => {
     // awaited instead of read once (this was the intermittent failure under a loaded machine).
     await waitFor(() =>
       expect(within(table).getAllByRole('row').slice(1).map(cellsOf)).toEqual([
-        ['Social', '1h', '75%'],
-        ['Uncategorized', '20min', '25%'],
+        ['Social', '01:00:00', '75%'],
+        ['Uncategorized', '00:20:00', '25%'],
       ]),
     );
 
@@ -228,7 +228,7 @@ describe('ReportsSection', () => {
     // Both sites are uncategorized now, so the two buckets collapse into one row.
     await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(2));
     expect(within(table).getByRole('cell', { name: 'Uncategorized' })).toBeInTheDocument();
-    expect(within(table).getByRole('cell', { name: '1h 20min' })).toBeInTheDocument();
+    expect(within(table).getByRole('cell', { name: '01:20:00' })).toBeInTheDocument();
   });
 });
 
@@ -247,7 +247,7 @@ describe('ReportsSection time outside your list', () => {
     const database = renderReports();
     await observe(database, 45);
     const label = await outsideLine();
-    expect(label.parentElement).toHaveTextContent('Time outside your list: 45min');
+    expect(label.parentElement).toHaveTextContent('Time outside your list: 00:45:00');
     expect(screen.queryByText(/is off/)).not.toBeInTheDocument();
   });
 
@@ -255,7 +255,7 @@ describe('ReportsSection time outside your list', () => {
     await updateSettings({ monitoringMode: 'allowlist' });
     const database = renderReports();
     await observe(database, 20);
-    expect((await outsideLine()).parentElement).toHaveTextContent('20min');
+    expect((await outsideLine()).parentElement).toHaveTextContent('00:20:00');
     expect(await screen.findByText(/Monitoring of every site is off/)).toBeInTheDocument();
   });
 
@@ -271,13 +271,13 @@ describe('ReportsSection time outside your list', () => {
     await updateSettings({ monitoringMode: 'all' });
     const database = renderReports();
     await observe(database, 10, -3);
-    expect((await outsideLine()).parentElement).toHaveTextContent('10min');
+    expect((await outsideLine()).parentElement).toHaveTextContent('00:10:00');
     await user.click(screen.getByRole('button', { name: 'Today' }));
     await waitFor(() =>
       expect(screen.queryByText(/Time outside your list/)).not.toBeInTheDocument(),
     );
     await observe(database, 30);
-    expect((await outsideLine()).parentElement).toHaveTextContent('30min');
+    expect((await outsideLine()).parentElement).toHaveTextContent('00:30:00');
   });
 
   it('leaves every monitored number unchanged', async () => {
@@ -292,7 +292,7 @@ describe('ReportsSection time outside your list', () => {
     await waitFor(async () =>
       expect(cellTexts((await siteTable()).querySelectorAll('tr')[1]!)).toEqual([
         'youtube.com',
-        '30min',
+        '00:30:00',
         '100%',
       ]),
     );
@@ -300,9 +300,9 @@ describe('ReportsSection time outside your list', () => {
     await outsideLine();
     expect(cellTexts((await siteTable()).querySelectorAll('tr')[1]!)).toEqual([
       'youtube.com',
-      '30min',
+      '00:30:00',
       '100%',
     ]);
-    expect(screen.getByText('30min', { selector: 'strong' })).toBeInTheDocument();
+    expect(screen.getByText('00:30:00', { selector: 'strong' })).toBeInTheDocument();
   });
 });

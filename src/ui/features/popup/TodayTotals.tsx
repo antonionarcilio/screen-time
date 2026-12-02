@@ -1,6 +1,6 @@
 import type { TodaySummary } from '@/core/reporting/today-summary';
 import { translate } from '@/platform/translate';
-import { translateDuration } from '@/ui/lib/translate-duration';
+import { formatClockDuration } from '@/core/reporting/format-duration';
 
 function SiteRow({ site }: { site: TodaySummary['sites'][number] }) {
   const percent = Math.round(site.share * 100);
@@ -8,8 +8,8 @@ function SiteRow({ site }: { site: TodaySummary['sites'][number] }) {
     <li className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between gap-2 text-sm">
         <span className="truncate font-medium">{site.displayName}</span>
-        <span className="text-muted-foreground shrink-0">
-          {translateDuration(site.durationMilliseconds)} · {percent}%
+        <span className="text-muted-foreground shrink-0 tabular-nums">
+          {formatClockDuration(site.durationMilliseconds)} · {percent}%
         </span>
       </div>
       <div className="bg-muted h-1.5 overflow-hidden rounded-full" aria-hidden="true">
@@ -25,7 +25,9 @@ export function TodayTotals({ summary }: { summary: TodaySummary }) {
     <div className="flex flex-col gap-4">
       <div>
         <p className="text-muted-foreground text-sm">{translate('popupTotalLabel')}</p>
-        <p className="text-3xl font-semibold">{translateDuration(summary.totalMilliseconds)}</p>
+        <p className="text-3xl font-semibold tabular-nums">
+          {formatClockDuration(summary.totalMilliseconds)}
+        </p>
       </div>
       <section aria-label={translate('popupTopSitesTitle')} className="flex flex-col gap-2">
         <h2 className="text-sm font-semibold">{translate('popupTopSitesTitle')}</h2>

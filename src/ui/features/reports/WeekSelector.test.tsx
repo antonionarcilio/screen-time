@@ -56,7 +56,7 @@ describe('week selector', () => {
     await renderReports(twoWeeks);
 
     expect(rangeLabel()).toHaveTextContent('2026-03-15 to 2026-03-21');
-    expect(await cellNamed('Wed 03-18, 08:00: 30min')).toBeInTheDocument();
+    expect(await cellNamed('Wed 03-18, 08:00: 00:30:00')).toBeInTheDocument();
     expect(button('Next week')).toBeDisabled();
     expect(button('Previous week')).toBeEnabled();
   });
@@ -70,14 +70,14 @@ describe('week selector', () => {
     expect(button('Next week')).toBeEnabled();
     await user.click(button('Previous week'));
     expect(rangeLabel()).toHaveTextContent('2026-03-01 to 2026-03-07');
-    expect(await cellNamed('Tue 03-03, 10:00: 40min')).toBeInTheDocument();
+    expect(await cellNamed('Tue 03-03, 10:00: 00:40:00')).toBeInTheDocument();
 
     await user.click(button('Next week'));
     expect(rangeLabel()).toHaveTextContent('2026-03-08 to 2026-03-14');
     await user.click(button('Previous week'));
     await user.click(button('This week'));
     expect(rangeLabel()).toHaveTextContent('2026-03-15 to 2026-03-21');
-    expect(await cellNamed('Wed 03-18, 08:00: 30min')).toBeInTheDocument();
+    expect(await cellNamed('Wed 03-18, 08:00: 00:30:00')).toBeInTheDocument();
   });
 
   it('disables previous on the week of the oldest interval', async () => {
@@ -121,7 +121,7 @@ describe('week selector', () => {
 
     await waitFor(() => expect(rangeLabel()).toHaveTextContent('2026-03-01 to 2026-03-07'));
     expect(dateInput()).toHaveValue('2026-03-01');
-    expect(await cellNamed('Tue 03-03, 10:00: 40min')).toBeInTheDocument();
+    expect(await cellNamed('Tue 03-03, 10:00: 00:40:00')).toBeInTheDocument();
   });
 
   it('clamps a picked date that is outside the selectable weeks', async () => {
@@ -151,11 +151,11 @@ describe('week selector', () => {
     await user.selectOptions(screen.getByLabelText('Category'), 'Social');
     await user.click(button('Previous week'));
 
-    expect(await cellNamed('Tue 03-10, 20:00: 1h')).toBeInTheDocument();
+    expect(await cellNamed('Tue 03-10, 20:00: 01:00:00')).toBeInTheDocument();
     await user.click(button('Previous week'));
     // The week of 03-01 has x.com time only, which the Social filter hides.
     expect(await screen.findByText('Nothing was recorded this week.')).toBeInTheDocument();
-    expect(screen.queryByRole('gridcell', { name: 'Tue 03-03, 10:00: 40min' })).toBeNull();
+    expect(screen.queryByRole('gridcell', { name: 'Tue 03-03, 10:00: 00:40:00' })).toBeNull();
   });
 
   it('draws the days that have not happened yet as empty cells', async () => {

@@ -1,7 +1,7 @@
 import { translate } from '@/platform/translate';
 import type { ReportRange } from '@/core/reporting/report-range';
 import type { ScreenTimeDatabase } from '@/storage/database';
-import { translateDuration } from '@/ui/lib/translate-duration';
+import { formatClockDuration } from '@/core/reporting/format-duration';
 import { useSettings } from '@/ui/hooks/use-settings';
 import { useOutsideListTotal } from './use-outside-list-total';
 
@@ -33,7 +33,7 @@ export function OutsideListTotal({ database, range }: OutsideListTotalProps) {
         <span className="text-muted-foreground text-sm">
           {translate('reportsOutsideListLabel')}:{' '}
         </span>
-        <strong>{translateDuration(state.milliseconds)}</strong>
+        <strong className="tabular-nums">{formatClockDuration(state.milliseconds)}</strong>
       </p>
       {!modeIsOn && (
         <p className="text-muted-foreground text-xs">{translate('reportsOutsideListModeOff')}</p>

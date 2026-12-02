@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { translateDuration } from '@/ui/lib/translate-duration';
+import { formatClockDuration } from '@/core/reporting/format-duration';
 import { resolveReportRange, type ReportRangeSelection } from '@/core/reporting/report-range';
 import type { RangeReport, SiteOption } from '@/core/reporting/range-report';
 import {
@@ -47,7 +47,7 @@ function ReportTotal({ totalMilliseconds }: { totalMilliseconds: number }) {
   return (
     <p>
       <span className="text-muted-foreground text-sm">{translate('reportsTotalLabel')}: </span>
-      <strong>{translateDuration(totalMilliseconds)}</strong>
+      <strong className="tabular-nums">{formatClockDuration(totalMilliseconds)}</strong>
     </p>
   );
 }

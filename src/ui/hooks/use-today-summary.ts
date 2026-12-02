@@ -8,6 +8,8 @@ import { useMonitoringRules, type MonitoringRulesState } from './use-monitoring-
 import { useOpenInterval, type OpenIntervalState } from './use-open-interval';
 
 const TOP_SITE_LIMIT = 5;
+// The popup shows seconds, so it ticks every second (the default tick is 5 s).
+const POPUP_TICK_MILLISECONDS = 1_000;
 
 export type TodaySummaryState =
   | { status: 'loading' }
@@ -45,7 +47,7 @@ export function useTodaySummary(
   database: ScreenTimeDatabase,
   readNow: () => number,
 ): TodaySummaryState {
-  const now = useClockTick(readNow);
+  const now = useClockTick(readNow, POPUP_TICK_MILLISECONDS);
   const bounds = localDayBounds(now);
   const intervals = useDayIntervals(database, bounds.start, bounds.end);
   const rules = useMonitoringRules();

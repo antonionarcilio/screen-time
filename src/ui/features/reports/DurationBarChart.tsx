@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
-import { translateDuration } from '@/ui/lib/translate-duration';
+import { formatClockAxisDuration, formatClockDuration } from '@/core/reporting/format-duration';
 import {
   ChartContainer,
   ChartTooltip,
@@ -60,7 +60,7 @@ export function DurationTooltipContent({
   return (
     <ChartTooltipContent
       {...tooltipProps}
-      formatter={(value) => translateDuration(Number(value))}
+      formatter={(value) => formatClockDuration(Number(value))}
       labelFormatter={(label, payload) => formatLabel(categoryValueOf(payload, categoryKey, label))}
     />
   );
@@ -82,7 +82,7 @@ function buildAxes<Entry>(
       tickFormatter={format}
       {...QUIET_AXIS}
     />,
-    <YAxis key="y" tickFormatter={translateDuration} width={64} {...QUIET_AXIS} />,
+    <YAxis key="y" tickFormatter={formatClockAxisDuration} width={64} {...QUIET_AXIS} />,
   ];
 }
 

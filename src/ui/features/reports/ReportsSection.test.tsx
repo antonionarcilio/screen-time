@@ -1,6 +1,8 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, vi } from 'vitest';
+import { updateSettings } from '@/storage/settings-repository';
+import { addObservedSpan } from '@/storage/observed-bucket-repository';
 import { saveTrackingState } from '@/storage/tracking-state-repository';
 import { addInterval } from '@/storage/interval-repository';
 import { addCategory, removeCategory, updateCategory } from '@/storage/category-repository';
@@ -227,5 +229,80 @@ describe('ReportsSection', () => {
     await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(2));
     expect(within(table).getByRole('cell', { name: 'Uncategorized' })).toBeInTheDocument();
     expect(within(table).getByRole('cell', { name: '1h 20min' })).toBeInTheDocument();
+  });
+});
+
+// Seam 2: the "time outside your list" line over seeded observed buckets and the stored mode.
+describe('ReportsSection time outside your list', () => {
+  const observe = (database: ReturnType<typeof renderReports>, minutes: number, day = 0) =>
+    addObservedSpan(
+      database,
+      { hostname: 'reddit.com', startedAt: local(day, 9), endedAt: local(day, 9, minutes) },
+      SAO_PAULO,
+    );
+  const outsideLine = () => screen.findByText('Time outside your list:');
+
+  it('shows the total beside the report with no note when the mode is on', async () => {
+    await updateSettings({ monitoringMode: 'all' });
+    const database = renderReports();
+    await observe(database, 45);
+    const label = await outsideLine();
+    expect(label.parentElement).toHaveTextContent('Time outside your list: 45min');
+    expect(screen.queryByText(/is off/)).not.toBeInTheDocument();
+  });
+
+  it('shows kept data with a note when the mode is off', async () => {
+    await updateSettings({ monitoringMode: 'allowlist' });
+    const database = renderReports();
+    await observe(database, 20);
+    expect((await outsideLine()).parentElement).toHaveTextContent('20min');
+    expect(await screen.findByText(/Monitoring of every site is off/)).toBeInTheDocument();
+  });
+
+  it('is hidden when nothing was observed, in either mode', async () => {
+    await updateSettings({ monitoringMode: 'all' });
+    renderReports();
+    await screen.findByText(/No time recorded in this range/);
+    expect(screen.queryByText(/Time outside your list/)).not.toBeInTheDocument();
+  });
+
+  it('follows the selected range and updates live', async () => {
+    const user = userEvent.setup();
+    await updateSettings({ monitoringMode: 'all' });
+    const database = renderReports();
+    await observe(database, 10, -3);
+    expect((await outsideLine()).parentElement).toHaveTextContent('10min');
+    await user.click(screen.getByRole('button', { name: 'Today' }));
+    await waitFor(() =>
+      expect(screen.queryByText(/Time outside your list/)).not.toBeInTheDocument(),
+    );
+    await observe(database, 30);
+    expect((await outsideLine()).parentElement).toHaveTextContent('30min');
+  });
+
+  it('leaves every monitored number unchanged', async () => {
+    const user = userEvent.setup();
+    const database = renderReports();
+    await addInterval(database, {
+      hostname: 'youtube.com',
+      startedAt: local(0, 11),
+      endedAt: local(0, 11, 30),
+    });
+    await user.click(screen.getByRole('button', { name: 'Today' }));
+    await waitFor(async () =>
+      expect(cellTexts((await siteTable()).querySelectorAll('tr')[1]!)).toEqual([
+        'youtube.com',
+        '30min',
+        '100%',
+      ]),
+    );
+    await observe(database, 50);
+    await outsideLine();
+    expect(cellTexts((await siteTable()).querySelectorAll('tr')[1]!)).toEqual([
+      'youtube.com',
+      '30min',
+      '100%',
+    ]);
+    expect(screen.getByText('30min', { selector: 'strong' })).toBeInTheDocument();
   });
 });

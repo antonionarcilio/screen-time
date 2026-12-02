@@ -18,6 +18,7 @@ import { DailyChart } from './DailyChart';
 import { ReportFilterBar } from './ReportFilterBar';
 import { ShareChart } from './ShareChart';
 import { toCategorySlices, toSiteSlices, type ShareSlice } from './share-slices';
+import { OutsideListTotal } from './OutsideListTotal';
 import { RangePicker } from './RangePicker';
 import { SiteTable } from './SiteTable';
 import { useOpenIntervalClock } from './use-open-interval-clock';
@@ -193,6 +194,7 @@ export function ReportsSection(props: ReportsSectionProps) {
       <CardContent className="flex flex-col gap-6">
         <ReportControls context={context} state={state} />
         {!context.loading && <WeeklyHeatmapSection {...heatmapProps(context)} />}
+        {!context.loading && <OutsideListTotal database={context.database} range={context.range} />}
         <ReportBody state={state} filtersActive={hasActiveFilters(context.filters)} />
       </CardContent>
     </Card>

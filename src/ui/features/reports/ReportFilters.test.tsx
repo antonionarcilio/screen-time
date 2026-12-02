@@ -176,38 +176,3 @@ describe('report filters', () => {
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
   });
 });
-
-describe('site table', () => {
-  it('sorts by a column and flips the direction on a second click', async () => {
-    const user = await renderWithHistory();
-    const table = await siteTable();
-    const names = async () => (await siteRows()).map(([name]) => name);
-    const sortedBy = (name: RegExp) => within(table).getByRole('columnheader', { name });
-    expect(await names()).toEqual(['Facebook', 'example.com', 'youtube.com']);
-    expect(sortedBy(/^Time/)).toHaveAttribute('aria-sort', 'descending');
-
-    await user.click(within(table).getByRole('button', { name: /^Time/ }));
-    expect(await names()).toEqual(['youtube.com', 'example.com', 'Facebook']);
-    expect(sortedBy(/^Time/)).toHaveAttribute('aria-sort', 'ascending');
-
-    await user.click(within(table).getByRole('button', { name: /^Site/ }));
-    expect(await names()).toEqual(['example.com', 'Facebook', 'youtube.com']);
-    expect(sortedBy(/^Site/)).toHaveAttribute('aria-sort', 'ascending');
-    expect(sortedBy(/^Time/)).toHaveAttribute('aria-sort', 'none');
-
-    await user.click(within(table).getByRole('button', { name: /^Site/ }));
-    expect(await names()).toEqual(['youtube.com', 'Facebook', 'example.com']);
-  });
-
-  it('filters rows by what is typed in the search box', async () => {
-    const user = await renderWithHistory();
-
-    await user.type(screen.getByRole('searchbox', { name: 'Search sites' }), 'EXAMPLE');
-    await waitFor(async () =>
-      expect(await siteRows()).toEqual([['example.com', '00:45:00', '36%']]),
-    );
-
-    await user.clear(screen.getByRole('searchbox', { name: 'Search sites' }));
-    await waitFor(async () => expect(await siteRows()).toHaveLength(3));
-  });
-});

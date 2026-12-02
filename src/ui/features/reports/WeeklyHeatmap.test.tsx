@@ -210,6 +210,7 @@ describe('weekly heatmap on the Reports page', () => {
     await user.click(screen.getByRole('button', { name: 'Last 7 days' }));
 
     expect(await screen.findByRole('table', { name: 'Time per site' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'By category' }));
     expect(screen.getByRole('table', { name: 'Time per category' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Time per day' })).toBeInTheDocument();
     expect(screen.queryByText('Time by hour of day')).not.toBeInTheDocument();

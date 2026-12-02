@@ -81,6 +81,45 @@ describe('ReportsSection', () => {
     expect(screen.getByRole('img', { name: 'Time per day' })).toBeInTheDocument();
   });
 
+  it('groups time by site first and switches to category with the toggle', async () => {
+    const user = userEvent.setup();
+    const database = renderReports();
+    await addInterval(database, {
+      hostname: 'youtube.com',
+      startedAt: local(0, 9),
+      endedAt: local(0, 9, 30),
+    });
+    await user.click(screen.getByRole('button', { name: 'Today' }));
+
+    expect(await screen.findByRole('heading', { name: 'Time per site' })).toBeInTheDocument();
+    const siteButton = screen.getByRole('button', { name: 'By site' });
+    expect(siteButton).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('table', { name: 'Time per category' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'By category' }));
+    expect(screen.getByRole('heading', { name: 'Time per category' })).toBeInTheDocument();
+    expect(siteButton).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('table', { name: 'Time per site' })).not.toBeInTheDocument();
+  });
+
+  it('puts the time bars in 8 columns and the share charts in 4 on a 12-column grid', async () => {
+    const database = renderReports();
+    await addInterval(database, {
+      hostname: 'youtube.com',
+      startedAt: local(0, 9),
+      endedAt: local(0, 9, 30),
+    });
+    const timeColumn = (await screen.findByRole('heading', { name: 'Time per site' })).closest(
+      '.lg\\:col-span-8',
+    );
+    const grid = timeColumn?.parentElement;
+    expect(grid).toHaveClass('grid-cols-1', 'lg:grid-cols-12');
+    const shareColumn = within(grid as HTMLElement)
+      .getByRole('heading', { name: 'Share by site' })
+      .closest('.lg\\:col-span-4');
+    expect(shareColumn).not.toBeNull();
+  });
+
   it('changes the range with a quick range button', async () => {
     const user = userEvent.setup();
     const database = renderReports();
@@ -207,6 +246,7 @@ describe('ReportsSection', () => {
     });
     await user.click(screen.getByRole('button', { name: 'Today' }));
 
+    await user.click(await screen.findByRole('button', { name: 'By category' }));
     const table = await screen.findByRole('table', { name: 'Time per category' });
     const cellsOf = (row: HTMLElement) =>
       within(row)

@@ -717,9 +717,6 @@
   "reportsEmptyFiltered": {
     "message": "No time matches these filters in this range. Clear a filter or pick another range."
   },
-  "reportsSiteSearch": {
-    "message": "Search sites"
-  },
   "reportsWeekdaySunday": {
     "message": "Sun"
   },
@@ -1372,5 +1369,14 @@
   },
   "settingsFullscreenOptionNever": {
     "message": "Never count in full screen"
+  },
+  "reportsGroupingLabel": {
+    "message": "Group time by"
+  },
+  "reportsGroupBySite": {
+    "message": "By site"
+  },
+  "reportsGroupByCategory": {
+    "message": "By category"
   }
 }

@@ -13,14 +13,13 @@ import { openScreenTimeDatabase } from '@/storage/database';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/ui/card';
 import { readyCategories, useCategories } from '@/ui/hooks/use-categories';
 import { useMonitoringRules } from '@/ui/hooks/use-monitoring-rules';
-import { CategoryTable } from './CategoryTable';
 import { DailyChart } from './DailyChart';
 import { ReportFilterBar } from './ReportFilterBar';
 import { ShareChart } from './ShareChart';
 import { toCategorySlices, toSiteSlices, type ShareSlice } from './share-slices';
 import { OutsideListTotal } from './OutsideListTotal';
 import { RangePicker } from './RangePicker';
-import { SiteTable } from './SiteTable';
+import { TimeGroupingSection } from './TimeGroupingSection';
 import { useOpenIntervalClock } from './use-open-interval-clock';
 import { useRangeReport, type RangeReportState } from './use-range-report';
 import { WeeklyHeatmapSection } from './WeeklyHeatmapSection';
@@ -75,7 +74,7 @@ function ShareSection(props: { id: string; title: string; slices: ShareSlice[]; 
 function ReportShareCharts({ report }: { report: RangeReport }) {
   const total = report.totalMilliseconds;
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <ShareSection
         id="reports-site-share-title"
         title={translate('reportsSiteShareTitle')}
@@ -88,25 +87,24 @@ function ReportShareCharts({ report }: { report: RangeReport }) {
         slices={toCategorySlices(report.categories)}
         total={total}
       />
-    </>
+    </div>
   );
 }
 
+// 12-column grid: time bars take 8, the share charts 4; one column below the `lg` breakpoint.
 function ReportContent({ report }: { report: RangeReport }) {
   return (
     <>
       <ReportTotal totalMilliseconds={report.totalMilliseconds} />
       <ReportCharts report={report} />
-      <ReportShareCharts report={report} />
-      <TitledSection id="reports-categories-title" title={translate('reportsCategoriesTitle')}>
-        <CategoryTable
-          categories={report.categories}
-          totalMilliseconds={report.totalMilliseconds}
-        />
-      </TitledSection>
-      <TitledSection id="reports-table-title" title={translate('reportsTableTitle')}>
-        <SiteTable sites={report.sites} totalMilliseconds={report.totalMilliseconds} />
-      </TitledSection>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-8">
+          <TimeGroupingSection report={report} />
+        </div>
+        <div className="min-w-0 lg:col-span-4">
+          <ReportShareCharts report={report} />
+        </div>
+      </div>
     </>
   );
 }

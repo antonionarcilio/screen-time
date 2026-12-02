@@ -717,9 +717,6 @@
   "reportsEmptyFiltered": {
     "message": "Nenhum tempo corresponde a estes filtros neste período. Limpe um filtro ou escolha outro período."
   },
-  "reportsSiteSearch": {
-    "message": "Buscar sites"
-  },
   "reportsWeekdaySunday": {
     "message": "Dom"
   },
@@ -1372,5 +1369,14 @@
   },
   "settingsFullscreenOptionNever": {
     "message": "Nunca contar em tela cheia"
+  },
+  "reportsGroupingLabel": {
+    "message": "Agrupar tempo por"
+  },
+  "reportsGroupBySite": {
+    "message": "Por site"
+  },
+  "reportsGroupByCategory": {
+    "message": "Por categoria"
   }
 }

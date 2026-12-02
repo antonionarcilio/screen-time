@@ -4,5 +4,8 @@ import type { TrackingState } from '@/schemas/tracking-state';
 export const INITIAL_TRACKING_STATE: TrackingState = {
   focusedTab: null,
   openInterval: null,
+  openObservedSession: null,
   idle: false,
+  locked: false,
+  windowFullscreen: false,
 };

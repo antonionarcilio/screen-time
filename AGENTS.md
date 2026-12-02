@@ -10,11 +10,20 @@ WXT, TypeScript (strict), React, shadcn/ui, Tailwind CSS, Recharts, TanStack Tab
 
 ## Product rules (do not change without asking)
 
-- Time counts only when: browser window focused AND tab is the active one AND hostname matches a
-  monitoring rule AND `chrome.idle` state is `active`. Idle/locked never counts, even with media playing.
+- Time counts only when: browser window focused AND tab is the active one AND hostname is monitored
+  (an enabled rule covers it) or, in "monitor everything" mode, observed AND `chrome.idle` state is
+  `active`. Idle/locked never counts, even with media playing. Full screen has a three-valued
+  setting: "normal" (the default, a full-screen window counts like any other), "counts-when-idle"
+  (it keeps counting while the system reports idle) and "never-counts" (a full-screen window never
+  counts, even while the user is active). A locked screen never counts in any of them.
 - Store the hostname only. Never store URL, title or query string.
-- Hostnames that match no rule are never persisted.
-- No `host_permissions`, no `<all_urls>`, no content scripts, no network requests. Incognito is off by default.
+- Hostnames that match no rule: with the monitoring mode "allowlist" (the default) they are never
+  persisted. With the mode "all" (explicit opt-in, behind a confirmation warning) they are persisted
+  only as hostname totals per local day and hour, never as intervals, never with an address or
+  title, and never for automatically skipped hosts (localhost, IP addresses, single-label names,
+  `.local`, `.internal`, `.lan`, `.home`, `.corp`). A monitored hostname is never observed.
+- No `host_permissions`, no `<all_urls>`, no content scripts, no network requests (in both modes).
+  Incognito is off by default (observed time follows the same incognito setting).
 - Permissions: `storage`, `idle`, `alarms`, `tabs`, `unlimitedStorage`. Adding one needs approval.
 - Rule, display name and category are resolved at query time, never stored on the interval.
 
@@ -44,14 +53,20 @@ WXT, TypeScript (strict), React, shadcn/ui, Tailwind CSS, Recharts, TanStack Tab
 
 ```
 src/
-  entrypoints/   background.ts, popup/ (today's total and top sites), options/ (tabs: Reports, Monitored sites, Categories, Settings, Data)
-  core/          pure logic: monitoring-rules/ (hostname normalization, rule matching), session-tracking/ (counting state machine, URL to hostname, orphan-recovery.ts, interval-noise.ts), reporting/ (local-day and range math, hour splitting, report-filters.ts, per-day, per-hour, per-weekday, per-site and per-category totals, today-summary, format-duration)
-  schemas/       Zod schemas and derived types (monitoring-rule.ts, category.ts, interval.ts, tracking-state.ts, settings.ts, backup-document.ts, retention-days.ts and the *-draft-check.ts form checks)
-  storage/       repositories: monitoring-rule-repository.ts, category-repository.ts, settings-repository.ts, tracking-state-repository.ts (session storage), Dexie database.ts and interval-repository.ts (atomic discard and merge of noise), range-report-query.ts, backup-export.ts, backup-import.ts, interval-deletion.ts, mutation-queue.ts (serialized writes)
-  tracking/      wiring between browser events and the core: event listeners, serial queue, session tracker, idle-tracking.ts (idle threshold and idle events), heartbeat-tracking.ts, orphan-controls.ts, orphan-storage.ts (heartbeat alarm and orphan recovery)
-  platform/      browser API adapters (tabs.ts, windows.ts, idle.ts, alarms.ts, lifecycle.ts, session-storage.ts, local-storage.ts, active-tab.ts, options-page.ts, translate.ts, message-catalog.ts)
-  ui/            components/ui/ (shadcn), PreferencesBoundary.tsx (language and theme), features/ (popup, reports, options-navigation, monitored-sites, categories, settings, data), hooks/, lib/ (translate-duration, apply-theme, download-text-file), mount.tsx
-  testing/       test harness: setup.ts (fake browser), fake-clock.ts, memory-database.ts, memory-screen-time-database.ts, simulated-browser.ts (windows, tabs, incognito, idle, lock, alarms), tracking-world.ts, seed-backup-data.ts, stub-resize-observer.ts
+  entrypoints/   background.ts, popup/ (today's total and top sites), limit-blocked/ (block page of an exhausted limit), options/ (tabs: Reports, Monitored sites, Categories, Limits, Discover, Settings, Data)
+  core/          pure logic:
+                 monitoring-rules/ (hostname normalization, rule matching, rule-coverage, exclusion-conflicts)
+                 display-name-suggestion/ (bundled dictionary of known sites, suggestDisplayName, chooseRuleDisplayName for the popup)
+                 limits/ (limit usage today, targets, enforcement decision and first-to-exhaust rule, overrides, 80% warning, block page address and return address)
+                 observation/ (observed buckets per local day and hour, totals, period and retention maths)
+                 session-tracking/ (counting state machine incl. idle, lock, fullscreen and the monitored/observed/ignored tier, automatic skips, URL to hostname, orphan-recovery, interval-noise)
+                 reporting/ (local-day and range math, hour splitting, report-filters, local-week and week-selection, weekly-heatmap (7 by 24 matrix), per-day, per-site and per-category totals, today-summary, format-duration)
+  schemas/       Zod schemas and derived types: monitoring-rule, category, interval, tracking-state, settings, limit, limit-override, observed-bucket, excluded-hostnames, backup-document (format versions 1, 2 and 3), retention-days and the *-draft-check form checks
+  storage/       repositories: monitoring-rule, category, limit (+ limit-store queue), limit-override, exclusion-list, settings, tracking-state (session storage); Dexie database.ts (intervals, observed buckets) with interval-repository (atomic discard and merge of noise) and observed-bucket-repository; queries (range-report, weekly-heatmap, oldest-interval); backup-export/backup-import; interval-deletion, exclude-observed-site, observed-data-controls; mutation-queue (serialized writes)
+  tracking/      wiring between browser events and the core: event listeners, serial queue, session tracker, tracking-policy, idle-tracking, heartbeat-tracking (re-reads focus each minute), focus-recheck (second focus read after a "no window" event), orphan-controls/orphan-storage, observed-recording and observed-retention-cleanup, limit enforcement (limit-decision-reader, limit-enforcer, block-tab, limit-enforcement-registration) and the 80% badge (limit-warning-badge)
+  platform/      browser API adapters: tabs, windows (focus, bounds and fullscreen state), idle, alarms (heartbeat, limit and cleanup alarms), action-badge, extension-pages, time-zone, lifecycle, session-storage, local-storage, active-tab, options-page, translate, message-catalog
+  ui/            components/ui/ (shadcn), ErrorBoundary.tsx, PreferencesBoundary.tsx (language and theme), features/ (popup, reports, options-navigation, monitored-sites, categories, limits, limit-blocked, discover, excluded-sites, settings, data), hooks/, lib/ (translate-duration, apply-theme, download-text-file), mount.tsx
+  testing/       test harness: setup.ts (fake browser), fake-clock.ts, memory-database.ts, memory-screen-time-database.ts, simulated-browser.ts (windows, fullscreen state, tabs and redirects, incognito, idle, lock, alarms, action badge), tracking-world.ts, limit-world.ts, category-limit-world.ts, seed-backup-data.ts, stub-resize-observer.ts
 public/_locales/ i18n (pt_BR, en)
 ```
 

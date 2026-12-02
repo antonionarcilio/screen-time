@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { loadSettings, updateSettings } from '@/storage/settings-repository';
@@ -66,7 +66,7 @@ describe('Settings theme', () => {
   });
 });
 
-describe('Settings incognito, monitoring mode and passive watching', () => {
+describe('Settings incognito and passive watching', () => {
   it('is off by default and saves the toggle, explaining the browser permission', async () => {
     const user = userEvent.setup();
     await renderSettings();
@@ -86,17 +86,44 @@ describe('Settings incognito, monitoring mode and passive watching', () => {
     );
   });
 
-  it('offers only the allowlist mode: "all" is listed but cannot be selected', async () => {
-    await renderSettings();
-    const mode = screen.getByLabelText('Monitoring mode');
-    expect(mode).toHaveValue('allowlist');
-    expect(within(mode).getByRole('option', { name: 'Only my monitored sites' })).toBeEnabled();
-    expect(within(mode).getByRole('option', { name: 'Everything (coming soon)' })).toBeDisabled();
-  });
-
   it('explains that watching without input beyond the idle threshold stops counting', async () => {
     await renderSettings();
     const note = await screen.findByText(/longer than the idle threshold, time stops counting/);
     expect(note).toHaveTextContent('Raising the idle threshold avoids this');
+  });
+});
+
+describe('Settings full screen behavior', () => {
+  it('counts normally by default, explains the options and the missing permission, and saves the choice', async () => {
+    const user = userEvent.setup();
+    await renderSettings();
+    const field = screen.getByLabelText('Full screen');
+    expect(field).toHaveValue('normal');
+    expect(screen.getByText(/It needs no extra permission/)).toBeInTheDocument();
+
+    await user.selectOptions(field, 'Never count in full screen');
+    await vi.waitFor(async () =>
+      expect(await loadSettings()).toMatchObject({ fullscreenBehavior: 'never-counts' }),
+    );
+
+    await user.selectOptions(field, 'Keep counting even when idle');
+    await vi.waitFor(async () =>
+      expect(await loadSettings()).toMatchObject({ fullscreenBehavior: 'counts-when-idle' }),
+    );
+  });
+
+  it('saving it keeps the other settings', async () => {
+    const user = userEvent.setup();
+    await updateSettings({ theme: 'dark' });
+    await renderSettings();
+
+    await user.selectOptions(screen.getByLabelText('Full screen'), 'Never count in full screen');
+
+    await vi.waitFor(async () =>
+      expect(await loadSettings()).toMatchObject({
+        fullscreenBehavior: 'never-counts',
+        theme: 'dark',
+      }),
+    );
   });
 });

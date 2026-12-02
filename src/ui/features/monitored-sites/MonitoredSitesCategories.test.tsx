@@ -23,7 +23,6 @@ describe('MonitoredSitesSection categories', () => {
     await renderSection();
 
     await user.type(screen.getByLabelText('Site (hostname)'), 'facebook.com');
-    await user.type(screen.getByLabelText('Display name'), 'Facebook');
     await user.selectOptions(await screen.findByRole('combobox', { name: 'Category' }), 'Social');
     await user.click(screen.getByRole('button', { name: 'Add site' }));
 

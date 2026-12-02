@@ -14,7 +14,7 @@ export function createOrphanControls(
       const at = dependencies.now();
       let recovered = false;
       await enqueue(async () => {
-        recovered = await recoverOrphanAt(dependencies.database, at);
+        recovered = await recoverOrphanAt(dependencies, at);
       });
       return recovered;
     },

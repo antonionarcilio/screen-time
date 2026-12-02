@@ -15,15 +15,15 @@ import { readyCategories, useCategories } from '@/ui/hooks/use-categories';
 import { useMonitoringRules } from '@/ui/hooks/use-monitoring-rules';
 import { CategoryTable } from './CategoryTable';
 import { DailyChart } from './DailyChart';
-import { HourOfDayChart } from './HourOfDayChart';
 import { ReportFilterBar } from './ReportFilterBar';
 import { ShareChart } from './ShareChart';
 import { toCategorySlices, toSiteSlices, type ShareSlice } from './share-slices';
-import { WeekdayChart } from './WeekdayChart';
+import { OutsideListTotal } from './OutsideListTotal';
 import { RangePicker } from './RangePicker';
 import { SiteTable } from './SiteTable';
 import { useOpenIntervalClock } from './use-open-interval-clock';
 import { useRangeReport, type RangeReportState } from './use-range-report';
+import { WeeklyHeatmapSection } from './WeeklyHeatmapSection';
 
 interface ReportsSectionProps {
   /** Tests inject an in-memory database; the options page uses the real one. */
@@ -54,17 +54,9 @@ function ReportTotal({ totalMilliseconds }: { totalMilliseconds: number }) {
 
 function ReportCharts({ report }: { report: RangeReport }) {
   return (
-    <>
-      <TitledSection id="reports-chart-title" title={translate('reportsChartTitle')}>
-        <DailyChart days={report.days} />
-      </TitledSection>
-      <TitledSection id="reports-hour-title" title={translate('reportsHourChartTitle')}>
-        <HourOfDayChart hours={report.hours} />
-      </TitledSection>
-      <TitledSection id="reports-weekday-title" title={translate('reportsWeekdayChartTitle')}>
-        <WeekdayChart weekdays={report.weekdays} />
-      </TitledSection>
-    </>
+    <TitledSection id="reports-chart-title" title={translate('reportsChartTitle')}>
+      <DailyChart days={report.days} />
+    </TitledSection>
   );
 }
 
@@ -156,7 +148,8 @@ function useReportContext(props: ReportsSectionProps) {
   const categories = readyCategories(categoriesState);
   const state = useRangeReport({ database, rules, categories, filters, range, timeZone, clock });
   const loading = rulesState.status === 'loading' || categoriesState.status === 'loading';
-  return { selection, setSelection, filters, setFilters, categories, range, state, loading };
+  const selected = { selection, setSelection, filters, setFilters };
+  return { ...selected, categories, range, state, loading, database, timeZone, rules, clock };
 }
 
 function readSiteOptions(state: RangeReportState): SiteOption[] {
@@ -183,7 +176,12 @@ function ReportControls({ context, state }: { context: ReportContext; state: Ran
   );
 }
 
-/** Options page section: pick a date range and filters, see time per day, hour, weekday, category and site. */
+function heatmapProps(context: ReportContext) {
+  const { database, rules, categories, filters, timeZone, clock } = context;
+  return { database, rules, categories, filters, timeZone, clock };
+}
+
+/** Options page section: pick a date range and filters, see the weekly heatmap and time per day, category and site. */
 export function ReportsSection(props: ReportsSectionProps) {
   const context = useReportContext(props);
   const state: RangeReportState = context.loading ? { status: 'loading' } : context.state;
@@ -195,6 +193,8 @@ export function ReportsSection(props: ReportsSectionProps) {
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <ReportControls context={context} state={state} />
+        {!context.loading && <WeeklyHeatmapSection {...heatmapProps(context)} />}
+        {!context.loading && <OutsideListTotal database={context.database} range={context.range} />}
         <ReportBody state={state} filtersActive={hasActiveFilters(context.filters)} />
       </CardContent>
     </Card>

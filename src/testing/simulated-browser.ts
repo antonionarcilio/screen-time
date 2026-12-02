@@ -12,6 +12,7 @@ interface SimulatedWindow {
   id: number;
   incognito: boolean;
   activeTabId: number | undefined;
+  fullscreen: boolean;
 }
 
 interface BrowserModel {
@@ -22,6 +23,8 @@ interface BrowserModel {
   inactiveSeconds: number;
   screenLocked: boolean;
   detectionIntervalSeconds: number;
+  redirects: Array<{ tabId: number; url: string }>;
+  badge: { text: string; color: string | null };
 }
 
 type IdleState = 'active' | 'idle' | 'locked';
@@ -30,7 +33,12 @@ export interface SimulatedBrowser {
   openWindow(options?: { incognito?: boolean }): number;
   /** Opens a tab in a window; it becomes the window's active tab only through `activateTab`. */
   openTab(windowId: number, url: string, options?: { audible?: boolean }): number;
-  focusWindow(windowId: number | null): Promise<void>;
+  /**
+   * Focus moves to a window (null: leaves the browser) and the focus event fires. `silent` moves it
+   * without the event: the browser did report it but the worker never got it (observed on Linux,
+   * where Chrome can send "no window" and then nothing for the window that got the focus back).
+   */
+  focusWindow(windowId: number | null, options?: { silent?: boolean }): Promise<void>;
   activateTab(tabId: number): Promise<void>;
   navigate(tabId: number, url: string): Promise<void>;
   /** The user has had no input for this long; reports `idle` once it reaches the threshold. */
@@ -38,8 +46,25 @@ export interface SimulatedBrowser {
   userActive(): Promise<void>;
   lockScreen(): Promise<void>;
   unlockScreen(): Promise<void>;
+  /**
+   * The window enters or leaves full screen and the bounds event fires for it. `silent` changes the
+   * state without any event (a missed or unsupported event), for the heartbeat backstop.
+   */
+  setWindowFullscreen(
+    windowId: number,
+    fullscreen: boolean,
+    options?: { silent?: boolean },
+  ): Promise<void>;
   /** The named alarm fires, as the browser does when its period elapses. */
   fireAlarm(name: string): Promise<void>;
+  /** The address a tab shows now (a redirect by the extension changes it, like a navigation). */
+  tabUrl(tabId: number): string;
+  /** Every `tabs.update` the extension made, in order: which tab was sent to which address. */
+  redirects(): Array<{ tabId: number; url: string }>;
+  /** The text on the extension icon badge now; empty when there is none. */
+  badgeText(): string;
+  /** The background colour the extension last set on the icon badge, or null if it never did. */
+  badgeColor(): string | null;
   /** The idle threshold the extension last asked the browser to use, in seconds. */
   idleDetectionInterval(): number;
 }
@@ -61,12 +86,54 @@ function installReads(model: BrowserModel): void {
       .map((tab) => describeTab(model, tab))
       .filter((tab) => query.windowId === undefined || tab.windowId === query.windowId)
       .filter((tab) => query.active === undefined || tab.active === query.active)) as never;
+  installWindowReads(model);
+}
+
+function installWindowReads(model: BrowserModel): void {
   fakeBrowser.windows.getAll = (async () =>
     [...model.windows.values()].map((window) => ({
       id: window.id,
       incognito: window.incognito,
       focused: window.id === model.focusedWindowId,
+      state: windowState(window),
     }))) as never;
+  fakeBrowser.windows.get = (async (windowId: number) => {
+    const window = model.windows.get(windowId);
+    if (!window) throw new Error(`No window with id ${windowId}`);
+    return { id: window.id, incognito: window.incognito, state: windowState(window) };
+  }) as never;
+}
+
+function windowState(window: SimulatedWindow): 'fullscreen' | 'normal' {
+  return window.fullscreen ? 'fullscreen' : 'normal';
+}
+
+// `tabs.update` with a URL behaves like a navigation: the tab shows the new address and the browser
+// reports it. The report is not awaited: the tracker calls this from inside its serial queue, and
+// the event it triggers queues behind that very task.
+function installTabUpdate(model: BrowserModel): void {
+  fakeBrowser.tabs.update = (async (tabId: number, properties: { url?: string }) => {
+    const tab = model.tabs.get(tabId);
+    if (!tab) throw new Error(`No tab with id ${tabId}`);
+    if (properties.url === undefined) return describeTab(model, tab);
+    model.redirects.push({ tabId, url: properties.url });
+    tab.url = properties.url;
+    const { url } = properties;
+    void Promise.resolve().then(() =>
+      fakeBrowser.tabs.onUpdated.trigger(tabId, { url }, describeTab(model, tab) as never),
+    );
+    return describeTab(model, tab);
+  }) as never;
+}
+
+// The toolbar badge is global in the extension: the simulated browser records what it was set to.
+function installBadge(model: BrowserModel): void {
+  fakeBrowser.action.setBadgeText = (async ({ text }: { text?: string | null }) => {
+    model.badge.text = text ?? '';
+  }) as never;
+  fakeBrowser.action.setBadgeBackgroundColor = (async ({ color }: { color: unknown }) => {
+    model.badge.color = typeof color === 'string' ? color : JSON.stringify(color);
+  }) as never;
 }
 
 function computeIdleState(model: BrowserModel, thresholdSeconds: number): IdleState {
@@ -128,13 +195,45 @@ function createIdleActions(
   };
 }
 
+// The fake browser leaves windows.onBoundsChanged unimplemented, so this installs a minimal event.
+function installBoundsEvent(): { trigger: (window: object) => Promise<void> } {
+  type BoundsListener = (window: object) => unknown;
+  const listeners = new Set<BoundsListener>();
+  (fakeBrowser.windows as { onBoundsChanged: unknown }).onBoundsChanged = {
+    addListener: (listener: BoundsListener) => void listeners.add(listener),
+    removeListener: (listener: BoundsListener) => void listeners.delete(listener),
+    hasListener: (listener: BoundsListener) => listeners.has(listener),
+  };
+  return {
+    trigger: async (window) =>
+      void (await Promise.all([...listeners].map((listener) => listener(window)))),
+  };
+}
+
+function createWindowStateActions(
+  model: BrowserModel,
+  boundsEvent: { trigger: (window: object) => Promise<void> },
+): Pick<SimulatedBrowser, 'setWindowFullscreen'> {
+  return {
+    async setWindowFullscreen(windowId, fullscreen, { silent = false } = {}) {
+      const window = model.windows.get(windowId)!;
+      // The real browser's event can carry the state from before the change (verified in
+      // Chromium), so the event gets the old one and the tracker must re-read the window.
+      const staleState = windowState(window);
+      window.fullscreen = fullscreen;
+      if (silent) return;
+      await boundsEvent.trigger({ id: window.id, state: staleState });
+    },
+  };
+}
+
 function createLayoutActions(
   model: BrowserModel,
 ): Pick<SimulatedBrowser, 'openWindow' | 'openTab'> {
   return {
     openWindow({ incognito = false } = {}) {
       const id = model.nextId++;
-      model.windows.set(id, { id, incognito, activeTabId: undefined });
+      model.windows.set(id, { id, incognito, activeTabId: undefined, fullscreen: false });
       return id;
     },
     openTab(windowId, url, { audible = false } = {}) {
@@ -146,15 +245,22 @@ function createLayoutActions(
   };
 }
 
+async function focusWindowInModel(
+  model: BrowserModel,
+  windowId: number | null,
+  silent: boolean,
+): Promise<void> {
+  model.focusedWindowId = windowId;
+  if (silent) return;
+  // WINDOW_ID_NONE (-1) is what the real browser sends when focus leaves the browser.
+  await fakeBrowser.windows.onFocusChanged.trigger(windowId ?? -1);
+}
+
 function createEventActions(
   model: BrowserModel,
 ): Pick<SimulatedBrowser, 'focusWindow' | 'activateTab' | 'navigate'> {
   return {
-    async focusWindow(windowId) {
-      model.focusedWindowId = windowId;
-      // WINDOW_ID_NONE (-1) is what the real browser sends when focus leaves the browser.
-      await fakeBrowser.windows.onFocusChanged.trigger(windowId ?? -1);
-    },
+    focusWindow: (windowId, { silent = false } = {}) => focusWindowInModel(model, windowId, silent),
     async activateTab(tabId) {
       const tab = model.tabs.get(tabId)!;
       model.windows.get(tab.windowId)!.activeTabId = tabId;
@@ -184,7 +290,26 @@ function createAlarmActions(): Pick<SimulatedBrowser, 'fireAlarm'> {
  * @example const browser = createSimulatedBrowser(); await browser.focusWindow(browser.openWindow());
  */
 export function createSimulatedBrowser(): SimulatedBrowser {
-  const model: BrowserModel = {
+  const model = createBrowserModel();
+  installReads(model);
+  installTabUpdate(model);
+  installBadge(model);
+  const idleEvent = installIdle(model);
+  const boundsEvent = installBoundsEvent();
+  return {
+    ...createWindowStateActions(model, boundsEvent),
+    ...createLayoutActions(model),
+    ...createEventActions(model),
+    ...createIdleActions(model, idleEvent),
+    ...createAlarmActions(),
+    ...createTabReads(model),
+    badgeText: () => model.badge.text,
+    badgeColor: () => model.badge.color,
+  };
+}
+
+function createBrowserModel(): BrowserModel {
+  return {
     windows: new Map(),
     tabs: new Map(),
     focusedWindowId: null,
@@ -192,13 +317,14 @@ export function createSimulatedBrowser(): SimulatedBrowser {
     inactiveSeconds: 0,
     screenLocked: false,
     detectionIntervalSeconds: 60,
+    redirects: [],
+    badge: { text: '', color: null },
   };
-  installReads(model);
-  const idleEvent = installIdle(model);
+}
+
+function createTabReads(model: BrowserModel): Pick<SimulatedBrowser, 'tabUrl' | 'redirects'> {
   return {
-    ...createLayoutActions(model),
-    ...createEventActions(model),
-    ...createIdleActions(model, idleEvent),
-    ...createAlarmActions(),
+    tabUrl: (tabId) => model.tabs.get(tabId)!.url,
+    redirects: () => [...model.redirects],
   };
 }

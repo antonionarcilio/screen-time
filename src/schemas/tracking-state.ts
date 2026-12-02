@@ -17,6 +17,10 @@ export const focusedTabSchema = z
     windowId: windowOrTabId('focused window id'),
     tabId: windowOrTabId('focused tab id'),
     monitoredHostname: recordedHostnameSchema.nullable(),
+    // Set only while the "monitor everything" mode is on and the tab is outside the list: it is
+    // the observed counterpart of `monitoredHostname`. Defaulted so states saved before it
+    // existed still read as "nothing observed".
+    observedHostname: recordedHostnameSchema.nullable().default(null),
   })
   .strict();
 
@@ -35,13 +39,25 @@ export const openIntervalSchema = z
   })
   .strict();
 
+/** The observed session in progress: same shape as an interval, but it closes into buckets. */
+export const openObservedSessionSchema = openIntervalSchema;
+
 export const trackingStateSchema = z
   .object({
     focusedTab: focusedTabSchema.nullable(),
     openInterval: openIntervalSchema.nullable(),
+    // Never both this and `openInterval`: a tab is monitored or observed. Defaulted for old states.
+    openObservedSession: openObservedSessionSchema.nullable().default(null),
     // True while the system reports idle or locked. Defaulted so a state saved before this field
     // existed still reads as active.
     idle: z.boolean({ error: shapeError('idle flag', 'true or false') }).default(false),
+    // True while the screen is locked (also counted in `idle`): the full-screen rule never
+    // overrides it. Defaulted for states saved before this field existed.
+    locked: z.boolean({ error: shapeError('locked flag', 'true or false') }).default(false),
+    // Whether the focused window is in full screen; false when nothing is focused.
+    windowFullscreen: z
+      .boolean({ error: shapeError('window full screen flag', 'true or false') })
+      .default(false),
   })
   .strict();
 

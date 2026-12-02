@@ -46,12 +46,13 @@ function CategoryFormButtons(props: { submitMessageName: string; onCancel?: () =
   );
 }
 
-/** One form for adding and editing a category, so both paths validate and report errors alike. */
-export function CategoryForm({ submitMessageName, onCancel, ...options }: CategoryFormProps) {
-  const form = useCategoryForm(options);
+// The name field has a fixed width instead of stretching: stretched, it pushed the colour input to
+// the far right edge, where Chrome's native colour popup (it opens at the input and extends right
+// and down) ran off the screen and was cut. Next to the name there is room for it.
+function NameAndColorRow({ form }: { form: CategoryFormState }) {
   return (
-    <form onSubmit={form.submit} noValidate className="flex flex-col gap-3">
-      <div className="flex flex-col gap-3 sm:flex-row">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+      <div className="w-full sm:w-72">
         <RuleTextField
           label={translate('categoriesNameLabel')}
           placeholder={translate('categoriesNamePlaceholder')}
@@ -59,8 +60,18 @@ export function CategoryForm({ submitMessageName, onCancel, ...options }: Catego
           errorMessage={form.errors.name}
           onChange={form.setName}
         />
-        <ColorField form={form} />
       </div>
+      <ColorField form={form} />
+    </div>
+  );
+}
+
+/** One form for adding and editing a category, so both paths validate and report errors alike. */
+export function CategoryForm({ submitMessageName, onCancel, ...options }: CategoryFormProps) {
+  const form = useCategoryForm(options);
+  return (
+    <form onSubmit={form.submit} noValidate className="flex flex-col gap-3">
+      <NameAndColorRow form={form} />
       <FieldError id="category-form-error" message={form.errors.form} />
       <CategoryFormButtons submitMessageName={submitMessageName} onCancel={onCancel} />
     </form>

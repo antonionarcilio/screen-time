@@ -4,17 +4,22 @@ import { HEARTBEAT_ALARM_NAME } from './heartbeat-tracking';
 
 const MINUTE = 60 * SECOND;
 
+// Other named alarms (observed data cleanup, limits) live beside the heartbeat.
+async function heartbeatAlarms() {
+  return (await fakeBrowser.alarms.getAll()).filter((alarm) => alarm.name === HEARTBEAT_ALARM_NAME);
+}
+
 // Seam 1: heartbeat alarm, worker restarts and a fake clock in, stored intervals out.
 describe('tracking resilience', () => {
   it('creates the one-minute heartbeat alarm once and keeps it across worker restarts', async () => {
     const world = await createTrackingWorld();
-    await vi.waitFor(async () => expect(await fakeBrowser.alarms.getAll()).toHaveLength(1));
-    const [alarm] = await fakeBrowser.alarms.getAll();
+    await vi.waitFor(async () => expect(await heartbeatAlarms()).toHaveLength(1));
+    const [alarm] = await heartbeatAlarms();
     world.restartWorker();
     await world.fireHeartbeat();
 
     expect(alarm).toMatchObject({ name: HEARTBEAT_ALARM_NAME, periodInMinutes: 1 });
-    expect(await fakeBrowser.alarms.getAll()).toEqual([alarm]);
+    expect(await heartbeatAlarms()).toEqual([alarm]);
   });
 
   it('loses at most the time since the last heartbeat after a crash', async () => {

@@ -24,6 +24,19 @@ function RuleList({ rules, categories }: { rules: MonitoringRule[]; categories: 
   );
 }
 
+function AddRuleForm({ rules, categories }: { rules: MonitoringRule[]; categories: Category[] }) {
+  return (
+    <RuleForm
+      rules={rules}
+      categories={categories}
+      initialValues={NEW_RULE_VALUES}
+      autofillDisplayName
+      submitMessageName="monitoredSitesAddButton"
+      onSubmit={async (draft) => void (await addMonitoringRule(draft))}
+    />
+  );
+}
+
 function SectionBody(props: { state: MonitoringRulesState; categories: Category[] }) {
   const { state, categories } = props;
   if (state.status === 'loading') return <p>{translate('monitoredSitesLoading')}</p>;
@@ -33,13 +46,7 @@ function SectionBody(props: { state: MonitoringRulesState; categories: Category[
     );
   return (
     <>
-      <RuleForm
-        rules={state.rules}
-        categories={categories}
-        initialValues={NEW_RULE_VALUES}
-        submitMessageName="monitoredSitesAddButton"
-        onSubmit={async (draft) => void (await addMonitoringRule(draft))}
-      />
+      <AddRuleForm rules={state.rules} categories={categories} />
       <RuleList rules={state.rules} categories={categories} />
     </>
   );

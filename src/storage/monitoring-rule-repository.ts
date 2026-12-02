@@ -1,10 +1,21 @@
-import { readLocalValue, writeLocalValue, onLocalValueChanged } from '@/platform/local-storage';
+import {
+  readLocalValue,
+  writeLocalValue,
+  writeLocalValues,
+  onLocalValueChanged,
+} from '@/platform/local-storage';
 import {
   monitoringRuleDraftSchema,
   monitoringRuleListSchema,
   type MonitoringRule,
 } from '@/schemas/monitoring-rule';
 import { parseOrThrow } from '@/schemas/parse-or-throw';
+import {
+  enqueueLimitMutation,
+  LIMITS_STORAGE_KEY,
+  limitsWithoutTarget,
+  listLimits,
+} from './limit-store';
 import { createMutationQueue } from './mutation-queue';
 
 export const MONITORING_RULES_STORAGE_KEY = 'monitoringRules';
@@ -75,12 +86,22 @@ export function setMonitoringRuleEnabled(
   });
 }
 
-/** Removes a rule. Recorded intervals are untouched; they keep their raw hostname. */
+/**
+ * Removes a rule and the limits that point to it. Recorded intervals are untouched; they keep
+ * their raw hostname. The rules and the limits are written in one storage call so a crash cannot
+ * leave a limit pointing to a site that is gone.
+ */
 export function removeMonitoringRule(ruleId: string): Promise<void> {
   return enqueueMutation(async () => {
     const rules = await listMonitoringRules();
     requireRule(rules, ruleId);
-    await saveRules(rules.filter((rule) => rule.id !== ruleId));
+    await enqueueLimitMutation(async () => {
+      const limits = limitsWithoutTarget(await listLimits(), { kind: 'rule', id: ruleId });
+      await writeLocalValues({
+        [MONITORING_RULES_STORAGE_KEY]: rules.filter((rule) => rule.id !== ruleId),
+        [LIMITS_STORAGE_KEY]: limits,
+      });
+    });
   });
 }
 

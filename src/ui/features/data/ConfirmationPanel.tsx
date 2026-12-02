@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { translate } from '@/platform/translate';
 import { Button } from '@/ui/components/ui/button';
 
@@ -7,6 +7,8 @@ interface ConfirmationPanelProps {
   confirmLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Longer explanation shown under the question (the monitor-everything warning). */
+  children?: ReactNode;
 }
 
 function ConfirmationButtons(props: ConfirmationPanelProps) {
@@ -31,6 +33,7 @@ export function ConfirmationPanel(props: ConfirmationPanelProps) {
       <p id={questionId} className="text-sm font-medium">
         {props.question}
       </p>
+      {props.children}
       <ConfirmationButtons {...props} />
     </div>
   );

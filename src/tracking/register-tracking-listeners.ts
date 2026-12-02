@@ -1,6 +1,7 @@
 import { onBrowserSessionStart } from '@/platform/lifecycle';
 import { onTabActivated, onTabNavigated } from '@/platform/tabs';
-import { onWindowFocusChanged } from '@/platform/windows';
+import { onWindowFocusChanged, onWindowBoundsChanged } from '@/platform/windows';
+import { onExcludedHostnamesChanged } from '@/storage/exclusion-list-repository';
 import { onMonitoringRulesChanged } from '@/storage/monitoring-rule-repository';
 import { onSettingsChanged } from '@/storage/settings-repository';
 import {
@@ -8,8 +9,12 @@ import {
   buildFocusChangedEvent,
   buildTabActivatedEvent,
   buildTabNavigatedEvent,
+  buildWindowStateChangedEvent,
 } from './observe-browser';
+import { registerLimitEnforcement } from './limit-enforcement-registration';
+import { createFocusRecheck } from './focus-recheck';
 import { registerHeartbeatTracking } from './heartbeat-tracking';
+import { registerObservedRetentionCleanup } from './observed-retention-cleanup';
 import { registerIdleTracking, type IdleTracking } from './idle-tracking';
 import {
   createSessionTracker,
@@ -23,6 +28,11 @@ function registerConfigurationRefresh(tracker: SessionTracker, refreshFocus: () 
   return [
     onMonitoringRulesChanged(() => {
       tracker.forgetRules();
+      return refreshFocus();
+    }),
+    // An excluded site stops being recorded at once, even if it is the tab in focus right now.
+    onExcludedHostnamesChanged(() => {
+      tracker.forgetExclusions();
       return refreshFocus();
     }),
     onSettingsChanged(() => {
@@ -48,9 +58,27 @@ export function registerTrackingListeners(dependencies: SessionTrackerDependenci
     ...subscribeToBrowserEvents(tracker, refreshFocus, idle),
     idle.stop,
     heartbeat.stop,
+    registerObservedRetentionCleanup(dependencies),
+    ...registerLimitEnforcement(tracker, dependencies),
     ...registerConfigurationRefresh(tracker, refreshFocus),
   ];
   return () => subscriptions.forEach((unsubscribe) => unsubscribe());
+}
+
+// A focus change is read first and re-read once shortly after when focus left the browser.
+function subscribeToFocusChanges(
+  tracker: SessionTracker,
+  refreshFocus: () => Promise<void>,
+): () => void {
+  const recheck = createFocusRecheck(refreshFocus);
+  const stopListening = onWindowFocusChanged(async (windowId) => {
+    await tracker.track(() => buildFocusChangedEvent(windowId));
+    recheck.afterFocusEvent(windowId);
+  });
+  return () => {
+    recheck.cancel();
+    stopListening();
+  };
 }
 
 function subscribeToBrowserEvents(
@@ -59,7 +87,10 @@ function subscribeToBrowserEvents(
   idle: IdleTracking,
 ): Array<() => void> {
   return [
-    onWindowFocusChanged((windowId) => tracker.track(() => buildFocusChangedEvent(windowId))),
+    subscribeToFocusChanges(tracker, refreshFocus),
+    onWindowBoundsChanged((windowId) =>
+      tracker.track(() => buildWindowStateChangedEvent(windowId)),
+    ),
     onTabActivated(({ tabId }) => tracker.track(() => buildTabActivatedEvent(tabId))),
     onTabNavigated((tab) => tracker.track(async () => buildTabNavigatedEvent(tab))),
     onBrowserSessionStart(async () => {

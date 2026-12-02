@@ -351,18 +351,6 @@
   "settingsIncognitoHelp": {
     "message": "Desativado por padrão, para que a navegação privada continue privada. Quando ativado, os sites monitorados em janelas anônimas também são contados. O navegador só deixa a extensão rodar lá se você também permitir: abra a página de extensões do navegador, abra os detalhes desta extensão e ative \"Permitir em anônimo\" (no Firefox, \"Executar em janelas privativas\")."
   },
-  "settingsMonitoringModeLabel": {
-    "message": "Modo de monitoramento"
-  },
-  "settingsMonitoringModeHelp": {
-    "message": "Apenas os sites da sua lista de monitorados são registrados. Monitorar tudo está previsto para uma versão futura e ainda não pode ser selecionado."
-  },
-  "settingsMonitoringModeOptionAllowlist": {
-    "message": "Apenas meus sites monitorados"
-  },
-  "settingsMonitoringModeOptionAll": {
-    "message": "Tudo (em breve)"
-  },
   "settingsPassiveWatchingLimitation": {
     "message": "Limitação conhecida: se você assiste a um vídeo ou lê sem tocar no teclado ou no mouse por mais tempo que o limite de inatividade, o tempo deixa de ser contado. Aumentar o limite de inatividade evita isso."
   },
@@ -489,7 +477,7 @@
     "message": "Exportar"
   },
   "dataExportDescription": {
-    "message": "Baixe um arquivo JSON com seus sites monitorados, categorias, configurações e todos os intervalos registrados."
+    "message": "Baixe um arquivo JSON com seus sites monitorados, categorias, limites, configurações, sites excluídos, intervalos registrados e, se você usa monitorar tudo, os totais observados."
   },
   "dataExportButton": {
     "message": "Exportar dados"
@@ -514,7 +502,7 @@
     "message": "Importar"
   },
   "dataImportDescription": {
-    "message": "Restaure um backup exportado por esta extensão. A importação substitui tudo: seus sites monitorados, categorias, configurações e intervalos atuais são removidos e o conteúdo do arquivo toma o lugar. Um arquivo inválido é rejeitado e nada muda."
+    "message": "Restaure um backup exportado por esta extensão. A importação substitui tudo: seus sites monitorados, categorias, configurações, sites excluídos, intervalos e totais observados atuais são removidos e o conteúdo do arquivo toma o lugar deles. Um backup de uma versão antiga não tem sites excluídos nem totais observados, então esses ficam vazios. Um arquivo inválido é rejeitado e nada muda."
   },
   "dataImportFileLabel": {
     "message": "Arquivo de backup (JSON)"
@@ -625,11 +613,79 @@
       }
     }
   },
-  "reportsHourChartTitle": {
-    "message": "Tempo por hora do dia"
+  "reportsHeatmapTitle": {
+    "message": "Mapa de calor semanal"
   },
-  "reportsWeekdayChartTitle": {
-    "message": "Tempo por dia da semana"
+  "reportsHeatmapScope": {
+    "message": "Mostra uma semana por vez, de domingo a sábado, começando pela semana atual. Aqui valem apenas os filtros de site e de categoria; o período e os dias da semana não se aplicam."
+  },
+  "reportsHeatmapGridLabel": {
+    "message": "Tempo por hora em cada dia da semana exibida"
+  },
+  "reportsHeatmapCornerLabel": {
+    "message": "Dia"
+  },
+  "reportsHeatmapPeak": {
+    "message": "Hora mais intensa: $DAY$ às $HOUR$, $DURATION$",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      },
+      "hour": {
+        "content": "$2"
+      },
+      "duration": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportsHeatmapEmptyWeek": {
+    "message": "Nada foi registrado nesta semana."
+  },
+  "reportsHeatmapCellLabel": {
+    "message": "$DAY$, $HOUR$: $DURATION$",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      },
+      "hour": {
+        "content": "$2"
+      },
+      "duration": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportsHeatmapCellEmpty": {
+    "message": "$DAY$, $HOUR$: sem tempo",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      },
+      "hour": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsHeatmapLegendLabel": {
+    "message": "Escala de cores"
+  },
+  "reportsHeatmapLegendNone": {
+    "message": "Sem tempo"
+  },
+  "reportsHeatmapLegendLess": {
+    "message": "Menos"
+  },
+  "reportsHeatmapLegendMore": {
+    "message": "Mais"
+  },
+  "reportsHeatmapLegendLevel": {
+    "message": "Nível $LEVEL$ de 5",
+    "placeholders": {
+      "level": {
+        "content": "$1"
+      }
+    }
   },
   "reportsSiteShareTitle": {
     "message": "Participação por site"
@@ -701,5 +757,620 @@
   },
   "errorBoundaryReload": {
     "message": "Recarregar página"
+  },
+  "reportsWeekSelectorLabel": {
+    "message": "Semana exibida no mapa de calor"
+  },
+  "reportsWeekPrevious": {
+    "message": "Semana anterior"
+  },
+  "reportsWeekNext": {
+    "message": "Próxima semana"
+  },
+  "reportsWeekCurrent": {
+    "message": "Esta semana"
+  },
+  "reportsWeekPickLabel": {
+    "message": "Ir para a semana de"
+  },
+  "reportsWeekRange": {
+    "message": "$START$ a $END$",
+    "placeholders": {
+      "start": {
+        "content": "$1"
+      },
+      "end": {
+        "content": "$2"
+      }
+    }
+  },
+  "optionsTabLimits": {
+    "message": "Limites"
+  },
+  "limitsTitle": {
+    "message": "Limites diários"
+  },
+  "limitsDescription": {
+    "message": "Defina um orçamento diário de tempo para um site monitorado ou uma categoria. O limite de um site conta o site e seus subdomínios; o de uma categoria conta todos os sites da categoria. O dia vai de meia-noite a meia-noite. Quando um limite se esgota, o site é bloqueado até a meia-noite. O bloqueio pode demorar até cerca de 30 segundos."
+  },
+  "limitsLoading": {
+    "message": "Carregando limites..."
+  },
+  "limitsLoadFailed": {
+    "message": "Não foi possível ler seus limites: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsEmpty": {
+    "message": "Nenhum limite ainda. Escolha um site ou uma categoria acima e defina um tempo diário."
+  },
+  "limitsNoTargets": {
+    "message": "Adicione antes um site monitorado ou uma categoria: um limite precisa de algo a que se aplicar."
+  },
+  "limitsTargetLabel": {
+    "message": "Site ou categoria"
+  },
+  "limitsTargetPlaceholder": {
+    "message": "Escolha um site ou uma categoria"
+  },
+  "limitsTargetSitesGroup": {
+    "message": "Sites monitorados"
+  },
+  "limitsTargetCategoriesGroup": {
+    "message": "Categorias"
+  },
+  "limitsAllowanceLabel": {
+    "message": "Tempo diário (minutos)"
+  },
+  "limitsAllowancePlaceholder": {
+    "message": "60"
+  },
+  "limitsModeLabel": {
+    "message": "Tipo de bloqueio"
+  },
+  "limitsModeSoft": {
+    "message": "Flexível"
+  },
+  "limitsModeHard": {
+    "message": "Rígido"
+  },
+  "limitsExtraLabel": {
+    "message": "Minutos extras (flexível)"
+  },
+  "limitsAddButton": {
+    "message": "Adicionar limite"
+  },
+  "limitsSaveButton": {
+    "message": "Salvar"
+  },
+  "limitsCancelButton": {
+    "message": "Cancelar"
+  },
+  "limitsEditButton": {
+    "message": "Editar"
+  },
+  "limitsRemoveButton": {
+    "message": "Remover"
+  },
+  "limitsEditAction": {
+    "message": "Editar limite de $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsRemoveAction": {
+    "message": "Remover limite de $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsToggleAction": {
+    "message": "Limite de $NAME$ ativo",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsColumnTarget": {
+    "message": "Site ou categoria"
+  },
+  "limitsColumnAllowance": {
+    "message": "Tempo diário"
+  },
+  "limitsColumnMode": {
+    "message": "Tipo"
+  },
+  "limitsColumnExtra": {
+    "message": "Extra"
+  },
+  "limitsColumnUsage": {
+    "message": "Hoje"
+  },
+  "limitsColumnEnabled": {
+    "message": "Ativo"
+  },
+  "limitsColumnActions": {
+    "message": "Ações"
+  },
+  "limitsUsage": {
+    "message": "$USED$ de $ALLOWED$",
+    "placeholders": {
+      "used": {
+        "content": "$1"
+      },
+      "allowed": {
+        "content": "$2"
+      }
+    }
+  },
+  "limitsExhaustedMarker": {
+    "message": "Esgotado"
+  },
+  "limitsPausedMarker": {
+    "message": "Pausado"
+  },
+  "limitsTargetMissing": {
+    "message": "(removido)"
+  },
+  "limitsErrorTargetMissing": {
+    "message": "Escolha o site ou a categoria a que este limite se aplica."
+  },
+  "limitsErrorTargetDuplicate": {
+    "message": "$NAME$ já tem um limite. Edite esse: há um limite por site ou categoria.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsErrorAllowanceInvalid": {
+    "message": "\"$TYPED$\" não é um tempo diário válido. Informe um número inteiro de minutos de 1 a 1440.",
+    "placeholders": {
+      "typed": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsErrorExtraInvalid": {
+    "message": "\"$TYPED$\" não é válido para os minutos extras. Informe um número inteiro de minutos de 1 a 120.",
+    "placeholders": {
+      "typed": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsSaveFailed": {
+    "message": "Não foi possível salvar o limite: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsRemoveTargetConfirm": {
+    "message": "Remover com os limites"
+  },
+  "limitsRemoveTarget": {
+    "message": "Remover $NAME$ também removerá os limites dele: $COUNT$. Continuar?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "limitBlockedHeading": {
+    "message": "Limite diário atingido"
+  },
+  "limitBlockedIntro": {
+    "message": "Você usou todo o seu tempo diário em $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedCategoryIntro": {
+    "message": "Você usou todo o tempo diário da categoria $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedCategoryValue": {
+    "message": "Categoria: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedLimitLabel": {
+    "message": "Limite"
+  },
+  "limitBlockedAllowanceLabel": {
+    "message": "Limite diário"
+  },
+  "limitBlockedUsageLabel": {
+    "message": "Usado hoje"
+  },
+  "limitBlockedResetLabel": {
+    "message": "Reinicia"
+  },
+  "limitBlockedResetValue": {
+    "message": "À meia-noite (00:00 de $DATE$)",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedSoft": {
+    "message": "Este é um limite flexível. Você pode pegar mais alguns minutos ou ignorá-lo por hoje."
+  },
+  "limitBlockedLateNote": {
+    "message": "O bloqueio pode entrar em vigor até cerca de 30 segundos depois que o limite se esgota."
+  },
+  "limitBlockedUnknown": {
+    "message": "Este limite não existe mais, então não bloqueia nada. Você pode fechar esta aba."
+  },
+  "limitBlockedLoading": {
+    "message": "Carregando..."
+  },
+  "limitBlockedLoadFailed": {
+    "message": "Não foi possível ler o limite: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedExitsLabel": {
+    "message": "Formas de continuar"
+  },
+  "limitBlockedMoreMinutes": {
+    "message": "Mais $MINUTES$ minutos",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedIgnoreToday": {
+    "message": "Ignorar por hoje"
+  },
+  "limitBlockedHardReset": {
+    "message": "Este é um limite rígido: não há como contorná-lo. Ele reinicia à meia-noite (00:00 de $DATE$).",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitBlockedExitFailed": {
+    "message": "Não foi possível aplicar sua escolha: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsMonitorEverythingLabel": {
+    "message": "Monitorar todos os sites, inclusive os fora da minha lista"
+  },
+  "settingsMonitorEverythingHelp": {
+    "message": "Desativado por padrão. Quando ativado, os sites que não estão na sua lista de monitorados também são observados, apenas como totais por dia e por hora, para você descobrir onde seu tempo vai (veja a aba Descobrir). Desativar interrompe esse registro."
+  },
+  "settingsMonitorEverythingConfirmQuestion": {
+    "message": "Ativar o monitoramento de todos os sites? Leia antes."
+  },
+  "settingsMonitorEverythingWarningRecorded": {
+    "message": "O que é registrado: o nome do site (por exemplo reddit.com) e o tempo de cada site que você visita enquanto ele é a aba ativa da janela em foco e você não está ocioso, guardados como totais por dia e por hora. O registro começa agora; nada do passado é reconstruído."
+  },
+  "settingsMonitorEverythingWarningNotRecorded": {
+    "message": "O que não é registrado: endereços de páginas, títulos de páginas ou pesquisas. Endereços locais e de redes privadas nunca são registrados. Os sites da sua lista de monitorados continuam sendo registrados como antes."
+  },
+  "settingsMonitorEverythingWarningStorage": {
+    "message": "Onde fica guardado: somente neste computador, no perfil deste navegador, sem criptografia. Nada é enviado para lugar nenhum."
+  },
+  "settingsMonitorEverythingWarningDeletion": {
+    "message": "Como apagar: os dados são apagados automaticamente após o período de retenção definido abaixo (90 dias por padrão), e você pode apagar tudo de uma vez com o botão \"Apagar todos os dados observados\" abaixo. Desligar o modo interrompe o registro na hora e pergunta se os dados devem ser mantidos ou apagados."
+  },
+  "settingsMonitorEverythingConfirmButton": {
+    "message": "Sim, ativar"
+  },
+  "optionsTabDiscover": {
+    "message": "Descobrir"
+  },
+  "discoverTitle": {
+    "message": "Descobrir"
+  },
+  "discoverDescription": {
+    "message": "Sites que você visitou e que não estão na sua lista de monitorados, com o tempo total, do maior para o menor."
+  },
+  "discoverModeOff": {
+    "message": "O monitoramento de todos os sites está desativado, então os sites fora da sua lista não estão sendo observados. Para ativar, abra a aba Configurações e ligue \"Monitorar todos os sites, inclusive os fora da minha lista\"."
+  },
+  "discoverEmpty": {
+    "message": "Nenhum site foi observado ainda. Os sites que você visitar fora da sua lista aparecerão aqui depois que o modo for ativado."
+  },
+  "discoverLoading": {
+    "message": "Carregando sites observados…"
+  },
+  "discoverColumnSite": {
+    "message": "Site"
+  },
+  "discoverColumnTime": {
+    "message": "Tempo total"
+  },
+  "discoverLoadFailed": {
+    "message": "Não foi possível ler os sites observados: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsMonitorEverythingOffQuestion": {
+    "message": "Desligar o monitoramento de todos os sites? O registro para agora. O que fazer com os dados observados?"
+  },
+  "settingsMonitorEverythingOffKeep": {
+    "message": "Mantê-los até o fim do período de retenção (depois são apagados automaticamente)"
+  },
+  "settingsMonitorEverythingOffDelete": {
+    "message": "Apagá-los agora"
+  },
+  "settingsMonitorEverythingOffConfirmButton": {
+    "message": "Sim, desligar"
+  },
+  "settingsMonitorEverythingOffChoiceLabel": {
+    "message": "O que fazer com os dados observados"
+  },
+  "settingsObservedRetentionLabel": {
+    "message": "Manter dados observados por (dias)"
+  },
+  "settingsObservedRetentionHelp": {
+    "message": "Os totais observados mais antigos que isso são apagados automaticamente, mesmo com o modo desligado. Um número inteiro positivo de dias, padrão $DEFAULT$.",
+    "placeholders": {
+      "default": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsErrorObservedRetentionInvalid": {
+    "message": "\"$VALUE$\" não é uma retenção válida. Use um número inteiro positivo de dias, por exemplo 90.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsDeleteObservedButton": {
+    "message": "Apagar todos os dados observados"
+  },
+  "settingsDeleteObservedQuestion": {
+    "message": "Apagar todos os dados observados? Todos os totais registrados de sites fora da sua lista são removidos de vez. Seus sites monitorados, o tempo deles, categorias e limites não são afetados."
+  },
+  "settingsDeleteObservedConfirmButton": {
+    "message": "Sim, apagar todos os dados observados"
+  },
+  "settingsDeleteObservedDone": {
+    "message": "Dados observados apagados ($COUNT$ totais removidos).",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsDeleteObservedFailed": {
+    "message": "Não foi possível apagar os dados observados: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsObservedRetentionSaveButton": {
+    "message": "Salvar retenção"
+  },
+  "discoverPeriodLabel": {
+    "message": "Período"
+  },
+  "discoverPeriodLast7Days": {
+    "message": "Últimos 7 dias"
+  },
+  "discoverPeriodLast30Days": {
+    "message": "Últimos 30 dias"
+  },
+  "discoverPeriodRetained": {
+    "message": "Tudo o que foi guardado"
+  },
+  "discoverColumnActions": {
+    "message": "Ações"
+  },
+  "discoverEmptyPeriod": {
+    "message": "Nenhum site foi observado neste período. Escolha um período maior para ver mais."
+  },
+  "discoverMonitorButton": {
+    "message": "Monitorar"
+  },
+  "discoverMonitorAction": {
+    "message": "Monitorar $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "discoverAlreadyMonitored": {
+    "message": "Já monitorado"
+  },
+  "discoverAlreadyMonitoredPaused": {
+    "message": "Já monitorado (pausado)"
+  },
+  "discoverMonitorFailed": {
+    "message": "Não foi possível monitorar \"$SITE$\": $DETAIL$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
+  },
+  "excludedSitesTitle": {
+    "message": "Sites excluídos"
+  },
+  "excludedSitesDescription": {
+    "message": "Sites que nunca são registrados, nem sequer observados. Cada entrada também cobre seus subdomínios. O tempo já registrado de um site permanece até você apagá-lo (a ação Excluir na aba Descobrir apaga para você)."
+  },
+  "excludedSitesHostnameLabel": {
+    "message": "Nome de host a excluir"
+  },
+  "excludedSitesHostnamePlaceholder": {
+    "message": "banco.exemplo.com"
+  },
+  "excludedSitesAddButton": {
+    "message": "Excluir site"
+  },
+  "excludedSitesRemoveButton": {
+    "message": "Remover"
+  },
+  "excludedSitesRemoveAction": {
+    "message": "Parar de excluir $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesEmpty": {
+    "message": "Nenhum site excluído."
+  },
+  "excludedSitesLoading": {
+    "message": "Carregando sites excluídos…"
+  },
+  "excludedSitesLoadFailed": {
+    "message": "Não foi possível ler os sites excluídos: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesSaveFailed": {
+    "message": "Não foi possível salvar o site excluído: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesErrorInvalid": {
+    "message": "\"$VALUE$\" não é um site válido. Use um nome de host como banco.exemplo.com: letras, dígitos, hífens e pontos, sem esquema, caminho ou porta.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesErrorDuplicate": {
+    "message": "\"$VALUE$\" já está excluído. Informe um site que ainda não está na lista.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "excludedSitesErrorConflict": {
+    "message": "\"$VALUE$\" não pode ser excluído porque desativaria em silêncio seus sites monitorados: $RULES$. Remova primeiro esse site monitorado e depois exclua.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      },
+      "rules": {
+        "content": "$2"
+      }
+    }
+  },
+  "discoverExcludeButton": {
+    "message": "Excluir"
+  },
+  "discoverExcludeAction": {
+    "message": "Excluir $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "discoverExcludeQuestion": {
+    "message": "Excluir $NAME$? Ele nunca mais será registrado, e tudo o que já foi registrado para ele e seus subdomínios (todo o tempo observado, por dia e hora) será apagado. Isso não pode ser desfeito.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "discoverExcludeConfirm": {
+    "message": "Sim, excluir e apagar"
+  },
+  "discoverExcludeFailed": {
+    "message": "Não foi possível excluir o site: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataExportObservedWarning": {
+    "message": "Este arquivo contém totais de navegação observados: os hostnames que você visitou fora dos seus sites monitorados e o tempo em cada um, por hora. Não o compartilhe sem cuidado."
+  },
+  "dataExportNoObservedNote": {
+    "message": "Não há totais de navegação observados para exportar, então este arquivo contém apenas sua configuração e o tempo monitorado."
+  },
+  "dataImportConfirmMonitorEverything": {
+    "message": "Este backup ativa o monitorar tudo: depois da importação a extensão registra o tempo em todos os sites que você visitar, como totais de hostname por hora."
+  },
+  "dataImportConfirmObserved": {
+    "message": "Este backup contém totais de navegação observados ($COUNT$ totais de hostname e hora). Eles substituem os registrados agora.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsOutsideListLabel": {
+    "message": "Tempo fora da sua lista"
+  },
+  "reportsOutsideListModeOff": {
+    "message": "O monitoramento de todos os sites está desligado. Este total vem de dados guardados antes e não está aumentando."
+  },
+  "settingsFullscreenLabel": {
+    "message": "Tela cheia"
+  },
+  "settingsFullscreenHelp": {
+    "message": "Como uma janela do navegador em tela cheia é contada. \"Contar normalmente\" trata a janela como qualquer outra: deixa de contar quando o sistema indica que você está inativo. \"Continuar contando mesmo ocioso\" segue contando enquanto você assiste, por exemplo a um vídeo, sem tocar no teclado nem no mouse. \"Nunca contar em tela cheia\" deixa a janela em tela cheia de fora, mesmo enquanto você mexe o mouse. Tela bloqueada nunca é contada. Não precisa de nenhuma permissão extra. Depende de o navegador informar a janela como tela cheia, o que o Chrome faz para o vídeo de uma página."
+  },
+  "settingsFullscreenOptionNormal": {
+    "message": "Contar normalmente"
+  },
+  "settingsFullscreenOptionCountsWhenIdle": {
+    "message": "Continuar contando mesmo ocioso"
+  },
+  "settingsFullscreenOptionNever": {
+    "message": "Nunca contar em tela cheia"
   }
 }

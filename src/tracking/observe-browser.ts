@@ -2,7 +2,7 @@ import { hostnameFromTrackableUrl } from '@/core/session-tracking/trackable-url'
 import type { ObservedTab, TrackingEvent } from '@/core/session-tracking/session-tracking';
 import { readActiveTab, readTab, type BrowserTab } from '@/platform/tabs';
 import { readSystemIdleState, type SystemIdleState } from '@/platform/idle';
-import { readFocusedWindowId } from '@/platform/windows';
+import { readFocusedWindowId, readWindowFullscreen } from '@/platform/windows';
 
 // The URL is turned into a hostname right here and dropped: nothing past this point sees it.
 function toObservedTab(tab: BrowserTab): ObservedTab {
@@ -16,13 +16,24 @@ function toObservedTab(tab: BrowserTab): ObservedTab {
 
 /** Focus moved to a window (or left the browser: null); reads that window's active tab. */
 export async function buildFocusChangedEvent(windowId: number | null): Promise<TrackingEvent> {
-  const activeTab = windowId === null ? null : await readActiveTab(windowId);
-  return { type: 'focus-changed', tab: activeTab && toObservedTab(activeTab) };
+  if (windowId === null) return { type: 'focus-changed', tab: null, fullscreen: false };
+  const activeTab = await readActiveTab(windowId);
+  const fullscreen = await readWindowFullscreen(windowId);
+  return { type: 'focus-changed', tab: activeTab && toObservedTab(activeTab), fullscreen };
 }
 
 /** Re-reads who has focus right now: used at browser start and after the rules changed. */
 export async function buildCurrentFocusEvent(): Promise<TrackingEvent> {
   return buildFocusChangedEvent(await readFocusedWindowId());
+}
+
+/** A window's bounds changed (maybe it entered or left full screen); reads its state fresh. */
+export async function buildWindowStateChangedEvent(windowId: number): Promise<TrackingEvent> {
+  return {
+    type: 'window-state-changed',
+    windowId,
+    fullscreen: await readWindowFullscreen(windowId),
+  };
 }
 
 /** A tab became active; null when it was closed before it could be read. */
@@ -36,9 +47,9 @@ export function buildTabNavigatedEvent(tab: BrowserTab): TrackingEvent {
   return { type: 'tab-navigated', tab: toObservedTab(tab) };
 }
 
-/** Both `idle` and `locked` stop counting; only `active` lets time run. */
+/** Both `idle` and `locked` stop counting (unless the full-screen rule applies to plain idle). */
 export function buildIdleStateChangedEvent(state: SystemIdleState): TrackingEvent {
-  return { type: 'idle-state-changed', idle: state !== 'active' };
+  return { type: 'idle-state-changed', idle: state !== 'active', locked: state === 'locked' };
 }
 
 /** Re-reads the idle state for a threshold: used at startup and after the threshold changed. */

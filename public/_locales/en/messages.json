@@ -1127,5 +1127,51 @@
         "content": "$1"
       }
     }
+  },
+  "discoverPeriodLabel": {
+    "message": "Period"
+  },
+  "discoverPeriodLast7Days": {
+    "message": "Last 7 days"
+  },
+  "discoverPeriodLast30Days": {
+    "message": "Last 30 days"
+  },
+  "discoverPeriodRetained": {
+    "message": "Everything retained"
+  },
+  "discoverColumnActions": {
+    "message": "Actions"
+  },
+  "discoverEmptyPeriod": {
+    "message": "No site was observed in this period. Pick a longer period to see more."
+  },
+  "discoverMonitorButton": {
+    "message": "Monitor"
+  },
+  "discoverMonitorAction": {
+    "message": "Monitor $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "discoverAlreadyMonitored": {
+    "message": "Already monitored"
+  },
+  "discoverAlreadyMonitoredPaused": {
+    "message": "Already monitored (paused)"
+  },
+  "discoverMonitorFailed": {
+    "message": "Could not monitor \"$SITE$\": $DETAIL$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
   }
 }

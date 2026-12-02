@@ -39,9 +39,9 @@ describe('Discover section', () => {
         .map((cell) => cell.textContent),
     );
     expect(cells).toEqual([
-      ['big.com', '2h 5min'],
-      ['middle.com', '45min'],
-      ['small.com', '5min'],
+      ['big.com', '2h 5min', 'Monitor'],
+      ['middle.com', '45min', 'Monitor'],
+      ['small.com', '5min', 'Monitor'],
     ]);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });

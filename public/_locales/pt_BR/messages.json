@@ -1127,5 +1127,51 @@
         "content": "$1"
       }
     }
+  },
+  "discoverPeriodLabel": {
+    "message": "Período"
+  },
+  "discoverPeriodLast7Days": {
+    "message": "Últimos 7 dias"
+  },
+  "discoverPeriodLast30Days": {
+    "message": "Últimos 30 dias"
+  },
+  "discoverPeriodRetained": {
+    "message": "Tudo o que foi guardado"
+  },
+  "discoverColumnActions": {
+    "message": "Ações"
+  },
+  "discoverEmptyPeriod": {
+    "message": "Nenhum site foi observado neste período. Escolha um período maior para ver mais."
+  },
+  "discoverMonitorButton": {
+    "message": "Monitorar"
+  },
+  "discoverMonitorAction": {
+    "message": "Monitorar $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "discoverAlreadyMonitored": {
+    "message": "Já monitorado"
+  },
+  "discoverAlreadyMonitoredPaused": {
+    "message": "Já monitorado (pausado)"
+  },
+  "discoverMonitorFailed": {
+    "message": "Não foi possível monitorar \"$SITE$\": $DETAIL$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
   }
 }

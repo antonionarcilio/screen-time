@@ -477,7 +477,7 @@
     "message": "Export"
   },
   "dataExportDescription": {
-    "message": "Download one JSON file with your monitored sites, categories, limits, settings and all recorded intervals."
+    "message": "Download one JSON file with your monitored sites, categories, limits, settings, excluded sites, recorded intervals and, if you use monitor everything, the observed totals."
   },
   "dataExportButton": {
     "message": "Export data"
@@ -502,7 +502,7 @@
     "message": "Import"
   },
   "dataImportDescription": {
-    "message": "Restore a backup exported by this extension. Importing replaces everything: your current monitored sites, categories, settings and intervals are removed and the file contents take their place. A file that is invalid is rejected and nothing changes."
+    "message": "Restore a backup exported by this extension. Importing replaces everything: your current monitored sites, categories, settings, excluded sites, intervals and observed totals are removed and the file contents take their place. A backup made by an older version has no excluded sites or observed totals, so those end up empty. A file that is invalid is rejected and nothing changes."
   },
   "dataImportFileLabel": {
     "message": "Backup file (JSON)"
@@ -1337,6 +1337,23 @@
     "message": "Could not exclude the site: $DETAIL$",
     "placeholders": {
       "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "dataExportObservedWarning": {
+    "message": "This file contains observed browsing totals: the hostnames you visited outside your monitored sites and the time spent on each, per hour. Do not share it carelessly."
+  },
+  "dataExportNoObservedNote": {
+    "message": "There are no observed browsing totals to export, so this file holds only your own configuration and monitored time."
+  },
+  "dataImportConfirmMonitorEverything": {
+    "message": "This backup turns on monitor everything: after the import the extension records the time spent on every site you visit, as hostname totals per hour."
+  },
+  "dataImportConfirmObserved": {
+    "message": "This backup contains observed browsing totals ($COUNT$ hostname and hour totals). They replace the ones recorded now.",
+    "placeholders": {
+      "count": {
         "content": "$1"
       }
     }

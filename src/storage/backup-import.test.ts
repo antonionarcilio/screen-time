@@ -1,8 +1,13 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
-import { seedBackupData, seedBackupLimit } from '@/testing/seed-backup-data';
+import {
+  seedBackupData,
+  seedBackupLimit,
+  seedObservedBackupData,
+} from '@/testing/seed-backup-data';
 import { buildBackupDocument, serializeBackupDocument } from './backup-export';
 import { importBackup, parseBackupText } from './backup-import';
+import { listExcludedHostnames } from './exclusion-list-repository';
 import { listCategories } from './category-repository';
 import { listLimits } from './limit-store';
 import { listMonitoringRules } from './monitoring-rule-repository';
@@ -41,8 +46,8 @@ describe('backup import validation', () => {
   it.each([
     [
       'an unknown format version',
-      (d: Record<string, unknown>) => (d.formatVersion = 3),
-      'got 3, expected one of the supported version numbers 1, 2',
+      (d: Record<string, unknown>) => (d.formatVersion = 4),
+      'got 4, expected one of the supported version numbers 1, 2, 3',
     ],
     ['a missing section', (d: Record<string, unknown>) => delete d.intervals, 'backup intervals'],
     ['an extra field', (d: Record<string, unknown>) => (d.extra = true), 'extra'],
@@ -188,8 +193,15 @@ describe('backup import validation of limits', () => {
     const text = withChange(await exportedText(), (d) => {
       d.formatVersion = 1;
       delete d.limits;
+      delete d.excludedHostnames;
+      delete d.observed;
     });
-    expect(parseBackupText(text)).toMatchObject({ formatVersion: 2, limits: [] });
+    expect(parseBackupText(text)).toMatchObject({
+      formatVersion: 3,
+      limits: [],
+      excludedHostnames: [],
+      observed: [],
+    });
   });
 
   it('rejects a version-1 file that carries limits', async () => {
@@ -217,6 +229,8 @@ describe('backup import of limits', () => {
     const text = withChange(await exportedText(), (d) => {
       d.formatVersion = 1;
       delete d.limits;
+      delete d.excludedHostnames;
+      delete d.observed;
     });
     fakeBrowser.reset();
     const target = createMemoryScreenTimeDatabase();
@@ -247,5 +261,127 @@ describe('backup import of limits', () => {
     await expect(importBackup(target, failing as never)).rejects.toThrow();
 
     expect(await listLimits()).toEqual(before);
+  });
+});
+
+async function observedExportedText() {
+  const source = createMemoryScreenTimeDatabase();
+  await seedBackupData(source);
+  await seedObservedBackupData(source);
+  return serializeBackupDocument(await buildBackupDocument(source));
+}
+
+describe('backup import of exclusions and observed totals', () => {
+  it('accepts a version-3 file with both parts', async () => {
+    const document = parseBackupText(await observedExportedText());
+    expect(document.excludedHostnames).toEqual(['bank.example.com']);
+    expect(document.observed).toHaveLength(3);
+    expect(document.settings.monitoringMode).toBe('all');
+  });
+
+  it('upgrades a version-2 file to empty exclusions and no observed totals', async () => {
+    const text = withChange(await exportedText(true), (d) => {
+      d.formatVersion = 2;
+      delete d.excludedHostnames;
+      delete d.observed;
+    });
+    expect(parseBackupText(text)).toMatchObject({ excludedHostnames: [], observed: [] });
+  });
+
+  it('rejects a version-2 file that carries the version-3 sections', async () => {
+    const text = withChange(await exportedText(), (d) => (d.formatVersion = 2));
+    expect(() => parseBackupText(text)).toThrow('excludedHostnames');
+  });
+
+  it.each([
+    [
+      'a bad hostname in the exclusions',
+      (d: Record<string, unknown>) => (d.excludedHostnames = ['https://x.com/a']),
+      'Invalid excluded hostname: got "https://x.com/a", expected a hostname like',
+    ],
+    [
+      'a repeated exclusion',
+      (d: Record<string, unknown>) => (d.excludedHostnames = ['a.com', 'A.com']),
+      'Duplicate excluded hostname: got "a.com"',
+    ],
+    [
+      'a malformed bucket hour',
+      (d: Record<string, unknown>) => ((d.observed as { hour: number }[])[0]!.hour = 24),
+      'Invalid observed bucket hour: got 24, expected an integer from 0 to 23',
+    ],
+    [
+      'a bucket with a row id',
+      (d: Record<string, unknown>) => ((d.observed as { id?: number }[])[0]!.id = 1),
+      'observed.0',
+    ],
+    [
+      'a bucket with a fake day',
+      (d: Record<string, unknown>) => ((d.observed as { day: string }[])[0]!.day = '2026-02-31'),
+      'got "2026-02-31"',
+    ],
+    [
+      'a duplicated bucket',
+      (d: Record<string, unknown>) => (d.observed as unknown[]).push((d.observed as unknown[])[0]),
+      'Duplicate observed bucket: got day "1970-01-01", hour 0 and hostname "reddit.com" twice',
+    ],
+    [
+      'an observed section that is not a list',
+      (d: Record<string, unknown>) => (d.observed = {}),
+      'Invalid backup observed totals: got {}, expected a list of observed buckets',
+    ],
+  ])('rejects %s', async (_label, change, message) => {
+    const text = withChange(await observedExportedText(), change);
+    expect(() => parseBackupText(text)).toThrow(message);
+  });
+});
+
+describe('backup import replaces exclusions and observed totals', () => {
+  it('replaces the current exclusions and buckets with the file ones', async () => {
+    const document = parseBackupText(await observedExportedText());
+    fakeBrowser.reset();
+    const target = createMemoryScreenTimeDatabase();
+    await seedObservedBackupData(target);
+    await target.observedBuckets.add({
+      day: '2020-05-05',
+      hour: 1,
+      hostname: 'old.com',
+      milliseconds: 5,
+    });
+
+    await importBackup(target, { ...document, excludedHostnames: ['other.example.com'] });
+
+    expect(await listExcludedHostnames()).toEqual(['other.example.com']);
+    expect((await target.observedBuckets.toArray()).map(({ hostname }) => hostname).sort()).toEqual(
+      ['news.example.org', 'reddit.com', 'reddit.com'],
+    );
+  });
+
+  it('clears exclusions and buckets when the backup has none', async () => {
+    const document = parseBackupText(await exportedText());
+    fakeBrowser.reset();
+    const target = createMemoryScreenTimeDatabase();
+    await seedObservedBackupData(target);
+
+    await importBackup(target, document);
+
+    expect(await listExcludedHostnames()).toEqual([]);
+    expect(await target.observedBuckets.count()).toBe(0);
+  });
+
+  it('rolls everything back when the buckets cannot be written', async () => {
+    const document = parseBackupText(await observedExportedText());
+    fakeBrowser.reset();
+    const target = createMemoryScreenTimeDatabase();
+    await seedBackupData(target);
+    await seedObservedBackupData(target);
+    const bucketsBefore = await target.observedBuckets.toArray();
+    const duplicated = { ...document, observed: [document.observed[0]!, document.observed[0]!] };
+
+    await expect(importBackup(target, duplicated)).rejects.toThrow();
+
+    expect(await listExcludedHostnames()).toEqual(['bank.example.com']);
+    expect(await loadSettings()).toMatchObject({ monitoringMode: 'all', theme: 'dark' });
+    expect(await target.intervals.count()).toBe(2);
+    expect(await target.observedBuckets.toArray()).toEqual(bucketsBefore);
   });
 });

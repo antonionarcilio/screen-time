@@ -14,6 +14,22 @@ function backupCounts(document: BackupDocument): string[] {
   return [monitoringRules.length, categories.length, intervals.length].map(String);
 }
 
+// The confirmation must say when the file switches on monitor everything or carries observed totals,
+// since the user may not remember what the backup holds.
+function ImportSensitiveNotes({ document }: { document: BackupDocument }) {
+  const observedCount = document.observed.length;
+  return (
+    <>
+      {document.settings.monitoringMode === 'all' && (
+        <p className="text-sm">{translate('dataImportConfirmMonitorEverything')}</p>
+      )}
+      {observedCount > 0 && (
+        <p className="text-sm">{translate('dataImportConfirmObserved', [String(observedCount)])}</p>
+      )}
+    </>
+  );
+}
+
 type ImportFlow = ReturnType<typeof useImportFlow>;
 
 function ImportConfirmation({ step, flow }: { step: ImportStep; flow: ImportFlow }) {
@@ -25,7 +41,9 @@ function ImportConfirmation({ step, flow }: { step: ImportStep; flow: ImportFlow
       confirmLabel={translate('dataImportConfirmButton')}
       onConfirm={() => void flow.confirm()}
       onCancel={flow.cancel}
-    />
+    >
+      <ImportSensitiveNotes document={step.document} />
+    </ConfirmationPanel>
   );
 }
 

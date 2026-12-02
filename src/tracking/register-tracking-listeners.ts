@@ -12,6 +12,7 @@ import {
   buildWindowStateChangedEvent,
 } from './observe-browser';
 import { registerLimitEnforcement } from './limit-enforcement-registration';
+import { createFocusRecheck } from './focus-recheck';
 import { registerHeartbeatTracking } from './heartbeat-tracking';
 import { registerObservedRetentionCleanup } from './observed-retention-cleanup';
 import { registerIdleTracking, type IdleTracking } from './idle-tracking';
@@ -64,13 +65,29 @@ export function registerTrackingListeners(dependencies: SessionTrackerDependenci
   return () => subscriptions.forEach((unsubscribe) => unsubscribe());
 }
 
+// A focus change is read first and re-read once shortly after when focus left the browser.
+function subscribeToFocusChanges(
+  tracker: SessionTracker,
+  refreshFocus: () => Promise<void>,
+): () => void {
+  const recheck = createFocusRecheck(refreshFocus);
+  const stopListening = onWindowFocusChanged(async (windowId) => {
+    await tracker.track(() => buildFocusChangedEvent(windowId));
+    recheck.afterFocusEvent(windowId);
+  });
+  return () => {
+    recheck.cancel();
+    stopListening();
+  };
+}
+
 function subscribeToBrowserEvents(
   tracker: SessionTracker,
   refreshFocus: () => Promise<void>,
   idle: IdleTracking,
 ): Array<() => void> {
   return [
-    onWindowFocusChanged((windowId) => tracker.track(() => buildFocusChangedEvent(windowId))),
+    subscribeToFocusChanges(tracker, refreshFocus),
     onWindowBoundsChanged((windowId) =>
       tracker.track(() => buildWindowStateChangedEvent(windowId)),
     ),

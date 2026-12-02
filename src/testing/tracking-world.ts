@@ -1,4 +1,4 @@
-import { expect, vi } from 'vitest';
+import { expect, onTestFinished, vi } from 'vitest';
 import type { ScreenTimeDatabase } from '@/storage/database';
 import { loadSettings, updateSettings } from '@/storage/settings-repository';
 import { addMonitoringRule } from '@/storage/monitoring-rule-repository';
@@ -48,6 +48,9 @@ function createRestartableWorker(
   const readTimeZone = timeZone === undefined ? undefined : () => timeZone;
   const dependencies = { database, now, readTimeZone };
   let stop = registerTrackingListeners(dependencies);
+  // `fakeBrowser.reset()` drops the listeners but not a timer a listener started (the focus
+  // re-check): stopping the worker when the test ends keeps nothing running into the next test.
+  onTestFinished(() => stop());
   return {
     restart() {
       stop();

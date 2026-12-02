@@ -33,7 +33,12 @@ export interface SimulatedBrowser {
   openWindow(options?: { incognito?: boolean }): number;
   /** Opens a tab in a window; it becomes the window's active tab only through `activateTab`. */
   openTab(windowId: number, url: string, options?: { audible?: boolean }): number;
-  focusWindow(windowId: number | null): Promise<void>;
+  /**
+   * Focus moves to a window (null: leaves the browser) and the focus event fires. `silent` moves it
+   * without the event: the browser did report it but the worker never got it (observed on Linux,
+   * where Chrome can send "no window" and then nothing for the window that got the focus back).
+   */
+  focusWindow(windowId: number | null, options?: { silent?: boolean }): Promise<void>;
   activateTab(tabId: number): Promise<void>;
   navigate(tabId: number, url: string): Promise<void>;
   /** The user has had no input for this long; reports `idle` once it reaches the threshold. */
@@ -240,15 +245,22 @@ function createLayoutActions(
   };
 }
 
+async function focusWindowInModel(
+  model: BrowserModel,
+  windowId: number | null,
+  silent: boolean,
+): Promise<void> {
+  model.focusedWindowId = windowId;
+  if (silent) return;
+  // WINDOW_ID_NONE (-1) is what the real browser sends when focus leaves the browser.
+  await fakeBrowser.windows.onFocusChanged.trigger(windowId ?? -1);
+}
+
 function createEventActions(
   model: BrowserModel,
 ): Pick<SimulatedBrowser, 'focusWindow' | 'activateTab' | 'navigate'> {
   return {
-    async focusWindow(windowId) {
-      model.focusedWindowId = windowId;
-      // WINDOW_ID_NONE (-1) is what the real browser sends when focus leaves the browser.
-      await fakeBrowser.windows.onFocusChanged.trigger(windowId ?? -1);
-    },
+    focusWindow: (windowId, { silent = false } = {}) => focusWindowInModel(model, windowId, silent),
     async activateTab(tabId) {
       const tab = model.tabs.get(tabId)!;
       model.windows.get(tab.windowId)!.activeTabId = tabId;

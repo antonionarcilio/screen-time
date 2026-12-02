@@ -36,15 +36,6 @@ export async function buildWindowStateChangedEvent(windowId: number): Promise<Tr
   };
 }
 
-/**
- * Re-reads the focused window's full-screen state: the heartbeat backstop for a state change
- * whose event was missed (worker asleep, browser without the event). Null when nothing is focused.
- */
-export async function buildCurrentWindowStateEvent(): Promise<TrackingEvent | null> {
-  const windowId = await readFocusedWindowId();
-  return windowId === null ? null : buildWindowStateChangedEvent(windowId);
-}
-
 /** A tab became active; null when it was closed before it could be read. */
 export async function buildTabActivatedEvent(tabId: number): Promise<TrackingEvent | null> {
   const tab = await readTab(tabId);

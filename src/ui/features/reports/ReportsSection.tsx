@@ -1,7 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { formatClockDuration } from '@/core/reporting/format-duration';
+import { useMemo, useState } from 'react';
 import { resolveReportRange, type ReportRangeSelection } from '@/core/reporting/report-range';
-import type { RangeReport, SiteOption } from '@/core/reporting/range-report';
+import type { SiteOption } from '@/core/reporting/range-report';
 import {
   hasActiveFilters,
   NO_REPORT_FILTERS,
@@ -10,16 +9,13 @@ import {
 import { translate } from '@/platform/translate';
 import type { ScreenTimeDatabase } from '@/storage/database';
 import { openScreenTimeDatabase } from '@/storage/database';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/ui/card';
+import { Card, CardContent } from '@/ui/components/ui/card';
 import { readyCategories, useCategories } from '@/ui/hooks/use-categories';
 import { useMonitoringRules } from '@/ui/hooks/use-monitoring-rules';
-import { DailyChart } from './DailyChart';
 import { ReportFilterBar } from './ReportFilterBar';
-import { ShareChart } from './ShareChart';
-import { toCategorySlices, toSiteSlices, type ShareSlice } from './share-slices';
 import { OutsideListTotal } from './OutsideListTotal';
 import { RangePicker } from './RangePicker';
-import { TimeGroupingSection } from './TimeGroupingSection';
+import { ReportCharts } from './ReportCharts';
 import { useOpenIntervalClock } from './use-open-interval-clock';
 import { useRangeReport, type RangeReportState } from './use-range-report';
 import { WeeklyHeatmapSection } from './WeeklyHeatmapSection';
@@ -29,84 +25,6 @@ interface ReportsSectionProps {
   database?: ScreenTimeDatabase;
   /** IANA time zone that defines the days; defaults to the browser's. */
   timeZone?: string;
-}
-
-function TitledSection(props: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-2" aria-labelledby={props.id}>
-      <h3 id={props.id} className="font-medium">
-        {props.title}
-      </h3>
-      {props.children}
-    </section>
-  );
-}
-
-function ReportTotal({ totalMilliseconds }: { totalMilliseconds: number }) {
-  return (
-    <p>
-      <span className="text-muted-foreground text-sm">{translate('reportsTotalLabel')}: </span>
-      <strong className="tabular-nums">{formatClockDuration(totalMilliseconds)}</strong>
-    </p>
-  );
-}
-
-function ReportCharts({ report }: { report: RangeReport }) {
-  return (
-    <TitledSection id="reports-chart-title" title={translate('reportsChartTitle')}>
-      <DailyChart days={report.days} />
-    </TitledSection>
-  );
-}
-
-function ShareSection(props: { id: string; title: string; slices: ShareSlice[]; total: number }) {
-  return (
-    <TitledSection id={props.id} title={props.title}>
-      <ShareChart
-        slices={props.slices}
-        totalMilliseconds={props.total}
-        accessibleName={props.title}
-      />
-    </TitledSection>
-  );
-}
-
-function ReportShareCharts({ report }: { report: RangeReport }) {
-  const total = report.totalMilliseconds;
-  return (
-    <div className="flex flex-col gap-6">
-      <ShareSection
-        id="reports-site-share-title"
-        title={translate('reportsSiteShareTitle')}
-        slices={toSiteSlices(report.sites)}
-        total={total}
-      />
-      <ShareSection
-        id="reports-category-share-title"
-        title={translate('reportsCategoryShareTitle')}
-        slices={toCategorySlices(report.categories)}
-        total={total}
-      />
-    </div>
-  );
-}
-
-// 12-column grid: time bars take 8, the share charts 4; one column below the `lg` breakpoint.
-function ReportContent({ report }: { report: RangeReport }) {
-  return (
-    <>
-      <ReportTotal totalMilliseconds={report.totalMilliseconds} />
-      <ReportCharts report={report} />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-8">
-          <TimeGroupingSection report={report} />
-        </div>
-        <div className="min-w-0 lg:col-span-4">
-          <ReportShareCharts report={report} />
-        </div>
-      </div>
-    </>
-  );
 }
 
 function ReportBody(props: { state: RangeReportState; filtersActive: boolean }) {
@@ -123,7 +41,7 @@ function ReportBody(props: { state: RangeReportState; filtersActive: boolean }) 
     const emptyMessage = props.filtersActive ? 'reportsEmptyFiltered' : 'reportsEmpty';
     return <p className="text-muted-foreground text-sm">{translate(emptyMessage)}</p>;
   }
-  return <ReportContent report={state.report} />;
+  return <ReportCharts report={state.report} />;
 }
 
 function useDefaultDatabase(injected: ScreenTimeDatabase | undefined): ScreenTimeDatabase {
@@ -179,16 +97,12 @@ function heatmapProps(context: ReportContext) {
   return { database, rules, categories, filters, timeZone, clock };
 }
 
-/** Options page section: pick a date range and filters, see the weekly heatmap and time per day, category and site. */
+/** Options page section: pick a date range and filters, see the weekly heatmap and the linked charts of time per day by category and per site. */
 export function ReportsSection(props: ReportsSectionProps) {
   const context = useReportContext(props);
   const state: RangeReportState = context.loading ? { status: 'loading' } : context.state;
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{translate('reportsTitle')}</CardTitle>
-        <CardDescription>{translate('reportsDescription')}</CardDescription>
-      </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <ReportControls context={context} state={state} />
         {!context.loading && <WeeklyHeatmapSection {...heatmapProps(context)} />}

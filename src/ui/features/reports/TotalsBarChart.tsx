@@ -11,6 +11,7 @@ import {
   TableRow,
 } from '@/ui/components/ui/table';
 import { DurationTooltipContent } from './DurationBarChart';
+import { isDimmed, type SelectionProps } from './use-toggle-selection';
 
 export interface TotalsRow {
   key: string;
@@ -20,7 +21,7 @@ export interface TotalsRow {
   totalMilliseconds: number;
 }
 
-interface TotalsBarChartProps {
+interface TotalsBarChartProps extends Pick<SelectionProps, 'selectedKey' | 'onToggle'> {
   rows: TotalsRow[];
   totalMilliseconds: number;
   accessibleName: string;
@@ -77,17 +78,34 @@ function ScreenReaderTable(props: TotalsBarChartProps) {
   );
 }
 
-function TotalsBars({ rows }: { rows: TotalsRow[] }) {
+// A plain function (not a component) so Recharts still sees the cells as direct Bar children.
+function buildCells(rows: TotalsRow[], selectedKey: string | null) {
+  return rows.map((row) => (
+    <Cell key={row.key} fill={row.color} fillOpacity={isDimmed(selectedKey, row.key) ? 0.25 : 1} />
+  ));
+}
+
+function pickRow(props: TotalsBarsProps, index: number): void {
+  const row = props.rows[index];
+  if (row !== undefined) props.onToggle(row.key);
+}
+
+type TotalsBarsProps = Pick<TotalsBarChartProps, 'rows' | 'selectedKey' | 'onToggle'>;
+
+function TotalsBars(props: TotalsBarsProps) {
   return (
-    <BarChart data={rows} layout="vertical" accessibilityLayer>
+    <BarChart data={props.rows} layout="vertical" accessibilityLayer>
       <CartesianGrid horizontal={false} />
       <XAxis type="number" tickFormatter={formatClockAxisDuration} {...QUIET_AXIS} />
       <YAxis type="category" dataKey="label" width={LABEL_WIDTH_PIXELS} {...QUIET_AXIS} />
       <ChartTooltip content={<DurationTooltipContent categoryKey="label" formatLabel={String} />} />
-      <Bar dataKey="totalMilliseconds" radius={4}>
-        {rows.map((row) => (
-          <Cell key={row.key} fill={row.color} />
-        ))}
+      <Bar
+        dataKey="totalMilliseconds"
+        radius={4}
+        className="cursor-pointer"
+        onClick={(_, index) => pickRow(props, index)}
+      >
+        {buildCells(props.rows, props.selectedKey)}
       </Bar>
     </BarChart>
   );
@@ -95,7 +113,8 @@ function TotalsBars({ rows }: { rows: TotalsRow[] }) {
 
 /**
  * Horizontal bars, one per row and largest first, each in its own color; long site names read
- * better on the left than rotated under vertical bars. Beside it, a screen-reader-only table
+ * better on the left than rotated under vertical bars. Clicking a bar selects it and dims the
+ * others (linked with the pie beside it). Beside it, a screen-reader-only table
  * with the same numbers.
  */
 export function TotalsBarChart(props: TotalsBarChartProps) {
@@ -109,7 +128,7 @@ export function TotalsBarChart(props: TotalsBarChartProps) {
         className="w-full"
         style={{ height: heightPixels }}
       >
-        {TotalsBars({ rows: props.rows })}
+        {TotalsBars(props)}
       </ChartContainer>
       <ScreenReaderTable {...props} />
     </div>

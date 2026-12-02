@@ -1,7 +1,7 @@
 import { translate } from '@/platform/translate';
 import type { Category } from '@/schemas/category';
 import { addCategory } from '@/storage/category-repository';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/ui/card';
+import { Card, CardContent } from '@/ui/components/ui/card';
 import { useCategories, type CategoriesState } from '@/ui/hooks/use-categories';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
 import { CategoryForm } from './CategoryForm';
@@ -47,10 +47,6 @@ export function CategoriesSection() {
   const state = useCategories();
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{translate('categoriesTitle')}</CardTitle>
-        <CardDescription>{translate('categoriesDescription')}</CardDescription>
-      </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <SectionBody state={state} />
       </CardContent>

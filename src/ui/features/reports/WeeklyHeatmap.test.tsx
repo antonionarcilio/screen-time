@@ -203,16 +203,15 @@ describe('weekly heatmap on the Reports page', () => {
     expect(screen.getByText('Busiest hour: Wed 03-18 at 08:00, 00:30:00')).toBeInTheDocument();
   });
 
-  it('replaces the hour and weekday charts and keeps the daily chart and the tables', async () => {
+  it('replaces the hour and weekday charts and keeps the stacked daily chart and the tables', async () => {
     const user = userEvent.setup();
     const database = renderReports();
     await seedBusyTuesday(database);
     await user.click(screen.getByRole('button', { name: 'Last 7 days' }));
 
     expect(await screen.findByRole('table', { name: 'Time per site' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'By category' }));
-    expect(screen.getByRole('table', { name: 'Time per category' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Time per day' })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Time per day, by category' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Time per day, by category' })).toBeInTheDocument();
     expect(screen.queryByText('Time by hour of day')).not.toBeInTheDocument();
     expect(screen.queryByText('Time by day of week')).not.toBeInTheDocument();
     expect(screen.queryByRole('img', { name: 'Time by hour of day' })).not.toBeInTheDocument();

@@ -17,7 +17,7 @@ async function renderSection() {
   installEnglishTranslations();
   const database = createMemoryScreenTimeDatabase();
   render(<LimitsSection database={database} readNow={() => NOW} timeZone="UTC" />);
-  await screen.findByText('Daily limits');
+  await waitFor(() => expect(screen.queryByText('Loading limits...')).not.toBeInTheDocument());
   return database;
 }
 

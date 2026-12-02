@@ -123,6 +123,18 @@
   "optionsNavigationLabel": {
     "message": "Seções"
   },
+  "optionsPageInfoLabel": {
+    "message": "Sobre esta seção"
+  },
+  "optionsSidebarTitle": {
+    "message": "Menu de navegação"
+  },
+  "optionsSidebarDescription": {
+    "message": "Escolha qual seção das opções abrir."
+  },
+  "optionsSidebarToggleLabel": {
+    "message": "Abrir menu de navegação"
+  },
   "optionsTabReports": {
     "message": "Relatórios"
   },
@@ -175,9 +187,6 @@
   },
   "reportsTotalLabel": {
     "message": "Total no período"
-  },
-  "reportsChartTitle": {
-    "message": "Tempo por dia"
   },
   "reportsChartDescription": {
     "message": "Total diário somando os seus sites monitorados."
@@ -456,12 +465,6 @@
     }
   },
   "monitoredSitesCategoryLabel": {
-    "message": "Categoria"
-  },
-  "reportsCategoriesTitle": {
-    "message": "Tempo por categoria"
-  },
-  "reportsColumnCategory": {
     "message": "Categoria"
   },
   "optionsTabData": {
@@ -1370,13 +1373,16 @@
   "settingsFullscreenOptionNever": {
     "message": "Nunca contar em tela cheia"
   },
-  "reportsGroupingLabel": {
-    "message": "Agrupar tempo por"
+  "reportsDailyByCategoryTitle": {
+    "message": "Tempo por dia, por categoria"
   },
-  "reportsGroupBySite": {
-    "message": "Por site"
+  "reportsColumnDay": {
+    "message": "Dia"
   },
-  "reportsGroupByCategory": {
-    "message": "Por categoria"
+  "reportsClearSelection": {
+    "message": "Mostrar todos"
+  },
+  "reportsCategoryLegendLabel": {
+    "message": "Categorias"
   }
 }

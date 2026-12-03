@@ -7,5 +7,5 @@
     "noImplicitOverride": true,
     "types": ["vitest/globals", "@testing-library/jest-dom"]
   },
-  "include": ["src", "*.ts", ".wxt/wxt.d.ts"]
+  "include": ["src", "*.ts", "scripts", "tests", ".wxt/wxt.d.ts"]
 }

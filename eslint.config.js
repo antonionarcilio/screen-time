@@ -4,7 +4,18 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['.output/', '.wxt/', 'node_modules/', 'coverage/', 'src/ui/components/ui/'] },
+  {
+    ignores: [
+      '.output/',
+      'playwright-report/',
+      'test-results/',
+      '.vitest/',
+      '.wxt/',
+      'node_modules/',
+      'coverage/',
+      'src/ui/components/ui/',
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.recommended,
   reactHooks.configs.flat['recommended-latest'],
@@ -16,5 +27,9 @@ export default tseslint.config(
       'max-depth': ['error', 2],
     },
   },
-  { files: ['**/*.test.{ts,tsx}'], rules: { 'max-lines-per-function': 'off' } },
+  // Gallery sections are long runs of demo JSX; visual specs and fixtures follow test conventions.
+  {
+    files: ['**/*.test.{ts,tsx}', 'tests/visual/**/*.ts', 'src/entrypoints/gallery/**/*.tsx'],
+    rules: { 'max-lines-per-function': 'off' },
+  },
 );

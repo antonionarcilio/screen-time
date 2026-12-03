@@ -53,7 +53,7 @@ WXT, TypeScript (strict), React, shadcn/ui, Tailwind CSS, Recharts, TanStack Tab
 
 ```
 src/
-  entrypoints/   background.ts, popup/ (today's total and top sites), limit-blocked/ (block page of an exhausted limit), options/ (tabs: Reports, Monitored sites, Categories, Limits, Discover, Settings, Data)
+  entrypoints/   background.ts, gallery/ (component gallery and visual seed; exists only in the `visual` build), popup/ (today's total and top sites), limit-blocked/ (block page of an exhausted limit), options/ (tabs: Reports, Monitored sites, Categories, Limits, Discover, Settings, Data)
   core/          pure logic:
                  monitoring-rules/ (hostname normalization, rule matching, rule-coverage, exclusion-conflicts)
                  display-name-suggestion/ (bundled dictionary of known sites, suggestDisplayName, chooseRuleDisplayName for the popup)
@@ -66,16 +66,21 @@ src/
   tracking/      wiring between browser events and the core: event listeners, serial queue, session tracker, tracking-policy, idle-tracking, heartbeat-tracking (re-reads focus each minute), focus-recheck (second focus read after a "no window" event), orphan-controls/orphan-storage, observed-recording and observed-retention-cleanup, limit enforcement (limit-decision-reader, limit-enforcer, block-tab, limit-enforcement-registration) and the 80% badge (limit-warning-badge)
   platform/      browser API adapters: tabs, windows (focus, bounds and fullscreen state), idle, alarms (heartbeat, limit and cleanup alarms), action-badge, extension-pages, time-zone, lifecycle, session-storage, local-storage, active-tab, options-page, translate, message-catalog
   ui/            components/ui/ (shadcn), ErrorBoundary.tsx, PreferencesBoundary.tsx (language and theme), features/ (popup, reports, options-navigation, monitored-sites, categories, limits, limit-blocked, discover, excluded-sites, settings, data), hooks/, lib/ (translate-duration, apply-theme, download-text-file), mount.tsx
-  testing/       test harness: setup.ts (fake browser), fake-clock.ts, memory-database.ts, memory-screen-time-database.ts, simulated-browser.ts (windows, fullscreen state, tabs and redirects, incognito, idle, lock, alarms, action badge), tracking-world.ts, limit-world.ts, category-limit-world.ts, seed-backup-data.ts, stub-resize-observer.ts
+  testing/       gallery-leak-check.ts (production-absence check), test harness: setup.ts (fake browser), fake-clock.ts, memory-database.ts, memory-screen-time-database.ts, simulated-browser.ts (windows, fullscreen state, tabs and redirects, incognito, idle, lock, alarms, action badge), tracking-world.ts, limit-world.ts, category-limit-world.ts, seed-backup-data.ts, stub-resize-observer.ts
 public/_locales/ i18n (pt_BR, en)
 ```
 
-Tests sit next to the code as `*.test.ts`.
+Tests sit next to the code as `*.test.ts`. Visual specs (Playwright) live in `tests/visual/` with their baselines in
+`tests/visual/__screenshots__/`; `scripts/` holds `check-production-absence.ts`.
 
 ## Tooling
 
 - `pnpm lint` (ESLint + typescript-eslint), `pnpm format` / `pnpm format:check` (Prettier), `pnpm typecheck` (`tsc --noEmit`),
   `pnpm test` (Vitest). No pre-commit hook.
+- `pnpm test:visual` builds in WXT mode `visual` and runs the Playwright specs in `tests/visual/` against the real
+  extension; `pnpm test:visual:update` does the same and regenerates the baselines in
+  `tests/visual/__screenshots__/`. `pnpm check:production` builds normally and fails if the gallery or its seeding
+  code leaked into `.output/chrome-mv3`. See `docs/adr/0002-visual-tests-on-the-real-extension.md`.
 - Every feature adds or extends a test; a bug fix gets a test that fails without the fix.
 - `wxt build -b firefox` must keep compiling, but Firefox is not a supported target in v1.
 - The visual prototype is `prumo.pen` (pen.dev); `docs/design-inventory.md` maps each of its frames to a phase and an issue.

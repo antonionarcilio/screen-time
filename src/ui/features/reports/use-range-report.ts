@@ -13,7 +13,7 @@ export type RangeReportState =
   | { status: 'failed'; detail: string }
   | { status: 'ready'; report: RangeReport };
 
-interface RangeReportInputs {
+export interface RangeReportInputs {
   database: ScreenTimeDatabase;
   rules: readonly MonitoringRule[];
   categories: readonly ReportingCategory[];
@@ -23,7 +23,7 @@ interface RangeReportInputs {
   clock: OpenIntervalClock;
 }
 
-function toQuery(inputs: RangeReportInputs): RangeReportQuery {
+export function toQuery(inputs: RangeReportInputs): RangeReportQuery {
   const { database, rules, categories, filters, range, timeZone, clock } = inputs;
   return { database, rules, categories, filters, range, timeZone, ...clock };
 }

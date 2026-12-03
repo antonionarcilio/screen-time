@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { SectionHeaderSlotContext } from '@/ui/components/SectionHeaderActions';
 import { ErrorBoundary } from '@/ui/ErrorBoundary';
 import { SidebarInset, SidebarProvider, useSidebar } from '@/ui/components/ui/sidebar';
+import { Toaster } from '@/ui/components/ui/sonner';
 import { Tabs, TabsContent } from '@/ui/components/ui/tabs';
 import { OptionsPageSidebar } from './OptionsPageSidebar';
 import { DEFAULT_SECTION_TAB, SECTION_TABS, type SectionTab } from './section-tabs';
@@ -63,6 +64,7 @@ export function OptionsPage({ database }: { database?: ScreenTimeDatabase }) {
   return (
     <SidebarProvider className="h-svh overflow-hidden" style={SIDEBAR_STYLE}>
       <SectionTabs database={database} />
+      <Toaster />
     </SidebarProvider>
   );
 }

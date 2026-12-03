@@ -60,4 +60,41 @@ for (const colorScheme of COLOR_SCHEMES) {
     await expect(page.getByText('Nenhum resultado para estes filtros')).toBeVisible();
     await screenshotFullPage(page, `${colorScheme}-reports-filtered-empty.png`);
   });
+
+  test(`reports AI card with data in ${colorScheme}`, async ({ openPage }) => {
+    const page = await openReports(openPage, colorScheme);
+    const card = page.getByRole('region', { name: 'Análise com IA' });
+    await expect(card.getByTestId('ai-prompt-preview')).toBeVisible();
+    await card.scrollIntoViewIfNeeded();
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await settle(page);
+    await expect(card).toHaveScreenshot(`${colorScheme}-reports-ai-card.png`);
+  });
+
+  test(`reports AI card without data in ${colorScheme}`, async ({ openPage }) => {
+    const page = await openReports(openPage, colorScheme);
+    await page.getByRole('button', { name: 'Personalizado' }).click();
+    await page.locator('#reports-first-day').fill('2020-01-01');
+    await page.locator('#reports-last-day').fill('2020-01-02');
+    const card = page.getByRole('region', { name: 'Análise com IA' });
+    await expect(card.getByText('Sem dados para analisar')).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Copiar prompt' })).toBeDisabled();
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await settle(page);
+    await expect(card).toHaveScreenshot(`${colorScheme}-reports-ai-card-no-data.png`);
+  });
 }
+
+test('copying the prompt confirms with a toast and makes no network request', async ({
+  openPage,
+  extensionContext,
+}) => {
+  const requests: string[] = [];
+  extensionContext.on('request', (request) => requests.push(request.url()));
+  const page = await openReports(openPage, 'light');
+  await expect(page.getByTestId('ai-prompt-preview')).toBeVisible();
+  requests.length = 0;
+  await page.getByRole('button', { name: 'Copiar prompt' }).click();
+  await expect(page.getByText('Prompt copiado para a área de transferência')).toBeVisible();
+  expect(requests.filter((address) => !address.startsWith('chrome-extension://'))).toEqual([]);
+});

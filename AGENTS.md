@@ -78,6 +78,7 @@ Tests sit next to the code as `*.test.ts`.
   `pnpm test` (Vitest). No pre-commit hook.
 - Every feature adds or extends a test; a bug fix gets a test that fails without the fix.
 - `wxt build -b firefox` must keep compiling, but Firefox is not a supported target in v1.
+- The visual prototype is `prumo.pen` (pen.dev); `docs/design-inventory.md` maps each of its frames to a phase and an issue.
 
 ## Git Workflow
 

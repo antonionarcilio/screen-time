@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { ErrorBoundary } from '@/ui/ErrorBoundary';
 import { SidebarInset, SidebarProvider, useSidebar } from '@/ui/components/ui/sidebar';
 import { Tabs, TabsContent } from '@/ui/components/ui/tabs';
@@ -6,6 +6,9 @@ import { OptionsPageSidebar } from './OptionsPageSidebar';
 import { DEFAULT_SECTION_TAB, SECTION_TABS, type SectionTab } from './section-tabs';
 import { SectionPageHeader } from './SectionPageHeader';
 import type { ScreenTimeDatabase } from '@/storage/database';
+
+// 248px, the width of the prototype sidebar (shadcn defaults to 16rem).
+const SIDEBAR_STYLE = { '--sidebar-width': '15.5rem' } as CSSProperties;
 
 function SectionPanel({ tab, database }: { tab: SectionTab; database?: ScreenTimeDatabase }) {
   return (
@@ -15,7 +18,7 @@ function SectionPanel({ tab, database }: { tab: SectionTab; database?: ScreenTim
         descriptionMessageName={tab.descriptionMessageName}
       />
       {/* Only this region scrolls; the header above stays put. */}
-      <div className="min-h-0 flex-1 overflow-auto p-6">
+      <div className="min-h-0 flex-1 overflow-auto px-7 pb-7">
         {/* One boundary per tab: a crash in Reports must not take Data (export) down with it. */}
         <ErrorBoundary recovery="retry">{tab.render(database)}</ErrorBoundary>
       </div>
@@ -53,7 +56,7 @@ function SectionTabs({ database }: { database?: ScreenTimeDatabase }) {
  */
 export function OptionsPage({ database }: { database?: ScreenTimeDatabase }) {
   return (
-    <SidebarProvider className="h-svh overflow-hidden">
+    <SidebarProvider className="h-svh overflow-hidden" style={SIDEBAR_STYLE}>
       <SectionTabs database={database} />
     </SidebarProvider>
   );

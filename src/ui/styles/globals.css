@@ -45,8 +45,8 @@
   --sidebar-foreground: #1f2937;
   --sidebar-primary: #0f5132;
   --sidebar-primary-foreground: #f5faf5;
-  --sidebar-accent: #e7efea;
-  --sidebar-accent-foreground: #1f2937;
+  --sidebar-accent: #cdf9e2;
+  --sidebar-accent-foreground: #0f5132;
   --sidebar-border: #d5ddd8;
   --sidebar-ring: #2e7d5b;
   --feedback-warning-bg: #fee8d8;
@@ -106,8 +106,8 @@
   --sidebar-foreground: #f1f9f4;
   --sidebar-primary: #a7e3c1;
   --sidebar-primary-foreground: #1f2937;
-  --sidebar-accent: #293742;
-  --sidebar-accent-foreground: #f1f9f4;
+  --sidebar-accent: #00402a;
+  --sidebar-accent-foreground: #a7e3c1;
   --sidebar-border: #3e4e51;
   --sidebar-ring: #6fbe98;
   --feedback-warning-bg: #532900;

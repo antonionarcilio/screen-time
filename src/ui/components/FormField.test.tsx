@@ -1,7 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { FormField } from './FormField';
 
-function renderField(props: { hint?: string; error?: string }) {
+function renderField(props: {
+  hint?: string;
+  error?: string;
+  className?: string;
+  labelClassName?: string;
+}) {
   render(
     <FormField label="Name" {...props}>
       {(control) => <input {...control} />}
@@ -22,5 +27,13 @@ describe('FormField', () => {
     expect(screen.getByLabelText('Name')).toBeInvalid();
     expect(screen.getByRole('alert')).toHaveTextContent('Required');
     expect(screen.queryByText('Shown in lists')).not.toBeInTheDocument();
+  });
+
+  it('lets the caller size the field and restyle its label', () => {
+    renderField({ className: 'w-[140px]', labelClassName: 'font-normal' });
+    expect(screen.getByLabelText('Name').closest('[data-slot="form-field"]')).toHaveClass(
+      'w-[140px]',
+    );
+    expect(screen.getByText('Name')).toHaveClass('font-normal');
   });
 });

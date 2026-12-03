@@ -1,10 +1,8 @@
-import { useId } from 'react';
 import { translate } from '@/platform/translate';
 import type { Category } from '@/schemas/category';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
-import { Label } from '@/ui/components/ui/label';
+import { FormField, type FormFieldControlProps } from '@/ui/components/FormField';
 import { NativeSelect } from '@/ui/components/ui/native-select';
-import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
 import { listCategoryOptions, listSiteOptions, type TargetOption } from './limit-target-choice';
 
 interface LimitTargetFieldProps {
@@ -14,6 +12,8 @@ interface LimitTargetFieldProps {
   errorMessage?: string;
   /** Editing keeps the target: a limit is for one site or category for its whole life. */
   locked: boolean;
+  className?: string;
+  labelClassName?: string;
   onChange: (choice: string) => void;
 }
 
@@ -52,24 +52,30 @@ function TargetOptions(props: Pick<LimitTargetFieldProps, 'rules' | 'categories'
   );
 }
 
+function TargetSelect(props: LimitTargetFieldProps & { control: FormFieldControlProps }) {
+  return (
+    <NativeSelect
+      {...props.control}
+      className="w-full text-[13px]"
+      value={props.value}
+      disabled={props.locked}
+      onChange={(event) => props.onChange(event.target.value)}
+    >
+      <TargetOptions rules={props.rules} categories={props.categories} />
+    </NativeSelect>
+  );
+}
+
 /** Picks the target from the sites and categories that exist; there is no free-text hostname. */
 export function LimitTargetField(props: LimitTargetFieldProps) {
-  const selectId = useId();
-  const errorId = `${selectId}-error`;
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={selectId}>{translate('limitsTargetLabel')}</Label>
-      <NativeSelect
-        id={selectId}
-        value={props.value}
-        disabled={props.locked}
-        aria-invalid={props.errorMessage !== undefined}
-        aria-describedby={props.errorMessage ? errorId : undefined}
-        onChange={(event) => props.onChange(event.target.value)}
-      >
-        <TargetOptions rules={props.rules} categories={props.categories} />
-      </NativeSelect>
-      <FieldError id={errorId} message={props.errorMessage} />
-    </div>
+    <FormField
+      label={translate('limitsTargetLabel')}
+      error={props.errorMessage}
+      className={props.className}
+      labelClassName={props.labelClassName}
+    >
+      {(control) => <TargetSelect {...props} control={control} />}
+    </FormField>
   );
 }

@@ -1772,5 +1772,14 @@
   },
   "monitoredSitesRemoveDialogDescription": {
     "message": "Esta ação remove o site da lista de monitoramento."
+  },
+  "settingsCardGeneralTitle": {
+    "message": "Geral"
+  },
+  "settingsCardTrackingTitle": {
+    "message": "Monitoramento"
+  },
+  "settingsCardAdvancedTitle": {
+    "message": "Avançado"
   }
 }

@@ -3,7 +3,7 @@ import { translate } from '@/platform/translate';
 import type { ScreenTimeDatabase } from '@/storage/database';
 import { deleteAllObservedBuckets } from '@/storage/observed-bucket-repository';
 import { Button } from '@/ui/components/ui/button';
-import { ConfirmationPanel } from '@/ui/features/data/ConfirmationPanel';
+import { ConfirmationDialog } from '@/ui/components/ConfirmationDialog';
 import { StatusMessage } from '@/ui/features/data/DataCard';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
 
@@ -41,9 +41,11 @@ function DeleteObservedResult({ step }: { step: DeleteStep }) {
 function DeleteObservedConfirmation({ flow }: { flow: ReturnType<typeof useDeleteObservedData> }) {
   if (flow.step.kind !== 'confirming') return null;
   return (
-    <ConfirmationPanel
-      question={translate('settingsDeleteObservedQuestion')}
+    <ConfirmationDialog
+      destructive
+      title={translate('settingsDeleteObservedQuestion')}
       confirmLabel={translate('settingsDeleteObservedConfirmButton')}
+      cancelLabel={translate('dataCancelButton')}
       onConfirm={flow.confirm}
       onCancel={flow.cancel}
     />
@@ -54,7 +56,7 @@ function DeleteObservedConfirmation({ flow }: { flow: ReturnType<typeof useDelet
 export function DeleteObservedData({ database }: { database: ScreenTimeDatabase }) {
   const flow = useDeleteObservedData(database);
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 py-3.5">
       <div>
         <Button variant="outline" onClick={flow.request}>
           {translate('settingsDeleteObservedButton')}

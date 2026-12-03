@@ -75,7 +75,7 @@ describe('Settings observed data controls', () => {
     const { database } = await renderWithObservedData();
 
     await user.click(await screen.findByRole('button', { name: 'Delete all observed data' }));
-    const panel = await screen.findByRole('group', { name: /Delete all observed data\?/ });
+    const panel = await screen.findByRole('dialog', { name: /Delete all observed data\?/ });
     expect(await database.observedBuckets.count()).toBe(1);
     await user.click(within(panel).getByRole('button', { name: /Yes, delete all/ }));
 
@@ -89,10 +89,10 @@ describe('Settings observed data controls', () => {
     const { database } = await renderWithObservedData();
 
     await user.click(await screen.findByRole('button', { name: 'Delete all observed data' }));
-    const panel = await screen.findByRole('group', { name: /Delete all observed data\?/ });
+    const panel = await screen.findByRole('dialog', { name: /Delete all observed data\?/ });
     await user.click(within(panel).getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(await database.observedBuckets.count()).toBe(1);
   });
 });
@@ -104,7 +104,7 @@ describe('Settings turning the monitoring mode off', () => {
     await vi.waitFor(() => expect(toggle).toBeChecked());
 
     await user.click(toggle);
-    const panel = await screen.findByRole('group', { name: /Turn off monitoring/ });
+    const panel = await screen.findByRole('dialog', { name: /Turn off monitoring/ });
     expect(within(panel).getByRole('radio', { name: /Keep it until the retention/ })).toBeChecked();
     expect(within(panel).getByRole('radio', { name: 'Delete it now' })).not.toBeChecked();
     expect((await loadSettings()).monitoringMode).toBe('all');
@@ -121,7 +121,7 @@ describe('Settings turning the monitoring mode off', () => {
     await vi.waitFor(() => expect(toggle).toBeChecked());
 
     await user.click(toggle);
-    const panel = await screen.findByRole('group', { name: /Turn off monitoring/ });
+    const panel = await screen.findByRole('dialog', { name: /Turn off monitoring/ });
     await user.click(within(panel).getByRole('radio', { name: 'Delete it now' }));
     await user.click(within(panel).getByRole('button', { name: 'Yes, turn off' }));
 
@@ -136,11 +136,11 @@ describe('Settings turning the monitoring mode off', () => {
     await vi.waitFor(() => expect(toggle).toBeChecked());
 
     await user.click(toggle);
-    const panel = await screen.findByRole('group', { name: /Turn off monitoring/ });
+    const panel = await screen.findByRole('dialog', { name: /Turn off monitoring/ });
     await user.click(within(panel).getByRole('radio', { name: 'Delete it now' }));
     await user.click(within(panel).getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(toggle).toBeChecked();
     expect((await loadSettings()).monitoringMode).toBe('all');
     expect(await database.observedBuckets.count()).toBe(1);

@@ -217,28 +217,11 @@
       }
     }
   },
-  "popupOpenFullPage": {
-    "message": "Open full page"
-  },
-  "popupTotalLabel": {
-    "message": "Monitored time today"
-  },
-  "popupTopSitesTitle": {
-    "message": "Top sites today"
-  },
-  "popupEmptyNoRules": {
-    "message": "No sites are monitored yet. Add the site you are on to start measuring."
-  },
   "popupEmptyNoData": {
     "message": "Nothing recorded yet today. Time shows up here as you use your monitored sites."
   },
   "popupAddCurrentSite": {
-    "message": "Monitor $HOSTNAME$",
-    "placeholders": {
-      "hostname": {
-        "content": "$1"
-      }
-    }
+    "message": "Monitor this site"
   },
   "popupAddCurrentSiteFailed": {
     "message": "Could not add $HOSTNAME$: $DETAIL$",
@@ -1384,5 +1367,227 @@
   },
   "reportsCategoryLegendLabel": {
     "message": "Categories"
+  },
+  "popupStatusMonitoring": {
+    "message": "Monitoring"
+  },
+  "popupSettingsLabel": {
+    "message": "Open settings"
+  },
+  "popupBadgeMonitored": {
+    "message": "Monitored"
+  },
+  "popupBadgeNearLimit": {
+    "message": "Near the limit"
+  },
+  "popupBadgeLimitReached": {
+    "message": "Limit reached"
+  },
+  "popupBadgeUnmonitored": {
+    "message": "Not monitored"
+  },
+  "popupRemainingToday": {
+    "message": "Remaining today"
+  },
+  "popupUsedOnSiteToday": {
+    "message": "Today on this site"
+  },
+  "popupStatUsed": {
+    "message": "Used"
+  },
+  "popupStatLimit": {
+    "message": "Limit"
+  },
+  "popupStatVisits": {
+    "message": "Visits"
+  },
+  "popupStatSession": {
+    "message": "Session"
+  },
+  "popupLimitScopeSite": {
+    "message": "Site limit · $DURATION$ · $MODE$",
+    "placeholders": {
+      "duration": {
+        "content": "$1"
+      },
+      "mode": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLimitScopeCategory": {
+    "message": "Category limit · $DURATION$ · $MODE$",
+    "placeholders": {
+      "duration": {
+        "content": "$1"
+      },
+      "mode": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLimitScopeSiteShort": {
+    "message": "Site limit · $DURATION$",
+    "placeholders": {
+      "duration": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupLimitScopeCategoryShort": {
+    "message": "Category limit · $DURATION$",
+    "placeholders": {
+      "duration": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupModeSoft": {
+    "message": "Soft"
+  },
+  "popupModeHard": {
+    "message": "Hard"
+  },
+  "popupHardExhaustedNote": {
+    "message": "Hard limit · back at midnight"
+  },
+  "popupSoftExhaustedNote": {
+    "message": "Soft limit · choose how to continue today."
+  },
+  "popupEditLimit": {
+    "message": "Edit limit"
+  },
+  "popupSetDailyLimit": {
+    "message": "Set daily limit"
+  },
+  "popupUnmonitoredNotice": {
+    "message": "This site is not being counted. Monitor it to see time and visits and to set a limit."
+  },
+  "popupEditorTitle": {
+    "message": "Daily limit for this site"
+  },
+  "popupEditorChipsLabel": {
+    "message": "Quick choices"
+  },
+  "popupEditorDecrease": {
+    "message": "Fewer minutes"
+  },
+  "popupEditorIncrease": {
+    "message": "More minutes"
+  },
+  "popupEditorMinutesValue": {
+    "message": "$MINUTES$ min",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupEditorSummary": {
+    "message": "Used today $USED$ · $REMAINING$ left with this limit",
+    "placeholders": {
+      "used": {
+        "content": "$1"
+      },
+      "remaining": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupEditorModeSoft": {
+    "message": "Soft limit · $MINUTES$ min extra",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupEditorModeHard": {
+    "message": "Hard limit"
+  },
+  "popupEditorMoreOptions": {
+    "message": "More options"
+  },
+  "popupEditorCancel": {
+    "message": "Cancel"
+  },
+  "popupEditorSave": {
+    "message": "Save"
+  },
+  "popupEditorRemove": {
+    "message": "Remove limit"
+  },
+  "popupActionFailed": {
+    "message": "Could not complete the action: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupTabsLabel": {
+    "message": "Popup sections"
+  },
+  "popupTabToday": {
+    "message": "Today"
+  },
+  "popupTabLimits": {
+    "message": "Limits"
+  },
+  "popupTotalToday": {
+    "message": "today"
+  },
+  "popupComparisonUp": {
+    "message": "$PERCENT$% more than yesterday",
+    "placeholders": {
+      "percent": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupComparisonDown": {
+    "message": "$PERCENT$% less than yesterday",
+    "placeholders": {
+      "percent": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupComparisonSame": {
+    "message": "Same as yesterday"
+  },
+  "popupHourlyChartLabel": {
+    "message": "Time per hour today"
+  },
+  "popupTopSites": {
+    "message": "Most used"
+  },
+  "popupLimitsEmpty": {
+    "message": "No limits yet. Set one for the site you are on."
+  },
+  "popupLimitRemaining": {
+    "message": "$TIME$ left",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupLimitCurrentSite": {
+    "message": "Current site"
+  },
+  "popupOpenPanel": {
+    "message": "Open panel"
+  },
+  "popupOverrideMoreMinutes": {
+    "message": "More $MINUTES$ min",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupOverrideIgnoreToday": {
+    "message": "Ignore for today"
   }
 }

@@ -1,10 +1,10 @@
-import { openOptionsPage } from '@/platform/options-page';
+import { useState } from 'react';
+import { readLocalTimeZone } from '@/platform/time-zone';
 import { translate } from '@/platform/translate';
 import type { ScreenTimeDatabase } from '@/storage/database';
-import { Button } from '@/ui/components/ui/button';
-import { useTodaySummary, type TodaySummaryState } from '@/ui/hooks/use-today-summary';
-import { AddCurrentSite } from './AddCurrentSite';
-import { TodayTotals } from './TodayTotals';
+import { usePopupSnapshot } from '@/ui/hooks/use-popup-snapshot';
+import { PopupScreen, type PopupTab } from './PopupScreen';
+import { usePopupActions } from './use-popup-actions';
 
 interface PopupPageProps {
   database: ScreenTimeDatabase;
@@ -12,45 +12,26 @@ interface PopupPageProps {
   readNow?: () => number;
 }
 
-type ReadyState = Extract<TodaySummaryState, { status: 'ready' }>;
-
-function ReadyBody({ state }: { state: ReadyState }) {
-  const emptyMessage = state.rules.length === 0 ? 'popupEmptyNoRules' : 'popupEmptyNoData';
-  const hasTime = state.summary.totalMilliseconds > 0;
+function LoadFailure({ detail }: { detail: string }) {
   return (
-    <>
-      {hasTime ? (
-        <TodayTotals summary={state.summary} />
-      ) : (
-        <p className="text-muted-foreground text-sm">{translate(emptyMessage)}</p>
-      )}
-      <AddCurrentSite rules={state.rules} />
-    </>
-  );
-}
-
-function PopupBody({ state }: { state: TodaySummaryState }) {
-  if (state.status === 'loading') return null;
-  if (state.status === 'ready') return <ReadyBody state={state} />;
-  return (
-    <p role="alert" className="text-destructive text-sm">
-      {translate('popupLoadFailed', [state.detail])}
+    <p role="alert" className="text-destructive p-3.5 text-sm">
+      {translate('popupLoadFailed', [detail])}
     </p>
   );
 }
 
-/** The toolbar popup: today's monitored time, top sites, and the way to the full page. */
+/**
+ * The toolbar popup: the Active site card, today's overview, the day's limits and the way to the
+ * full page. Reads Dexie and local storage live; writes only through `usePopupActions`.
+ */
 export function PopupPage({ database, readNow = Date.now }: PopupPageProps) {
-  const state = useTodaySummary(database, readNow);
-  return (
-    <main className="flex flex-col gap-4 p-1">
-      <header className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold">{translate('popupTitle')}</h1>
-        <Button variant="outline" size="sm" onClick={() => void openOptionsPage()}>
-          {translate('popupOpenFullPage')}
-        </Button>
-      </header>
-      <PopupBody state={state} />
-    </main>
-  );
+  const timeZone = readLocalTimeZone();
+  const state = usePopupSnapshot(database, readNow, timeZone);
+  const { actions, failure } = usePopupActions(readNow, timeZone);
+  const [tab, setTab] = useState<PopupTab>('today');
+  const [editing, setEditing] = useState(false);
+  if (state.status === 'loading') return null;
+  if (state.status === 'failed') return <LoadFailure detail={state.detail} />;
+  const view = { tab, onTabChange: setTab, editing, onEditingChange: setEditing };
+  return <PopupScreen snapshot={state.snapshot} actions={actions} failure={failure} {...view} />;
 }

@@ -27,6 +27,7 @@ import {
   TabsSection,
 } from './sections/layout-sections';
 import { SidebarSection, TooltipSection } from './sections/navigation-sections';
+import { PopupSections } from './sections/popup-sections';
 
 /**
  * Every component of `src/ui/components/ui/` in its states, in the theme the page is in. Exists
@@ -60,6 +61,7 @@ export function GalleryPage() {
       <StepProgressSection />
       <StatSection />
       <SectionCardSection />
+      <PopupSections />
     </main>
   );
 }

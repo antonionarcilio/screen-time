@@ -37,6 +37,8 @@ export interface ActiveSiteInput {
 
 export interface ActiveSiteDescription {
   hostname: string;
+  /** Id of the Monitoring rule that covers the site (paused ones too), or null when none does. */
+  ruleId: string | null;
   displayName: string;
   category: ActiveSiteCategory | null;
   status: 'monitored' | 'unmonitored';
@@ -87,6 +89,7 @@ export function describeActiveSite(input: ActiveSiteInput): ActiveSiteDescriptio
     input.openInterval !== null && owned(input.openInterval) ? input.openInterval : null;
   return {
     hostname: input.hostname,
+    ruleId: rule?.id ?? null,
     displayName: rule?.displayName ?? input.hostname,
     category: findCategory(rule, input),
     status:

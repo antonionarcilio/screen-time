@@ -30,6 +30,10 @@ export interface ActiveSiteLimit {
   /** The rule's display name or the category's name: what the popup calls the budget. */
   targetName: string;
   mode: 'soft' | 'hard';
+  /** The limit's own allowance, without the extra minutes granted today (what the editor changes). */
+  baseAllowanceMinutes: number;
+  /** Minutes one "more minutes" Override grants (the limit's own setting). */
+  extraMinutes: number;
   /** The allowance in force today: the base allowance plus the extra minutes granted today. */
   allowanceMilliseconds: number;
   /** Counted time today against the Target (the whole Category for a category limit). */
@@ -97,18 +101,30 @@ function targetNameOf(limit: ActiveSiteLimitSource, input: ActiveSiteLimitInput)
   return named ?? limit.target.id;
 }
 
-function describeStanding(standing: LimitStanding, input: ActiveSiteLimitInput): ActiveSiteLimit {
-  const limit = input.limits.find((candidate) => candidate.id === standing.limit.id);
-  if (limit === undefined) {
-    throw new Error(
-      `Unknown limit: got id ${JSON.stringify(standing.limit.id)}, expected one of the given limits`,
-    );
-  }
+function limitSettings(limit: ActiveSiteLimitSource) {
+  const { mode, extraMinutes } = limit;
+  return { mode, extraMinutes, baseAllowanceMinutes: limit.allowanceMinutes };
+}
+
+function requireLimit(limitId: string, input: ActiveSiteLimitInput): ActiveSiteLimitSource {
+  const limit = input.limits.find((candidate) => candidate.id === limitId);
+  if (limit !== undefined) return limit;
+  throw new Error(
+    `Unknown limit: got id ${JSON.stringify(limitId)}, expected one of the given limits`,
+  );
+}
+
+/** Describes one standing the way the popup shows a limit. Exported for the limits of the day. */
+export function describeStanding(
+  standing: LimitStanding,
+  input: ActiveSiteLimitInput,
+): ActiveSiteLimit {
+  const limit = requireLimit(standing.limit.id, input);
   return {
     limitId: limit.id,
     kind: limit.target.kind,
     targetName: targetNameOf(limit, input),
-    mode: limit.mode,
+    ...limitSettings(limit),
     allowanceMilliseconds: effectiveAllowanceMilliseconds(standing),
     usedMilliseconds: standing.usageMilliseconds,
     remainingMilliseconds: remainingOf(standing),

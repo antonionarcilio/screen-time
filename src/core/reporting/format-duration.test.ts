@@ -1,4 +1,9 @@
-import { formatClockAxisDuration, formatClockDuration, formatDuration } from './format-duration';
+import {
+  formatCompactClockDuration,
+  formatClockAxisDuration,
+  formatClockDuration,
+  formatDuration,
+} from './format-duration';
 
 const units = { hour: 'h', minute: 'min', lessThanOneMinute: '<1 min' };
 const minutes = (count: number) => count * 60_000;
@@ -56,5 +61,17 @@ describe('formatClockAxisDuration', () => {
 
   it('rejects an invalid duration naming the value', () => {
     expect(() => formatClockAxisDuration(-5)).toThrow(/got -5, expected a finite number/);
+  });
+});
+
+describe('formatCompactClockDuration', () => {
+  it('drops the hours under one hour', () => {
+    expect(formatCompactClockDuration(1_062_000)).toBe('17:42');
+    expect(formatCompactClockDuration(0)).toBe('00:00');
+  });
+
+  it('shows hours without a leading zero from one hour on', () => {
+    expect(formatCompactClockDuration(3_905_000)).toBe('1:05:05');
+    expect(formatCompactClockDuration(37_000_000)).toBe('10:16:40');
   });
 });

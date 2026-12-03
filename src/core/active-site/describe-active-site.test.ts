@@ -36,6 +36,7 @@ describe('describeActiveSite', () => {
 
     expect(describeWith({ intervals })).toEqual({
       hostname: 'facebook.com',
+      ruleId: 'rule-facebook',
       displayName: 'Facebook',
       category: null,
       status: 'monitored',
@@ -52,6 +53,7 @@ describe('describeActiveSite', () => {
 
     expect(describeWith({ hostname: 'youtube.com', rules: [facebookRule], intervals })).toEqual({
       hostname: 'youtube.com',
+      ruleId: null,
       displayName: 'youtube.com',
       category: null,
       status: 'unmonitored',
@@ -130,6 +132,8 @@ describe('describeActiveSite: first-to-exhaust limit', () => {
       kind: 'rule',
       targetName: 'Facebook',
       mode: 'soft',
+      baseAllowanceMinutes: 60,
+      extraMinutes: 5,
       allowanceMilliseconds: 60 * MINUTE,
       usedMilliseconds: 30 * MINUTE,
       remainingMilliseconds: 30 * MINUTE,
@@ -174,6 +178,7 @@ describe('describeActiveSite: first-to-exhaust limit', () => {
     });
 
     expect(description.limit).toMatchObject({
+      baseAllowanceMinutes: 60,
       allowanceMilliseconds: 65 * MINUTE,
       remainingMilliseconds: 5 * MINUTE,
       state: 'near',

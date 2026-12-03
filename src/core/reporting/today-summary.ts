@@ -1,4 +1,5 @@
 import { findMatchingRule } from '@/core/monitoring-rules/matching';
+import { limitDayBounds } from '../limits/limit-usage';
 
 export interface DayBounds {
   /** Local midnight that opens the day, epoch milliseconds. */
@@ -45,6 +46,8 @@ export interface TodaySummaryInput {
   /** Epoch milliseconds; passed in because the core never reads the clock. */
   now: number;
   topSiteLimit: number;
+  /** IANA time zone whose midnights bound the day; the machine's own when omitted. */
+  timeZone?: string;
 }
 
 function requireInteger(label: string, value: number): void {
@@ -95,6 +98,11 @@ function resolveDisplayName(rules: readonly SummarizedRule[], hostname: string):
   return matching?.displayName ?? hostname;
 }
 
+function dayBoundsOf(input: TodaySummaryInput): DayBounds {
+  if (input.timeZone === undefined) return localDayBounds(input.now);
+  return limitDayBounds(input.now, input.timeZone);
+}
+
 /**
  * Today's total and top sites from stored intervals plus the interval in progress. Intervals
  * crossing local midnight count only the part inside today. Rule and display name resolve here, at
@@ -104,7 +112,7 @@ function resolveDisplayName(rules: readonly SummarizedRule[], hostname: string):
  */
 export function summarizeToday(input: TodaySummaryInput): TodaySummary {
   requireInteger('top site limit', input.topSiteLimit);
-  const totals = sumByHostname(input, localDayBounds(input.now));
+  const totals = sumByHostname(input, dayBoundsOf(input));
   const totalMilliseconds = [...totals.values()].reduce((sum, duration) => sum + duration, 0);
   const sites = [...totals.entries()]
     .map(([hostname, durationMilliseconds]) => ({

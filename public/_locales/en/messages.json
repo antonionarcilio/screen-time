@@ -1713,5 +1713,14 @@
   },
   "monitoredSitesRemoveDialogDescription": {
     "message": "This removes the site from your monitoring list."
+  },
+  "settingsCardGeneralTitle": {
+    "message": "General"
+  },
+  "settingsCardTrackingTitle": {
+    "message": "Tracking"
+  },
+  "settingsCardAdvancedTitle": {
+    "message": "Advanced"
   }
 }

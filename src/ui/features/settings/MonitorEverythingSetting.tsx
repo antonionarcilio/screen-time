@@ -1,11 +1,13 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
+import { TriangleAlertIcon } from 'lucide-react';
 import { translate } from '@/platform/translate';
 import type { Settings } from '@/schemas/settings';
 import type { ScreenTimeDatabase } from '@/storage/database';
 import { turnMonitoringModeOff, type ObservedDataChoice } from '@/storage/observed-data-controls';
-import { Label } from '@/ui/components/ui/label';
+import { ConfirmationDialog } from '@/ui/components/ConfirmationDialog';
+import { SettingRow } from '@/ui/components/SettingRow';
+import { Alert, AlertDescription } from '@/ui/components/ui/alert';
 import { Switch } from '@/ui/components/ui/switch';
-import { ConfirmationPanel } from '@/ui/features/data/ConfirmationPanel';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
 import { MonitorEverythingOffConfirmation } from './MonitorEverythingOffConfirmation';
 import { useSettingSaver } from './use-setting-saver';
@@ -21,11 +23,16 @@ const WARNING_MESSAGE_NAMES = [
 // what is stored, what is not, where and how to delete it before anything starts recording.
 function MonitorEverythingWarning() {
   return (
-    <ul className="list-disc space-y-1 pl-5 text-sm">
-      {WARNING_MESSAGE_NAMES.map((messageName) => (
-        <li key={messageName}>{translate(messageName)}</li>
-      ))}
-    </ul>
+    <Alert tone="warning" role="note">
+      <TriangleAlertIcon aria-hidden="true" />
+      <AlertDescription>
+        <ul className="list-disc space-y-1 pl-4">
+          {WARNING_MESSAGE_NAMES.map((messageName) => (
+            <li key={messageName}>{translate(messageName)}</li>
+          ))}
+        </ul>
+      </AlertDescription>
+    </Alert>
   );
 }
 
@@ -36,14 +43,15 @@ interface MonitorEverythingConfirmationProps {
 
 function MonitorEverythingConfirmation(props: MonitorEverythingConfirmationProps) {
   return (
-    <ConfirmationPanel
-      question={translate('settingsMonitorEverythingConfirmQuestion')}
+    <ConfirmationDialog
+      title={translate('settingsMonitorEverythingConfirmQuestion')}
       confirmLabel={translate('settingsMonitorEverythingConfirmButton')}
+      cancelLabel={translate('dataCancelButton')}
       onConfirm={props.onConfirm}
       onCancel={props.onCancel}
     >
       <MonitorEverythingWarning />
-    </ConfirmationPanel>
+    </ConfirmationDialog>
   );
 }
 
@@ -75,21 +83,6 @@ function useMonitorEverythingFlow(database: ScreenTimeDatabase) {
   };
 }
 
-interface MonitorEverythingSwitchProps {
-  enabled: boolean;
-  onChange: (enabled: boolean) => void;
-}
-
-function MonitorEverythingSwitch({ enabled, onChange }: MonitorEverythingSwitchProps) {
-  const switchId = useId();
-  return (
-    <div className="flex items-center gap-3">
-      <Switch id={switchId} checked={enabled} onCheckedChange={onChange} />
-      <Label htmlFor={switchId}>{translate('settingsMonitorEverythingLabel')}</Label>
-    </div>
-  );
-}
-
 type MonitorEverythingFlow = ReturnType<typeof useMonitorEverythingFlow>;
 
 function MonitorEverythingConfirmations({ flow }: { flow: MonitorEverythingFlow }) {
@@ -104,6 +97,21 @@ function MonitorEverythingConfirmations({ flow }: { flow: MonitorEverythingFlow 
   );
 }
 
+function MonitorEverythingRow(props: { enabled: boolean; onChange: (enabled: boolean) => void }) {
+  return (
+    <SettingRow
+      title={translate('settingsMonitorEverythingLabel')}
+      description={translate('settingsMonitorEverythingHelp')}
+    >
+      <Switch
+        aria-label={translate('settingsMonitorEverythingLabel')}
+        checked={props.enabled}
+        onCheckedChange={props.onChange}
+      />
+    </SettingRow>
+  );
+}
+
 /** Switch for the "monitor everything" mode; both directions need a confirmation. */
 export function MonitorEverythingSetting(props: {
   settings: Settings;
@@ -111,12 +119,11 @@ export function MonitorEverythingSetting(props: {
 }) {
   const flow = useMonitorEverythingFlow(props.database);
   return (
-    <div className="flex flex-col gap-1.5">
-      <MonitorEverythingSwitch
+    <div>
+      <MonitorEverythingRow
         enabled={props.settings.monitoringMode === 'all'}
         onChange={flow.requestChange}
       />
-      <p className="text-muted-foreground text-sm">{translate('settingsMonitorEverythingHelp')}</p>
       <MonitorEverythingConfirmations flow={flow} />
       <FieldError id="monitor-everything-error" message={flow.errorMessage} />
     </div>

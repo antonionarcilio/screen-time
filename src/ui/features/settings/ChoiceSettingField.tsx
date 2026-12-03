@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { Label } from '@/ui/components/ui/label';
+import { SettingRow } from '@/ui/components/SettingRow';
+import { NativeSelect } from '@/ui/components/ui/native-select';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
 
 export interface Choice {
@@ -26,21 +27,22 @@ function ChoiceOptions({ choices }: { choices: Choice[] }) {
   ));
 }
 
-/** Labelled native select for a setting with a fixed set of values, with help and error text. */
+/** A setting row with a native select on the right for a fixed set of values; the error sits under the row. */
 export function ChoiceSettingField(props: ChoiceSettingFieldProps) {
   const selectId = useId();
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={selectId}>{props.label}</Label>
-      <select
-        id={selectId}
-        value={props.value}
-        onChange={(event) => props.onChange(event.target.value)}
-        className="border-input bg-background h-9 w-full max-w-xs rounded-md border px-3 text-sm"
-      >
-        <ChoiceOptions choices={props.choices} />
-      </select>
-      {props.help && <p className="text-muted-foreground text-sm">{props.help}</p>}
+    <div>
+      <SettingRow title={props.label} description={props.help}>
+        <NativeSelect
+          id={selectId}
+          aria-label={props.label}
+          value={props.value}
+          onChange={(event) => props.onChange(event.target.value)}
+          className="h-[30px] w-[220px] text-[13px]"
+        >
+          <ChoiceOptions choices={props.choices} />
+        </NativeSelect>
+      </SettingRow>
       <FieldError id={`${selectId}-error`} message={props.errorMessage} />
     </div>
   );

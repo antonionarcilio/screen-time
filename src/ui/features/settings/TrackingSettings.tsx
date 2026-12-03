@@ -1,8 +1,7 @@
-import { useId } from 'react';
 import { translate } from '@/platform/translate';
 import type { Settings } from '@/schemas/settings';
 import type { ScreenTimeDatabase } from '@/storage/database';
-import { Label } from '@/ui/components/ui/label';
+import { SettingRow } from '@/ui/components/SettingRow';
 import { Switch } from '@/ui/components/ui/switch';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
 import { DeleteObservedData } from './DeleteObservedData';
@@ -20,20 +19,17 @@ interface SettingSwitchProps {
 }
 
 function SettingSwitch({ settingName, checked, label, help }: SettingSwitchProps) {
-  const switchId = useId();
   const { save, errorMessage } = useSettingSaver();
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center gap-3">
+    <div>
+      <SettingRow title={label} description={help}>
         <Switch
-          id={switchId}
+          aria-label={label}
           checked={checked}
           onCheckedChange={(enabled) => void save({ [settingName]: enabled })}
         />
-        <Label htmlFor={switchId}>{label}</Label>
-      </div>
-      <p className="text-muted-foreground text-sm">{help}</p>
-      <FieldError id={`${switchId}-error`} message={errorMessage} />
+      </SettingRow>
+      <FieldError id={`${settingName}-error`} message={errorMessage} />
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { translate } from '@/platform/translate';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
 import { removeExcludedHostname } from '@/storage/exclusion-list-repository';
 import { Button } from '@/ui/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/ui/card';
+import { SectionCard } from '@/ui/components/SectionCard';
 import { FieldError, RuleTextField } from '@/ui/features/monitored-sites/RuleTextField';
 import { useExcludedHostnames } from '@/ui/hooks/use-excluded-hostnames';
 import { useMonitoringRules } from '@/ui/hooks/use-monitoring-rules';
@@ -29,7 +29,7 @@ function AddExcludedSiteForm(props: { hostnames: string[]; rules: readonly Monit
 function ExcludedSiteRow({ hostname }: { hostname: string }) {
   return (
     <li className="flex items-center gap-3 py-3">
-      <p className="flex-1 font-medium">{hostname}</p>
+      <p className="flex-1 text-[13px] font-medium">{hostname}</p>
       <Button
         variant="outline"
         size="sm"
@@ -78,14 +78,13 @@ function CardBody() {
  */
 export function ExcludedSitesCard() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{translate('excludedSitesTitle')}</CardTitle>
-        <CardDescription>{translate('excludedSitesDescription')}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-6">
+    <SectionCard
+      title={translate('excludedSitesTitle')}
+      description={translate('excludedSitesDescription')}
+    >
+      <div className="flex flex-col gap-4 py-2">
         <CardBody />
-      </CardContent>
-    </Card>
+      </div>
+    </SectionCard>
   );
 }

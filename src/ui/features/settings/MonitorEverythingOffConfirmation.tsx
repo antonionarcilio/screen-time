@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { translate } from '@/platform/translate';
 import type { ObservedDataChoice } from '@/storage/observed-data-controls';
-import { ConfirmationPanel } from '@/ui/features/data/ConfirmationPanel';
+import { ConfirmationDialog } from '@/ui/components/ConfirmationDialog';
 
 const CHOICES: Array<{ choice: ObservedDataChoice; messageName: string }> = [
   { choice: 'keep', messageName: 'settingsMonitorEverythingOffKeep' },
@@ -17,10 +17,11 @@ function ObservedDataChoiceRadio(
   props: { choice: ObservedDataChoice; messageName: string } & ObservedDataChoiceFieldsProps,
 ) {
   return (
-    <label className="flex items-center gap-2">
+    <label className="flex items-center gap-2.5">
       <input
         type="radio"
         name="observed-data-choice"
+        className="accent-primary size-4"
         checked={props.selected === props.choice}
         onChange={() => props.onSelect(props.choice)}
       />
@@ -34,7 +35,7 @@ function ObservedDataChoiceFields(props: ObservedDataChoiceFieldsProps) {
     <div
       role="radiogroup"
       aria-label={translate('settingsMonitorEverythingOffChoiceLabel')}
-      className="flex flex-col gap-2 text-sm"
+      className="flex flex-col gap-2.5 text-sm"
     >
       {CHOICES.map((option) => (
         <ObservedDataChoiceRadio key={option.choice} {...option} {...props} />
@@ -55,13 +56,14 @@ interface MonitorEverythingOffConfirmationProps {
 export function MonitorEverythingOffConfirmation(props: MonitorEverythingOffConfirmationProps) {
   const [choice, setChoice] = useState<ObservedDataChoice>('keep');
   return (
-    <ConfirmationPanel
-      question={translate('settingsMonitorEverythingOffQuestion')}
+    <ConfirmationDialog
+      title={translate('settingsMonitorEverythingOffQuestion')}
       confirmLabel={translate('settingsMonitorEverythingOffConfirmButton')}
+      cancelLabel={translate('dataCancelButton')}
       onConfirm={() => props.onConfirm(choice)}
       onCancel={props.onCancel}
     >
       <ObservedDataChoiceFields selected={choice} onSelect={setChoice} />
-    </ConfirmationPanel>
+    </ConfirmationDialog>
   );
 }

@@ -25,7 +25,7 @@ describe('Settings monitor everything', () => {
     const toggle = await renderSettings();
 
     expect(toggle).not.toBeChecked();
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect((await loadSettings()).monitoringMode).toBe('allowlist');
   });
 
@@ -35,7 +35,7 @@ describe('Settings monitor everything', () => {
 
     await user.click(toggle);
 
-    const warning = await screen.findByRole('group', { name: /Turn on monitoring of every site/ });
+    const warning = await screen.findByRole('dialog', { name: /Turn on monitoring of every site/ });
     expect(toggle).not.toBeChecked();
     expect((await loadSettings()).monitoringMode).toBe('allowlist');
     expect(warning).toHaveTextContent('the hostname');
@@ -54,14 +54,14 @@ describe('Settings monitor everything', () => {
 
     await user.click(toggle);
     await user.click(
-      within(await screen.findByRole('group')).getByRole('button', { name: 'Yes, turn on' }),
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Yes, turn on' }),
     );
 
     await vi.waitFor(async () =>
       expect(await loadSettings()).toMatchObject({ monitoringMode: 'all', theme: 'dark' }),
     );
     await vi.waitFor(() => expect(toggle).toBeChecked());
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('cancelling the warning leaves the mode off', async () => {
@@ -70,10 +70,10 @@ describe('Settings monitor everything', () => {
 
     await user.click(toggle);
     await user.click(
-      within(await screen.findByRole('group')).getByRole('button', { name: 'Cancel' }),
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }),
     );
 
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(toggle).not.toBeChecked();
     expect((await loadSettings()).monitoringMode).toBe('allowlist');
   });

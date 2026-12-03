@@ -70,3 +70,15 @@ export function formatClockDuration(milliseconds: number): string {
 export function formatClockAxisDuration(milliseconds: number): string {
   return formatClockDuration(milliseconds).slice(0, -3);
 }
+
+/**
+ * A countdown-style clock: "mm:ss" under one hour and "h:mm:ss" from one hour on. Used where the
+ * seconds matter (the popup's remaining time) but a leading "00:" would be noise.
+ *
+ * @example formatCompactClockDuration(1_062_000) // '17:42'
+ * @example formatCompactClockDuration(3_905_000) // '1:05:05'
+ */
+export function formatCompactClockDuration(milliseconds: number): string {
+  const clock = formatClockDuration(milliseconds);
+  return clock.startsWith('00:') ? clock.slice(3) : clock.replace(/^0/, '');
+}

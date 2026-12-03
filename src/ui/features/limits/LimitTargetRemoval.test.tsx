@@ -4,6 +4,7 @@ import { addCategory, listCategories } from '@/storage/category-repository';
 import { addLimit, listLimits } from '@/storage/limit-repository';
 import { addMonitoringRule, listMonitoringRules } from '@/storage/monitoring-rule-repository';
 import { installEnglishTranslations } from '@/testing/install-translations';
+import { stubResizeObserver } from '@/testing/stub-resize-observer';
 import { CategoriesSection } from '@/ui/features/categories/CategoriesSection';
 import { MonitoredSitesSection } from '@/ui/features/monitored-sites/MonitoredSitesSection';
 
@@ -56,6 +57,7 @@ describe('removing a site or category that has limits', () => {
 
   it('asks before removing a category and counts its limit', async () => {
     installEnglishTranslations();
+    stubResizeObserver();
     const user = userEvent.setup();
     const category = await addCategory({ name: 'Social', color: '#4f46e5' });
     await addLimit({ target: { kind: 'category', id: category.id }, ...settings });
@@ -63,10 +65,10 @@ describe('removing a site or category that has limits', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Remove category Social' }));
 
-    expect(screen.getByRole('group')).toHaveTextContent(
-      'Removing Social will also remove its limits: 1',
+    expect(await screen.findByRole('note')).toHaveTextContent(
+      'Limits on this category will also be removed: 1',
     );
-    await user.click(screen.getByRole('button', { name: 'Remove with limits' }));
+    await user.click(screen.getByRole('button', { name: 'Delete category' }));
     expect(await screen.findByText(/No categories yet/)).toBeInTheDocument();
     expect(await listCategories()).toEqual([]);
     expect(await listLimits()).toEqual([]);

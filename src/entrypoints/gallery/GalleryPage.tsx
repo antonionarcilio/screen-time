@@ -1,4 +1,18 @@
+import {
+  CheckboxSection,
+  SectionCardSection,
+  StatSection,
+  StepProgressSection,
+  StepperSection,
+} from './sections/composed-sections';
 import { ChartSection, TableSection } from './sections/data-sections';
+import {
+  AlertSection,
+  BadgeSection,
+  DialogSection,
+  ProgressSection,
+  ToastSection,
+} from './sections/feedback-sections';
 import {
   ButtonSection,
   InputSection,
@@ -36,6 +50,16 @@ export function GalleryPage() {
       <TableSection />
       <SidebarSection />
       <TooltipSection />
+      <BadgeSection />
+      <ProgressSection />
+      <AlertSection />
+      <DialogSection />
+      <ToastSection />
+      <CheckboxSection />
+      <StepperSection />
+      <StepProgressSection />
+      <StatSection />
+      <SectionCardSection />
     </main>
   );
 }

@@ -33,3 +33,8 @@ Thumbs.db
 # Local agent state and scratch files
 .claude/settings.local.json
 .scratch/
+
+# Playwright output (the baselines in tests/visual/__screenshots__/ ARE committed)
+playwright-report/
+test-results/
+.vitest/

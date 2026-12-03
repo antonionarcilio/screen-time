@@ -15,7 +15,8 @@ function requireLimit(limits: readonly Limit[], limitId: string): Limit {
 }
 
 // A site must be monitored (and a category must exist) before it can have a limit.
-async function requireExistingTarget(target: Limit['target']): Promise<void> {
+// Exported for site-limit-repository, which runs inside the same mutation queue.
+export async function requireExistingTarget(target: Limit['target']): Promise<void> {
   const known = target.kind === 'rule' ? await listMonitoringRules() : await listCategories();
   if (known.some((candidate) => candidate.id === target.id)) return;
   const kindName = target.kind === 'rule' ? 'monitored site' : 'category';

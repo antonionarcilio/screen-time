@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { Label } from '@/ui/components/ui/label';
+import { cn } from '@/ui/lib/utils';
 
 /** Props the control must spread so the label, hint and error are tied to it. */
 export interface FormFieldControlProps {
@@ -13,6 +14,10 @@ interface FormFieldProps {
   /** Help text under the control; replaced by the error while there is one. */
   hint?: string;
   error?: string;
+  /** Sizes the field inside its row, for example a fixed width in an inline form. */
+  className?: string;
+  /** Restyles the label, for example the muted weight of an inline card. */
+  labelClassName?: string;
   children: (control: FormFieldControlProps) => ReactNode;
 }
 
@@ -36,13 +41,14 @@ function FormFieldMessage(props: { id: string; hint?: string; error?: string }) 
  *
  * @example <FormField label="Name" hint="Shown in lists">{(control) => <Input {...control} />}</FormField>
  */
-export function FormField({ label, hint, error, children }: FormFieldProps) {
+export function FormField(props: FormFieldProps) {
+  const { label, hint, error, className, labelClassName, children } = props;
   const controlId = useId();
   const messageId = `${controlId}-message`;
   const hasMessage = error !== undefined || hint !== undefined;
   return (
-    <div data-slot="form-field" className="flex flex-col gap-1.5">
-      <Label htmlFor={controlId} className="text-xs">
+    <div data-slot="form-field" className={cn('flex flex-col gap-1.5', className)}>
+      <Label htmlFor={controlId} className={cn('text-xs', labelClassName)}>
         {label}
       </Label>
       {children({

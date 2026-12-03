@@ -2,11 +2,11 @@ import { useMemo } from 'react';
 import { translate } from '@/platform/translate';
 import { addLimit } from '@/storage/limit-repository';
 import { openScreenTimeDatabase, type ScreenTimeDatabase } from '@/storage/database';
-import { Card, CardContent } from '@/ui/components/ui/card';
 import { useLimitUsages, type LimitUsagesState } from '@/ui/hooks/use-limit-usages';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
-import { LimitForm } from './LimitForm';
+import { LimitsEmptyState, NoTargetsEmptyState } from './LimitsEmptyState';
 import { LimitTable } from './LimitTable';
+import { NewLimitCard } from './NewLimitCard';
 
 interface LimitsSectionProps {
   /** Tests inject an in-memory database; the options page uses the real one. */
@@ -18,21 +18,23 @@ interface LimitsSectionProps {
 
 type ReadyUsages = Extract<LimitUsagesState, { status: 'ready' }>;
 
+function LimitList({ ready }: { ready: ReadyUsages }) {
+  if (ready.limits.length === 0) return <LimitsEmptyState {...ready} />;
+  return <LimitTable {...ready} />;
+}
+
 function LimitsContent({ ready }: { ready: ReadyUsages }) {
   const { limits, rules, categories } = ready;
-  if (rules.length === 0 && categories.length === 0) {
-    return <p className="text-muted-foreground text-sm">{translate('limitsNoTargets')}</p>;
-  }
+  if (rules.length === 0 && categories.length === 0) return <NoTargetsEmptyState />;
   return (
     <>
-      <LimitForm
+      <NewLimitCard
         limits={limits}
         rules={rules}
         categories={categories}
-        submitMessageName="limitsAddButton"
         onSubmit={async (draft) => void (await addLimit(draft))}
       />
-      <LimitTable {...ready} />
+      <LimitList ready={ready} />
     </>
   );
 }
@@ -51,10 +53,8 @@ export function LimitsSection(props: LimitsSectionProps) {
   const timeZone = props.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   const state = useLimitUsages(database, props.readNow ?? Date.now, timeZone);
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-6">
-        <SectionBody state={state} />
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-5">
+      <SectionBody state={state} />
+    </div>
   );
 }

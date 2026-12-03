@@ -1,16 +1,9 @@
-import type { ReactNode } from 'react';
 import { InfoIcon } from 'lucide-react';
 import { translate } from '@/platform/translate';
 import type { Category } from '@/schemas/category';
 import { addCategory, updateCategory } from '@/storage/category-repository';
+import { DialogFrame } from '@/ui/components/DialogFrame';
 import { Alert, AlertDescription } from '@/ui/components/ui/alert';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/ui/components/ui/dialog';
 import { DEFAULT_CATEGORY_COLOR } from './category-palette';
 import { CategoryDialogForm } from './CategoryDialogForm';
 
@@ -18,26 +11,6 @@ interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   categories: readonly Category[];
-}
-
-interface DialogFrameProps extends Pick<DialogProps, 'open' | 'onOpenChange'> {
-  titleMessageName: string;
-  descriptionMessageName: string;
-  children: ReactNode;
-}
-
-function DialogFrame(props: DialogFrameProps) {
-  return (
-    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
-      <DialogContent className="sm:max-w-[480px]">
-        <DialogHeader>
-          <DialogTitle>{translate(props.titleMessageName)}</DialogTitle>
-          <DialogDescription>{translate(props.descriptionMessageName)}</DialogDescription>
-        </DialogHeader>
-        {props.children}
-      </DialogContent>
-    </Dialog>
-  );
 }
 
 function NewCategoryForm({ categories, onOpenChange }: Omit<DialogProps, 'open'>) {
@@ -62,8 +35,8 @@ export function NewCategoryDialog(props: DialogProps) {
     <DialogFrame
       open={props.open}
       onOpenChange={props.onOpenChange}
-      titleMessageName="categoriesNewDialogTitle"
-      descriptionMessageName="categoriesNewDialogDescription"
+      title={translate('categoriesNewDialogTitle')}
+      description={translate('categoriesNewDialogDescription')}
     >
       <NewCategoryForm categories={props.categories} onOpenChange={props.onOpenChange} />
     </DialogFrame>
@@ -104,8 +77,8 @@ export function EditCategoryDialog(props: DialogProps & { category: Category }) 
     <DialogFrame
       open={props.open}
       onOpenChange={props.onOpenChange}
-      titleMessageName="categoriesEditDialogTitle"
-      descriptionMessageName="categoriesEditDialogDescription"
+      title={translate('categoriesEditDialogTitle')}
+      description={translate('categoriesEditDialogDescription')}
     >
       <EditCategoryForm {...props} />
     </DialogFrame>

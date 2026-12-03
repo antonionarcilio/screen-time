@@ -6,6 +6,7 @@ import { addLimit, listLimits } from '@/storage/limit-repository';
 import { addMonitoringRule } from '@/storage/monitoring-rule-repository';
 import { saveTrackingState } from '@/storage/tracking-state-repository';
 import { installEnglishTranslations } from '@/testing/install-translations';
+import { stubResizeObserver } from '@/testing/stub-resize-observer';
 import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
 import { LimitsSection } from './LimitsSection';
 
@@ -15,6 +16,7 @@ const facebook = { hostnamePattern: 'facebook.com', displayName: 'Facebook', ena
 
 async function renderSection() {
   installEnglishTranslations();
+  stubResizeObserver();
   const database = createMemoryScreenTimeDatabase();
   render(<LimitsSection database={database} readNow={() => NOW} timeZone="UTC" />);
   await waitFor(() => expect(screen.queryByText('Loading limits...')).not.toBeInTheDocument());
@@ -32,6 +34,10 @@ async function seedSiteLimit(overrides: Record<string, unknown> = {}) {
   });
   return { rule, limit };
 }
+
+// The name sits in a span so the row can carry its badges next to it.
+const findTargetRow = async (name: string) =>
+  (await screen.findByText(name, { selector: 'td span' })).closest('tr')!;
 
 async function fillForm(user: ReturnType<typeof userEvent.setup>, allowance: string) {
   await user.selectOptions(
@@ -71,7 +77,7 @@ describe('LimitsSection', () => {
 
     await fillForm(user, '90');
 
-    const row = (await screen.findByText('Facebook', { selector: 'td' })).closest('tr')!;
+    const row = await findTargetRow('Facebook');
     expect(within(row).getByText('1h 30min')).toBeInTheDocument();
     expect(within(row).getByText('Soft')).toBeInTheDocument();
     expect(within(row).getByText('5min')).toBeInTheDocument();
@@ -94,7 +100,7 @@ describe('LimitsSection', () => {
     await user.type(screen.getByLabelText('Daily allowance (minutes)'), '30');
     await user.click(screen.getByRole('button', { name: 'Add limit' }));
 
-    expect(await screen.findByText('Social', { selector: 'td' })).toBeInTheDocument();
+    expect(await findTargetRow('Social')).toBeInTheDocument();
     expect(await listLimits()).toMatchObject([{ target: { kind: 'category', id: category.id } }]);
   });
 
@@ -132,7 +138,7 @@ describe('LimitsSection', () => {
     const user = userEvent.setup();
     await seedSiteLimit();
     await renderSection();
-    await screen.findByText('Facebook', { selector: 'td' });
+    await findTargetRow('Facebook');
 
     await fillForm(user, '30');
 
@@ -140,20 +146,18 @@ describe('LimitsSection', () => {
     expect(await listLimits()).toHaveLength(1);
   });
 
-  it('edits the allowance, the mode and the extra minutes, keeping the target', async () => {
+  it('edits the allowance, the mode and the extra minutes in a dialog, keeping the target', async () => {
     const user = userEvent.setup();
     const { limit } = await seedSiteLimit();
     await renderSection();
 
     await user.click(await screen.findByRole('button', { name: 'Edit limit for Facebook' }));
-    expect(
-      screen.getByLabelText('Site or category', { selector: 'select:disabled' }),
-    ).toBeInTheDocument();
-    const form = screen.getByRole('button', { name: 'Save' }).closest('form')!;
-    await user.clear(within(form).getByLabelText('Daily allowance (minutes)'));
-    await user.type(within(form).getByLabelText('Daily allowance (minutes)'), '45');
-    await user.selectOptions(within(form).getByLabelText('Block type'), 'Hard');
-    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit limit' });
+    expect(within(dialog).getByLabelText('Site or category')).toBeDisabled();
+    await user.clear(within(dialog).getByLabelText('Daily allowance (minutes)'));
+    await user.type(within(dialog).getByLabelText('Daily allowance (minutes)'), '45');
+    await user.selectOptions(within(dialog).getByLabelText('Block type'), 'Hard');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
 
     await waitFor(async () =>
       expect(await listLimits()).toMatchObject([
@@ -161,6 +165,22 @@ describe('LimitsSection', () => {
       ]),
     );
     expect(await screen.findByText('45min')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('keeps the dialog open and shows the error when the edit is invalid', async () => {
+    const user = userEvent.setup();
+    await seedSiteLimit();
+    await renderSection();
+
+    await user.click(await screen.findByRole('button', { name: 'Edit limit for Facebook' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit limit' });
+    await user.clear(within(dialog).getByLabelText('Daily allowance (minutes)'));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'not a valid daily allowance',
+    );
   });
 
   it('pauses and resumes a limit with the switch and marks it as paused', async () => {
@@ -177,15 +197,55 @@ describe('LimitsSection', () => {
     await waitFor(() => expect(screen.queryByText('Paused')).not.toBeInTheDocument());
   });
 
-  it('deletes a limit', async () => {
+  it('asks before deleting a limit and deletes it once confirmed', async () => {
     const user = userEvent.setup();
     await seedSiteLimit();
     await renderSection();
 
     await user.click(await screen.findByRole('button', { name: 'Remove limit for Facebook' }));
 
-    expect(await screen.findByText(/No limits yet/)).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog', { name: 'Remove limit for Facebook?' });
+    expect(await listLimits()).toHaveLength(1);
+    await user.click(within(dialog).getByRole('button', { name: 'Remove limit' }));
+
+    expect(await screen.findByText('No limits yet')).toBeInTheDocument();
     expect(await listLimits()).toEqual([]);
+  });
+
+  it('keeps the limit when the deletion is cancelled', async () => {
+    const user = userEvent.setup();
+    await seedSiteLimit();
+    await renderSection();
+
+    await user.click(await screen.findByRole('button', { name: 'Remove limit for Facebook' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }),
+    );
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await listLimits()).toHaveLength(1);
+  });
+
+  it('offers to create the first limit from the empty state, in a dialog', async () => {
+    const user = userEvent.setup();
+    const rule = await addMonitoringRule(facebook);
+    await renderSection();
+
+    await user.click(await screen.findByRole('button', { name: 'Create limit' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New daily limit' });
+    await user.selectOptions(
+      within(dialog).getByLabelText('Site or category'),
+      'Facebook (facebook.com)',
+    );
+    await user.type(within(dialog).getByLabelText('Daily allowance (minutes)'), '30');
+    await user.click(within(dialog).getByRole('button', { name: 'Create limit' }));
+
+    await waitFor(async () =>
+      expect(await listLimits()).toMatchObject([
+        { target: { kind: 'rule', id: rule.id }, allowanceMinutes: 30 },
+      ]),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
 

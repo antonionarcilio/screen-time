@@ -951,6 +951,56 @@
   "limitsColumnActions": {
     "message": "Ações"
   },
+  "limitsNewCardTitle": {
+    "message": "Novo limite"
+  },
+  "limitsNewCardHint": {
+    "message": "Escolha um site ou categoria e defina o tempo diário para criar o limite."
+  },
+  "limitsNoTargetsTitle": {
+    "message": "Nada para limitar ainda"
+  },
+  "limitsEmptyTitle": {
+    "message": "Nenhum limite ainda"
+  },
+  "limitsEmptyDescription": {
+    "message": "Um limite define o tempo máximo por dia em um site ou categoria."
+  },
+  "limitsCreateButton": {
+    "message": "Criar limite"
+  },
+  "limitsNewDialogTitle": {
+    "message": "Novo limite diário"
+  },
+  "limitsNewDialogDescription": {
+    "message": "Defina quanto tempo por dia você pode gastar."
+  },
+  "limitsEditDialogTitle": {
+    "message": "Editar limite"
+  },
+  "limitsEditDialogDescription": {
+    "message": "Ajuste o tempo diário ou o tipo de bloqueio."
+  },
+  "limitsModeHint": {
+    "message": "Flexível permite continuar após o limite; rígido bloqueia o site pelo resto do dia."
+  },
+  "limitsDeleteDialogTitle": {
+    "message": "Remover limite de $NAME$?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsDeleteDialogDescription": {
+    "message": "Só o limite é removido; o site ou a categoria continua como está."
+  },
+  "limitsDeleteNotice": {
+    "message": "Sem o limite, o tempo nele deixa de ter teto."
+  },
+  "limitsDeleteConfirm": {
+    "message": "Remover limite"
+  },
   "limitsUsage": {
     "message": "$USED$ de $ALLOWED$",
     "placeholders": {

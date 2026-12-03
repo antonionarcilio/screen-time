@@ -951,6 +951,56 @@
   "limitsColumnActions": {
     "message": "Actions"
   },
+  "limitsNewCardTitle": {
+    "message": "New limit"
+  },
+  "limitsNewCardHint": {
+    "message": "Pick a site or category and set the daily time to create the limit."
+  },
+  "limitsNoTargetsTitle": {
+    "message": "Nothing to limit yet"
+  },
+  "limitsEmptyTitle": {
+    "message": "No limits yet"
+  },
+  "limitsEmptyDescription": {
+    "message": "A limit caps the time per day on a site or category."
+  },
+  "limitsCreateButton": {
+    "message": "Create limit"
+  },
+  "limitsNewDialogTitle": {
+    "message": "New daily limit"
+  },
+  "limitsNewDialogDescription": {
+    "message": "Set how long you can spend per day."
+  },
+  "limitsEditDialogTitle": {
+    "message": "Edit limit"
+  },
+  "limitsEditDialogDescription": {
+    "message": "Adjust the daily time or the block type."
+  },
+  "limitsModeHint": {
+    "message": "Soft lets you continue after the limit; hard stops the site for the rest of the day."
+  },
+  "limitsDeleteDialogTitle": {
+    "message": "Remove limit for $NAME$?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsDeleteDialogDescription": {
+    "message": "Only the limit goes; the site or category stays as it is."
+  },
+  "limitsDeleteNotice": {
+    "message": "Without the limit, the time on it is no longer capped."
+  },
+  "limitsDeleteConfirm": {
+    "message": "Remove limit"
+  },
   "limitsUsage": {
     "message": "$USED$ of $ALLOWED$",
     "placeholders": {

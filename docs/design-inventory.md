@@ -20,7 +20,7 @@ A later issue fills the Issue column of its own rows.
 | TeXld  | Componentes UI                                    | foundation  | 1     | #37 #38          |
 | m2WyU1 | Notificações (toasts)                             | foundation  | 1     | #38              |
 | D2Nj2  | Sidebar                                           | redesign    | 2     | #41              |
-| ngFTc  | Tela Relatorios v3 (novos relatórios)             | redesign    | 2     |                  |
+| ngFTc  | Tela Relatorios v3 (novos relatórios)             | redesign    | 2     | #46              |
 | mKfCx  | Tela Sites Monitorados                            | redesign    | 2     | #42              |
 | ilZqd  | Tela Sites Vazio                                  | redesign    | 2     | #42              |
 | M3wovI | Modal Adicionar Site                              | redesign    | 2     | #42              |
@@ -31,13 +31,13 @@ A later issue fills the Issue column of its own rows.
 | F00IV  | Modal Nova Categoria                              | redesign    | 2     | #43              |
 | f9jZ2  | Modal Editar Categoria                            | redesign    | 2     | #43              |
 | p4eSlW | Modal Excluir Categoria                           | redesign    | 2     | #43              |
-| UqAxq  | Tela Limites Diarios                              | redesign    | 2     |                  |
-| zUOBX  | Modal Novo Limite                                 | redesign    | 2     |                  |
-| fvlCG  | Modal Editar Limite                               | redesign    | 2     |                  |
-| smFT5  | Modal Excluir Limite                              | redesign    | 2     |                  |
+| UqAxq  | Tela Limites Diarios                              | redesign    | 2     | #44              |
+| zUOBX  | Modal Novo Limite                                 | redesign    | 2     | #44              |
+| fvlCG  | Modal Editar Limite                               | redesign    | 2     | #44              |
+| smFT5  | Modal Excluir Limite                              | redesign    | 2     | #44              |
 | hOlcy  | Página Bloqueada (limite atingido)                | redesign    | 2     | #45              |
-| B1XGM  | Tela Descobrir v2 (com variação)                  | redesign    | 2     |                  |
-| c4l5Y  | Tela Configuracoes                                | redesign    | 2     |                  |
+| B1XGM  | Tela Descobrir v2 (com variação)                  | redesign    | 2     | #47              |
+| c4l5Y  | Tela Configuracoes                                | redesign    | 2     | #48              |
 | XqZMV  | Tela Dados                                        | redesign    | 2     |                  |
 | I2Ec8  | Modal Exportar Dados                              | redesign    | 2     |                  |
 | xdzoU  | Modal Importar Dados                              | redesign    | 2     |                  |

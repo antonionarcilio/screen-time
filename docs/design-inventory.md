@@ -35,7 +35,7 @@ A later issue fills the Issue column of its own rows.
 | zUOBX  | Modal Novo Limite                                 | redesign    | 2     |         |
 | fvlCG  | Modal Editar Limite                               | redesign    | 2     |         |
 | smFT5  | Modal Excluir Limite                              | redesign    | 2     |         |
-| hOlcy  | Página Bloqueada (limite atingido)                | redesign    | 2     |         |
+| hOlcy  | Página Bloqueada (limite atingido)                | redesign    | 2     | #45     |
 | B1XGM  | Tela Descobrir v2 (com variação)                  | redesign    | 2     |         |
 | c4l5Y  | Tela Configuracoes                                | redesign    | 2     |         |
 | XqZMV  | Tela Dados                                        | redesign    | 2     |         |

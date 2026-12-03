@@ -17,13 +17,13 @@ export function LimitBlockedExits(props: LimitBlockedExitsProps) {
     <div
       role="group"
       aria-label={translate('limitBlockedExitsLabel')}
-      className="flex flex-wrap gap-3"
+      className="flex flex-wrap justify-center gap-2.5"
     >
       <Button disabled={props.disabled} onClick={() => props.onChoose('extra-minutes')}>
         {translate('limitBlockedMoreMinutes', [String(props.extraMinutes)])}
       </Button>
       <Button
-        variant="outline"
+        variant="secondary"
         disabled={props.disabled}
         onClick={() => props.onChoose('ignore-for-today')}
       >

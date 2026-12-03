@@ -1,3 +1,4 @@
+import { HourglassIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { limitDayBounds } from '@/core/limits/limit-usage';
 import { localDayOf } from '@/core/reporting/time-zone-days';
@@ -26,7 +27,11 @@ interface LimitBlockedPageProps {
 }
 
 function Message({ messageName, detail }: { messageName: string; detail?: string }) {
-  return <p>{translate(messageName, detail === undefined ? [] : [detail])}</p>;
+  return (
+    <p className="text-muted-foreground text-center text-sm">
+      {translate(messageName, detail === undefined ? [] : [detail])}
+    </p>
+  );
 }
 
 interface PageContentProps {
@@ -67,6 +72,19 @@ function PageContent(props: PageContentProps) {
   );
 }
 
+function BlockedHeader() {
+  return (
+    <>
+      <span className="bg-feedback-success-soft text-primary flex size-16 items-center justify-center rounded-full">
+        <HourglassIcon aria-hidden="true" className="size-7" />
+      </span>
+      <h1 id="limit-blocked-heading" className="text-[28px] font-semibold tracking-[-0.4px]">
+        {translate('limitBlockedHeading')}
+      </h1>
+    </>
+  );
+}
+
 function replaceCurrentAddress(address: string): void {
   window.location.replace(address);
 }
@@ -97,11 +115,9 @@ export function LimitBlockedPage(props: LimitBlockedPageProps) {
   return (
     <main
       aria-labelledby="limit-blocked-heading"
-      className="mx-auto flex max-w-xl flex-col gap-4 p-6"
+      className="mx-auto flex min-h-screen max-w-[440px] flex-col items-center justify-center gap-5 p-6"
     >
-      <h1 id="limit-blocked-heading" className="text-2xl font-semibold">
-        {translate('limitBlockedHeading')}
-      </h1>
+      <BlockedHeader />
       <PageContent state={state} limitId={props.limitId} resetDay={resetDay} exit={exit} />
     </main>
   );

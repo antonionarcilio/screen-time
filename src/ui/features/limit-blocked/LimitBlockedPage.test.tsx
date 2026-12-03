@@ -70,6 +70,22 @@ describe('LimitBlockedPage', () => {
     expect(screen.getByText(/This is a soft limit/)).toBeInTheDocument();
   });
 
+  it('shows the usage against the allowance as a progress bar capped at 100%', async () => {
+    const { database, limit } = await seedExhaustedLimit('soft', 30);
+    renderPage(limit.id, database);
+
+    const bar = await screen.findByRole('progressbar', { name: 'Used today' });
+    expect(bar).toHaveAttribute('aria-valuenow', '50');
+  });
+
+  it('caps the progress bar at 100% when the usage went past the allowance', async () => {
+    const { database, limit } = await seedExhaustedLimit('hard', 90);
+    renderPage(limit.id, database);
+
+    const bar = await screen.findByRole('progressbar', { name: 'Used today' });
+    expect(bar).toHaveAttribute('aria-valuenow', '100');
+  });
+
   it('says a hard limit stays in place until it resets', async () => {
     const { database, limit } = await seedExhaustedLimit('hard');
     renderPage(limit.id, database);

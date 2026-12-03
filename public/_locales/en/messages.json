@@ -362,7 +362,7 @@
     "message": "Group your monitored sites, for example social networks, video or work. Changing a category regroups all your past time."
   },
   "categoriesEmpty": {
-    "message": "No categories yet. Add one above to group your sites."
+    "message": "No categories yet"
   },
   "categoriesLoading": {
     "message": "Loading categories..."
@@ -379,7 +379,7 @@
     "message": "Category name"
   },
   "categoriesNamePlaceholder": {
-    "message": "Social networks"
+    "message": "E.g. Studies"
   },
   "categoriesColorLabel": {
     "message": "Color"
@@ -388,13 +388,10 @@
     "message": "Add category"
   },
   "categoriesSaveButton": {
-    "message": "Save"
+    "message": "Save changes"
   },
   "categoriesCancelButton": {
     "message": "Cancel"
-  },
-  "categoriesEditButton": {
-    "message": "Edit"
   },
   "categoriesEditAction": {
     "message": "Edit category $NAME$",
@@ -403,9 +400,6 @@
         "content": "$1"
       }
     }
-  },
-  "categoriesRemoveButton": {
-    "message": "Remove"
   },
   "categoriesRemoveAction": {
     "message": "Remove category $NAME$",
@@ -446,6 +440,80 @@
         "content": "$1"
       }
     }
+  },
+  "categoriesNewCardTitle": {
+    "message": "New category"
+  },
+  "categoriesEmptyDescription": {
+    "message": "Create categories to group sites and set limits together."
+  },
+  "categoriesCreateButton": {
+    "message": "Create category"
+  },
+  "categoriesSiteCountOne": {
+    "message": "1 site"
+  },
+  "categoriesSiteCountMany": {
+    "message": "$COUNT$ sites",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesNewDialogTitle": {
+    "message": "New category"
+  },
+  "categoriesNewDialogDescription": {
+    "message": "Group sites to see reports and set limits together."
+  },
+  "categoriesNameHint": {
+    "message": "Up to 40 characters."
+  },
+  "categoriesEditDialogTitle": {
+    "message": "Edit category"
+  },
+  "categoriesEditDialogDescription": {
+    "message": "The changes apply to every site in this category."
+  },
+  "categoriesEditColorNotice": {
+    "message": "Changing the color updates the charts in your reports."
+  },
+  "categoriesDeleteDialogTitle": {
+    "message": "Delete category $NAME$?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesDeleteDescriptionNone": {
+    "message": "No sites are in this category."
+  },
+  "categoriesDeleteDescriptionOne": {
+    "message": "1 site is in this category."
+  },
+  "categoriesDeleteDescriptionMany": {
+    "message": "$COUNT$ sites are in this category.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesDeleteSitesNotice": {
+    "message": "The sites in this category will become uncategorized."
+  },
+  "categoriesDeleteLimitsNotice": {
+    "message": "Limits on this category will also be removed: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesDeleteConfirm": {
+    "message": "Delete category"
   },
   "monitoredSitesCategoryLabel": {
     "message": "Category"

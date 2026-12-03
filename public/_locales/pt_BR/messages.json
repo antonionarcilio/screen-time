@@ -362,7 +362,7 @@
     "message": "Agrupe seus sites monitorados, por exemplo redes sociais, vídeo ou trabalho. Mudar uma categoria reagrupa todo o seu tempo passado."
   },
   "categoriesEmpty": {
-    "message": "Nenhuma categoria ainda. Adicione uma acima para agrupar seus sites."
+    "message": "Nenhuma categoria criada"
   },
   "categoriesLoading": {
     "message": "Carregando categorias..."
@@ -379,7 +379,7 @@
     "message": "Nome da categoria"
   },
   "categoriesNamePlaceholder": {
-    "message": "Redes sociais"
+    "message": "Ex.: Estudos"
   },
   "categoriesColorLabel": {
     "message": "Cor"
@@ -388,13 +388,10 @@
     "message": "Adicionar categoria"
   },
   "categoriesSaveButton": {
-    "message": "Salvar"
+    "message": "Salvar alterações"
   },
   "categoriesCancelButton": {
     "message": "Cancelar"
-  },
-  "categoriesEditButton": {
-    "message": "Editar"
   },
   "categoriesEditAction": {
     "message": "Editar categoria $NAME$",
@@ -403,9 +400,6 @@
         "content": "$1"
       }
     }
-  },
-  "categoriesRemoveButton": {
-    "message": "Remover"
   },
   "categoriesRemoveAction": {
     "message": "Remover categoria $NAME$",
@@ -446,6 +440,80 @@
         "content": "$1"
       }
     }
+  },
+  "categoriesNewCardTitle": {
+    "message": "Nova categoria"
+  },
+  "categoriesEmptyDescription": {
+    "message": "Crie categorias para agrupar sites e definir limites em conjunto."
+  },
+  "categoriesCreateButton": {
+    "message": "Criar categoria"
+  },
+  "categoriesSiteCountOne": {
+    "message": "1 site"
+  },
+  "categoriesSiteCountMany": {
+    "message": "$COUNT$ sites",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesNewDialogTitle": {
+    "message": "Nova categoria"
+  },
+  "categoriesNewDialogDescription": {
+    "message": "Agrupe sites para ver relatórios e definir limites em conjunto."
+  },
+  "categoriesNameHint": {
+    "message": "Até 40 caracteres."
+  },
+  "categoriesEditDialogTitle": {
+    "message": "Editar categoria"
+  },
+  "categoriesEditDialogDescription": {
+    "message": "As alterações valem para todos os sites desta categoria."
+  },
+  "categoriesEditColorNotice": {
+    "message": "Alterar a cor atualiza os gráficos dos relatórios."
+  },
+  "categoriesDeleteDialogTitle": {
+    "message": "Excluir categoria $NAME$?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesDeleteDescriptionNone": {
+    "message": "Nenhum site está nesta categoria."
+  },
+  "categoriesDeleteDescriptionOne": {
+    "message": "1 site está nesta categoria."
+  },
+  "categoriesDeleteDescriptionMany": {
+    "message": "$COUNT$ sites estão nesta categoria.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesDeleteSitesNotice": {
+    "message": "Os sites desta categoria ficarão sem categoria."
+  },
+  "categoriesDeleteLimitsNotice": {
+    "message": "Os limites desta categoria também serão removidos: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoriesDeleteConfirm": {
+    "message": "Excluir categoria"
   },
   "monitoredSitesCategoryLabel": {
     "message": "Categoria"

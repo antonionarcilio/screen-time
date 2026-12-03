@@ -21,16 +21,16 @@ A later issue fills the Issue column of its own rows.
 | m2WyU1 | Notificações (toasts)                             | foundation  | 1     | #38              |
 | D2Nj2  | Sidebar                                           | redesign    | 2     | #41              |
 | ngFTc  | Tela Relatorios v3 (novos relatórios)             | redesign    | 2     |                  |
-| mKfCx  | Tela Sites Monitorados                            | redesign    | 2     |                  |
-| ilZqd  | Tela Sites Vazio                                  | redesign    | 2     |                  |
-| M3wovI | Modal Adicionar Site                              | redesign    | 2     |                  |
-| njdMo  | Modal Editar Site                                 | redesign    | 2     |                  |
-| Xpvg7  | Modal Excluir Site                                | redesign    | 2     |                  |
-| W4cg2S | Tela Categorias                                   | redesign    | 2     |                  |
-| u4MD1m | Tela Categorias Vazio                             | redesign    | 2     |                  |
-| F00IV  | Modal Nova Categoria                              | redesign    | 2     |                  |
-| f9jZ2  | Modal Editar Categoria                            | redesign    | 2     |                  |
-| p4eSlW | Modal Excluir Categoria                           | redesign    | 2     |                  |
+| mKfCx  | Tela Sites Monitorados                            | redesign    | 2     | #42              |
+| ilZqd  | Tela Sites Vazio                                  | redesign    | 2     | #42              |
+| M3wovI | Modal Adicionar Site                              | redesign    | 2     | #42              |
+| njdMo  | Modal Editar Site                                 | redesign    | 2     | #42              |
+| Xpvg7  | Modal Excluir Site                                | redesign    | 2     | #42              |
+| W4cg2S | Tela Categorias                                   | redesign    | 2     | #43              |
+| u4MD1m | Tela Categorias Vazio                             | redesign    | 2     | #43              |
+| F00IV  | Modal Nova Categoria                              | redesign    | 2     | #43              |
+| f9jZ2  | Modal Editar Categoria                            | redesign    | 2     | #43              |
+| p4eSlW | Modal Excluir Categoria                           | redesign    | 2     | #43              |
 | UqAxq  | Tela Limites Diarios                              | redesign    | 2     |                  |
 | zUOBX  | Modal Novo Limite                                 | redesign    | 2     |                  |
 | fvlCG  | Modal Editar Limite                               | redesign    | 2     |                  |

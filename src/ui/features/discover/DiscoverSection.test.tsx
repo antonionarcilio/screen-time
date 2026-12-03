@@ -89,7 +89,9 @@ describe('Discover section', () => {
     await observe(database, 'new.com', 30);
 
     expect(await screen.findByText('new.com')).toBeInTheDocument();
-    await vi.waitFor(() => expect(screen.getByText('30min')).toBeInTheDocument());
+    await vi.waitFor(() =>
+      expect(within(screen.getByRole('table')).getByText('30min')).toBeInTheDocument(),
+    );
     expect(screen.queryByText(/No site has been observed yet/)).not.toBeInTheDocument();
   });
 
@@ -101,7 +103,7 @@ describe('Discover section', () => {
     render(<DiscoverSection database={database} />);
 
     await user.click(await screen.findByRole('button', { name: 'Exclude reddit.com' }));
-    const panel = screen.getByRole('group');
+    const panel = screen.getByRole('dialog');
     expect(panel).toHaveTextContent('everything already recorded for it and its subdomains');
     await user.click(within(panel).getByRole('button', { name: 'Cancel' }));
 

@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, LabelList, ReferenceLine, XAxis, YAxis } from 'recharts';
 import { formatClockAxisDuration, formatClockDuration } from '@/core/reporting/format-duration';
 import type { StackedDay } from '@/core/reporting/stacked-days';
 import { translate } from '@/platform/translate';
@@ -23,11 +23,15 @@ interface StackedDailyChartProps extends Pick<SelectionProps, 'selectedKey' | 'o
   days: StackedDay[];
   /** One stacked series per category, bottom to top. */
   series: ShareSlice[];
+  /** Draws a dashed reference line at the daily average; omitted when there is nothing to compare. */
+  averageMilliseconds?: number;
   accessibleName: string;
 }
 
 const QUIET_AXIS = { tickLine: false, axisLine: false } as const;
 const STACK_ID = 'day';
+// No animation, so a chart screenshot never catches a bar mid-growth.
+const BAR_BEHAVIOR = { isAnimationActive: false, className: 'cursor-pointer' } as const;
 // Room above the tallest bar for its total label.
 const CHART_MARGIN = { top: 20 } as const;
 
@@ -124,7 +128,8 @@ function buildBars(props: StackedDailyChartProps) {
       stackId={STACK_ID}
       fill={slice.color}
       fillOpacity={isDimmed(props.selectedKey, slice.key) ? 0.25 : 1}
-      className="cursor-pointer"
+      radius={index === lastIndex ? [4, 4, 0, 0] : 0}
+      {...BAR_BEHAVIOR}
       onClick={() => props.onToggle(slice.key)}
     >
       {index === lastIndex && (
@@ -132,6 +137,20 @@ function buildBars(props: StackedDailyChartProps) {
       )}
     </Bar>
   ));
+}
+
+// A plain function (not a component) so Recharts still sees the line as a direct chart child.
+function buildAverageLine(averageMilliseconds: number | undefined) {
+  if (averageMilliseconds === undefined || averageMilliseconds === 0) return null;
+  return (
+    <ReferenceLine
+      y={averageMilliseconds}
+      stroke="var(--chart-4)"
+      strokeWidth={2}
+      strokeDasharray="6 4"
+      ifOverflow="extendDomain"
+    />
+  );
 }
 
 function DayTooltip() {
@@ -150,10 +169,11 @@ function DayTooltip() {
 function DailyBars(props: StackedDailyChartProps) {
   return (
     <BarChart data={props.days.map(toChartRow)} margin={CHART_MARGIN} accessibilityLayer>
-      <CartesianGrid vertical={false} />
+      <CartesianGrid vertical={false} strokeDasharray="3 3" />
       <XAxis dataKey="day" tickFormatter={shortDay} {...QUIET_AXIS} />
       <YAxis tickFormatter={formatClockAxisDuration} width={64} {...QUIET_AXIS} />
       <DayTooltip />
+      {buildAverageLine(props.averageMilliseconds)}
       {buildBars(props)}
     </BarChart>
   );

@@ -87,7 +87,7 @@ describe('report charts', () => {
       within(categories)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Uncategorized52%', 'Social48%']);
+    ).toEqual(['Uncategorized01:05:0052%', 'Social01:00:0048%']);
   });
 });
 

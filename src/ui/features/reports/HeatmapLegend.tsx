@@ -14,7 +14,7 @@ function Swatch({ level }: { level: IntensityLevel }) {
       role="img"
       aria-label={label}
       title={label}
-      className={`size-4 rounded-sm border ${intensityClasses(level)}`}
+      className={`size-4 rounded-[3px] border ${intensityClasses(level)}`}
     />
   );
 }

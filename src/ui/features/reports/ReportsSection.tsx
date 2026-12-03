@@ -1,21 +1,24 @@
 import { useMemo, useState } from 'react';
 import { resolveReportRange, type ReportRangeSelection } from '@/core/reporting/report-range';
-import type { SiteOption } from '@/core/reporting/range-report';
+import type { RangeReport, SiteOption } from '@/core/reporting/range-report';
 import {
   hasActiveFilters,
   NO_REPORT_FILTERS,
   type ReportFilters,
 } from '@/core/reporting/report-filters';
+import { ChartColumnIcon } from 'lucide-react';
 import { translate } from '@/platform/translate';
 import type { ScreenTimeDatabase } from '@/storage/database';
 import { openScreenTimeDatabase } from '@/storage/database';
-import { Card, CardContent } from '@/ui/components/ui/card';
+import { EmptyState } from '@/ui/components/EmptyState';
 import { readyCategories, useCategories } from '@/ui/hooks/use-categories';
 import { useMonitoringRules } from '@/ui/hooks/use-monitoring-rules';
 import { ReportFilterBar } from './ReportFilterBar';
 import { OutsideListTotal } from './OutsideListTotal';
 import { RangePicker } from './RangePicker';
 import { ReportCharts } from './ReportCharts';
+import { ReportSectionHeading } from './ReportSectionHeading';
+import { ReportSummaryCards } from './ReportSummaryCards';
 import { useOpenIntervalClock } from './use-open-interval-clock';
 import { useRangeReport, type RangeReportState } from './use-range-report';
 import { WeeklyHeatmapSection } from './WeeklyHeatmapSection';
@@ -25,6 +28,30 @@ interface ReportsSectionProps {
   database?: ScreenTimeDatabase;
   /** IANA time zone that defines the days; defaults to the browser's. */
   timeZone?: string;
+}
+
+function ReportEmptyState({ filtersActive }: { filtersActive: boolean }) {
+  const kind = filtersActive ? 'Filtered' : '';
+  return (
+    <EmptyState
+      icon={ChartColumnIcon}
+      title={translate(`reportsEmpty${kind}Title`)}
+      description={translate(`reportsEmpty${kind}`)}
+      dashed
+    />
+  );
+}
+
+function WhereTheTimeGoes({ report }: { report: RangeReport }) {
+  return (
+    <>
+      <ReportSectionHeading
+        title={translate('reportsSectionWhereTitle')}
+        description={translate('reportsSectionWhereDescription')}
+      />
+      <ReportCharts report={report} />
+    </>
+  );
 }
 
 function ReportBody(props: { state: RangeReportState; filtersActive: boolean }) {
@@ -38,10 +65,9 @@ function ReportBody(props: { state: RangeReportState; filtersActive: boolean }) 
     );
   }
   if (state.report.totalMilliseconds === 0) {
-    const emptyMessage = props.filtersActive ? 'reportsEmptyFiltered' : 'reportsEmpty';
-    return <p className="text-muted-foreground text-sm">{translate(emptyMessage)}</p>;
+    return <ReportEmptyState filtersActive={props.filtersActive} />;
   }
-  return <ReportCharts report={state.report} />;
+  return <WhereTheTimeGoes report={state.report} />;
 }
 
 function useDefaultDatabase(injected: ScreenTimeDatabase | undefined): ScreenTimeDatabase {
@@ -76,7 +102,7 @@ type ReportContext = ReturnType<typeof useReportContext>;
 
 function ReportControls({ context, state }: { context: ReportContext; state: RangeReportState }) {
   return (
-    <>
+    <div className="flex flex-col gap-4">
       <RangePicker
         selection={context.selection}
         currentDays={context.range}
@@ -88,7 +114,7 @@ function ReportControls({ context, state }: { context: ReportContext; state: Ran
         siteOptions={readSiteOptions(state)}
         categories={context.categories}
       />
-    </>
+    </div>
   );
 }
 
@@ -97,18 +123,34 @@ function heatmapProps(context: ReportContext) {
   return { database, rules, categories, filters, timeZone, clock };
 }
 
+function WhenYouUseIt({ context }: { context: ReportContext }) {
+  return (
+    <>
+      <ReportSectionHeading
+        title={translate('reportsSectionWhenTitle')}
+        description={translate('reportsSectionWhenDescription')}
+      />
+      <WeeklyHeatmapSection {...heatmapProps(context)} />
+      <OutsideListTotal database={context.database} range={context.range} />
+    </>
+  );
+}
+
+function SummaryRow({ state }: { state: RangeReportState }) {
+  if (state.status !== 'ready' || state.report.totalMilliseconds === 0) return null;
+  return <ReportSummaryCards report={state.report} />;
+}
+
 /** Options page section: pick a date range and filters, see the weekly heatmap and the linked charts of time per day by category and per site. */
 export function ReportsSection(props: ReportsSectionProps) {
   const context = useReportContext(props);
   const state: RangeReportState = context.loading ? { status: 'loading' } : context.state;
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-6">
-        <ReportControls context={context} state={state} />
-        {!context.loading && <WeeklyHeatmapSection {...heatmapProps(context)} />}
-        {!context.loading && <OutsideListTotal database={context.database} range={context.range} />}
-        <ReportBody state={state} filtersActive={hasActiveFilters(context.filters)} />
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-6">
+      <ReportControls context={context} state={state} />
+      <SummaryRow state={state} />
+      {!context.loading && <WhenYouUseIt context={context} />}
+      <ReportBody state={state} filtersActive={hasActiveFilters(context.filters)} />
+    </div>
   );
 }

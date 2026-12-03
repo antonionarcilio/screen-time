@@ -1781,5 +1781,60 @@
   },
   "settingsCardAdvancedTitle": {
     "message": "Avançado"
+  },
+  "reportsSummaryTotal": {
+    "message": "Total no período"
+  },
+  "reportsSummaryAverage": {
+    "message": "Tempo médio por dia"
+  },
+  "reportsSummarySites": {
+    "message": "Sites visitados"
+  },
+  "reportsSummaryTopCategory": {
+    "message": "Categoria mais usada"
+  },
+  "reportsSectionWhenTitle": {
+    "message": "Quando você usa"
+  },
+  "reportsSectionWhenDescription": {
+    "message": "Os dias e horários em que o seu tempo se concentra."
+  },
+  "reportsSectionWhereTitle": {
+    "message": "Onde o tempo vai"
+  },
+  "reportsSectionWhereDescription": {
+    "message": "Como o tempo se divide entre dias, categorias e sites."
+  },
+  "reportsEmptyTitle": {
+    "message": "Nada registrado"
+  },
+  "reportsEmptyFilteredTitle": {
+    "message": "Nenhum resultado para estes filtros"
+  },
+  "reportsCategoryCountOne": {
+    "message": "1 categoria"
+  },
+  "reportsCategoryCountMany": {
+    "message": "$COUNT$ categorias",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSiteCountOne": {
+    "message": "1 site"
+  },
+  "reportsSiteCountMany": {
+    "message": "$COUNT$ sites",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsDailyAverageLabel": {
+    "message": "Média diária"
   }
 }

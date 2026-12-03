@@ -5,7 +5,7 @@ import { dayRowLabel, describeHeatmapCell, hourHeaderLabel } from './heatmap-lab
 import { intensityClasses } from './heatmap-intensity';
 import { moveCellPosition, type CellPosition } from './heatmap-keyboard';
 
-const ROW_CLASSES = 'grid grid-cols-[4.5rem_repeat(24,minmax(0,1fr))] items-center gap-0.5';
+const ROW_CLASSES = 'grid grid-cols-[4.5rem_repeat(24,minmax(0,1fr))] items-center gap-1';
 
 interface CellProps {
   day: HeatmapDay;
@@ -29,7 +29,7 @@ function HeatmapGridCell({ day, cell, position, tabStop, onActivate }: CellProps
       onMouseLeave={() => onActivate(null)}
       onFocus={() => onActivate(description)}
       onBlur={() => onActivate(null)}
-      className={`focus-visible:ring-ring h-6 rounded-sm border outline-none focus-visible:ring-2 ${intensityClasses(cell.level)}`}
+      className={`focus-visible:ring-ring h-[30px] rounded-[3px] border outline-none focus-visible:ring-2 ${intensityClasses(cell.level)}`}
     />
   );
 }
@@ -37,14 +37,14 @@ function HeatmapGridCell({ day, cell, position, tabStop, onActivate }: CellProps
 function HourHeaderRow() {
   return (
     <div role="row" className={ROW_CLASSES}>
-      <span role="columnheader" className="sr-only">
-        {translate('reportsHeatmapCornerLabel')}
+      <span role="columnheader">
+        <span className="sr-only">{translate('reportsHeatmapCornerLabel')}</span>
       </span>
       {Array.from({ length: 24 }, (_unused, hour) => (
         <span
           key={hour}
           role="columnheader"
-          className="text-muted-foreground text-center text-[10px]"
+          className="text-muted-foreground text-center text-[11px]"
         >
           {hourHeaderLabel(hour)}
         </span>
@@ -61,7 +61,7 @@ interface GridState {
 function DayRow({ day, row, state }: { day: HeatmapDay; row: number; state: GridState }) {
   return (
     <div role="row" className={ROW_CLASSES}>
-      <span role="rowheader" className="text-muted-foreground text-xs whitespace-nowrap">
+      <span role="rowheader" className="text-muted-foreground text-[11px] whitespace-nowrap">
         {dayRowLabel(day)}
       </span>
       {day.cells.map((cell) => (
@@ -121,7 +121,7 @@ function GridFrame({ gridRef, onKeyDown, children }: GridFrameProps) {
       role="grid"
       aria-label={translate('reportsHeatmapGridLabel')}
       onKeyDown={onKeyDown}
-      className="flex min-w-[40rem] flex-col gap-0.5"
+      className="flex min-w-[40rem] flex-col gap-1"
     >
       {children}
     </div>
@@ -130,7 +130,7 @@ function GridFrame({ gridRef, onKeyDown, children }: GridFrameProps) {
 
 function GridReadout({ description }: { description: string | null }) {
   return (
-    <p data-testid="heatmap-readout" className="min-h-5 text-sm">
+    <p data-testid="heatmap-readout" className="text-muted-foreground min-h-5 text-[13px]">
       {description}
     </p>
   );

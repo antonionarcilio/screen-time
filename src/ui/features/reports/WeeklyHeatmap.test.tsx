@@ -52,6 +52,18 @@ afterEach(() => {
 });
 
 describe('weekly heatmap on the Reports page', () => {
+  it('keeps an in-flow corner cell so each hour header sits above its own column', async () => {
+    renderReports();
+    const headers = within(await heatmapGrid()).getAllByRole('columnheader');
+
+    expect(headers).toHaveLength(25);
+    // An `sr-only` (absolutely positioned) corner drops out of the CSS grid and shifts every hour
+    // one column left, so the corner must be a normal cell that only hides its text.
+    expect(headers[0]).not.toHaveClass('sr-only');
+    expect(headers[0]?.querySelector('.sr-only')).not.toBeNull();
+    expect(headers[1]?.textContent).toBe(headers[1]?.textContent?.trim());
+  });
+
   it('exposes a grid of seven weekday rows by 24 hour columns with a label per cell', async () => {
     renderReports();
     const grid = await heatmapGrid();

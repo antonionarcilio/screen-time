@@ -1253,6 +1253,15 @@
   "discoverEmptyPeriod": {
     "message": "Nenhum site foi observado neste período. Escolha um período maior para ver mais."
   },
+  "discoverEmptyTitle": {
+    "message": "Nada para descobrir ainda"
+  },
+  "discoverEmptyPeriodTitle": {
+    "message": "Nada neste período"
+  },
+  "discoverTotalLabel": {
+    "message": "fora da lista neste período"
+  },
   "discoverMonitorButton": {
     "message": "Monitorar"
   },

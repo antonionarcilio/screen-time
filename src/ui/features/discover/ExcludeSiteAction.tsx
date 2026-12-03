@@ -1,10 +1,11 @@
+import { EyeOffIcon } from 'lucide-react';
 import { useState } from 'react';
 import { translate } from '@/platform/translate';
 import type { ScreenTimeDatabase } from '@/storage/database';
 import { excludeObservedSite } from '@/storage/exclude-observed-site';
 import { Button } from '@/ui/components/ui/button';
-import { ConfirmationPanel } from '@/ui/features/data/ConfirmationPanel';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
+import { ExcludeSiteDialog } from './ExcludeSiteDialog';
 
 interface ExcludeSiteActionProps {
   hostname: string;
@@ -34,9 +35,11 @@ function ExcludeButton(props: { hostname: string; onClick: () => void; errorMess
       <Button
         variant="outline"
         size="sm"
+        className="text-destructive hover:text-destructive text-[13px]"
         aria-label={translate('discoverExcludeAction', [hostname])}
         onClick={props.onClick}
       >
+        <EyeOffIcon aria-hidden="true" />
         {translate('discoverExcludeButton')}
       </Button>
       <FieldError id={`discover-exclude-error-${hostname}`} message={props.errorMessage} />
@@ -45,22 +48,23 @@ function ExcludeButton(props: { hostname: string; onClick: () => void; errorMess
 }
 
 /**
- * The "Exclude" button of one observed site: after a confirmation it adds the hostname to the
+ * The "Exclude" button of one observed site: after a confirmation dialog it adds the hostname to the
  * exclusion list and deletes what was recorded for it and its subdomains.
  */
 export function ExcludeSiteAction(props: ExcludeSiteActionProps) {
   const { hostname } = props;
   const flow = useExcludeFlow(props);
-  if (!flow.confirming) {
-    const onClick = () => flow.setConfirming(true);
-    return <ExcludeButton hostname={hostname} onClick={onClick} errorMessage={flow.errorMessage} />;
-  }
+  const onClick = () => flow.setConfirming(true);
   return (
-    <ConfirmationPanel
-      question={translate('discoverExcludeQuestion', [hostname])}
-      confirmLabel={translate('discoverExcludeConfirm')}
-      onConfirm={flow.confirm}
-      onCancel={() => flow.setConfirming(false)}
-    />
+    <>
+      <ExcludeButton hostname={hostname} onClick={onClick} errorMessage={flow.errorMessage} />
+      {flow.confirming && (
+        <ExcludeSiteDialog
+          hostname={hostname}
+          onConfirm={flow.confirm}
+          onClose={() => flow.setConfirming(false)}
+        />
+      )}
+    </>
   );
 }

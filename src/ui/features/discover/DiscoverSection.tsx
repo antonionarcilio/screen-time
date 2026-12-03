@@ -4,31 +4,20 @@ import { readLocalTimeZone } from '@/platform/time-zone';
 import { translate } from '@/platform/translate';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
 import { openScreenTimeDatabase, type ScreenTimeDatabase } from '@/storage/database';
-import { Card, CardContent } from '@/ui/components/ui/card';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
 import { useObservedTotals, type ObservedTotalsState } from '@/ui/hooks/use-observed-totals';
 import { useMonitoringRules } from '@/ui/hooks/use-monitoring-rules';
 import { useSettings } from '@/ui/hooks/use-settings';
+import { DiscoverEmptyState } from './DiscoverEmptyState';
+import { DiscoverModeOffNotice } from './DiscoverModeOffNotice';
 import { DiscoverPeriodSelect } from './DiscoverPeriodSelect';
+import { DiscoverSummary } from './DiscoverSummary';
 import { DiscoverTable } from './DiscoverTable';
-
-function ModeOffNotice() {
-  return (
-    <p role="status" className="text-sm">
-      {translate('discoverModeOff')}
-    </p>
-  );
-}
 
 function LoadFailure({ detail }: { detail: string }) {
   return (
     <FieldError id="discover-load-error" message={translate('discoverLoadFailed', [detail])} />
   );
-}
-
-function EmptyNotice({ period }: { period: ObservedPeriod }) {
-  const messageName = period === 'retained' ? 'discoverEmpty' : 'discoverEmptyPeriod';
-  return <p className="text-muted-foreground text-sm">{translate(messageName)}</p>;
 }
 
 // With the mode off and nothing kept, the off explanation says it all: no second, redundant message.
@@ -42,8 +31,13 @@ function ObservedList(props: {
   const { state, modeIsOff, period, rules, database } = props;
   if (state.status === 'loading') return <p>{translate('discoverLoading')}</p>;
   if (state.status === 'failed') return <LoadFailure detail={state.detail} />;
-  if (state.totals.length === 0) return modeIsOff ? null : <EmptyNotice period={period} />;
-  return <DiscoverTable totals={state.totals} rules={rules} database={database} />;
+  if (state.totals.length === 0) return modeIsOff ? null : <DiscoverEmptyState period={period} />;
+  return (
+    <>
+      <DiscoverSummary totals={state.totals} />
+      <DiscoverTable totals={state.totals} rules={rules} database={database} />
+    </>
+  );
 }
 
 function useModeIsOff(): boolean {
@@ -83,12 +77,10 @@ export function DiscoverSection({ database, readNow = Date.now, timeZone }: Disc
   const [period, setPeriod] = useState<ObservedPeriod>('retained');
   const view = useDiscoverView({ database, period, readNow, timeZone });
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-6">
-        {view.modeIsOff && <ModeOffNotice />}
-        <DiscoverPeriodSelect period={period} onChange={setPeriod} />
-        <ObservedList {...view} period={period} />
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-5">
+      {view.modeIsOff && <DiscoverModeOffNotice />}
+      <DiscoverPeriodSelect period={period} onChange={setPeriod} />
+      <ObservedList {...view} period={period} />
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import {
   StepProgressSection,
   StepperSection,
 } from './sections/composed-sections';
+import { MonitoredSitesEmptySection } from './sections/feature-sections';
 import { ChartSection, TableSection } from './sections/data-sections';
 import {
   AlertSection,
@@ -62,6 +63,7 @@ export function GalleryPage() {
       <StatSection />
       <SectionCardSection />
       <PopupSections />
+      <MonitoredSitesEmptySection />
     </main>
   );
 }

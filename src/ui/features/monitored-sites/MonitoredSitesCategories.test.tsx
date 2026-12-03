@@ -3,15 +3,17 @@ import userEvent from '@testing-library/user-event';
 import { addCategory, removeCategory } from '@/storage/category-repository';
 import { addMonitoringRule, listMonitoringRules } from '@/storage/monitoring-rule-repository';
 import { installEnglishTranslations } from '@/testing/install-translations';
+import { stubResizeObserver } from '@/testing/stub-resize-observer';
 import { MonitoredSitesSection } from './MonitoredSitesSection';
 
 const facebookDraft = { hostnamePattern: 'facebook.com', displayName: 'Facebook', enabled: true };
 
-// The category select also lists these names as options; the summary line is the <p>.
-const summaryText = (text: string) => screen.findByText(text, { selector: 'p' });
+// The category select also lists these names as options; the table shows them as badges.
+const summaryText = (text: string) => screen.findByText(text, { selector: '[data-slot="badge"]' });
 
 async function renderSection() {
   installEnglishTranslations();
+  stubResizeObserver();
   render(<MonitoredSitesSection />);
   await screen.findByRole('button', { name: 'Add site' });
 }
@@ -22,9 +24,10 @@ describe('MonitoredSitesSection categories', () => {
     const social = await addCategory({ name: 'Social', color: '#4f46e5' });
     await renderSection();
 
+    await user.click(screen.getByRole('button', { name: 'Add site' }));
     await user.type(screen.getByLabelText('Site (hostname)'), 'facebook.com');
     await user.selectOptions(await screen.findByRole('combobox', { name: 'Category' }), 'Social');
-    await user.click(screen.getByRole('button', { name: 'Add site' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add site' }));
 
     expect(await screen.findByText('Facebook')).toBeInTheDocument();
     expect(await listMonitoringRules()).toMatchObject([{ categoryId: social.id }]);
@@ -39,17 +42,13 @@ describe('MonitoredSitesSection categories', () => {
     expect(await summaryText('Uncategorized')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Edit Facebook' }));
-    const row = screen.getByRole('listitem');
-    await user.selectOptions(within(row).getByRole('combobox', { name: 'Category' }), 'Social');
-    await user.click(within(row).getByRole('button', { name: 'Save' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Category' }), 'Social');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(await summaryText('Social')).toBeInTheDocument();
     expect(await listMonitoringRules()).toMatchObject([{ categoryId: social.id }]);
 
     await user.click(screen.getByRole('button', { name: 'Edit Facebook' }));
-    await user.selectOptions(
-      within(screen.getByRole('listitem')).getByRole('combobox', { name: 'Category' }),
-      'Uncategorized',
-    );
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Category' }), 'Uncategorized');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(await summaryText('Uncategorized')).toBeInTheDocument();
     expect((await listMonitoringRules())[0]).not.toHaveProperty('categoryId');

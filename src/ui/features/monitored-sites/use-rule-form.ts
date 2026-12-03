@@ -28,14 +28,16 @@ function initialCategoryChoice(options: RuleFormOptions): string {
   return options.categories.some((category) => category.id === categoryId) ? categoryId! : '';
 }
 
-function toTypedDraft(
-  options: RuleFormOptions,
-  fields: { hostnamePattern: string; displayName: string; categoryChoice: string },
-) {
+function toTypedDraft(fields: {
+  hostnamePattern: string;
+  displayName: string;
+  categoryChoice: string;
+  enabled: boolean;
+}) {
   return {
     hostnamePattern: fields.hostnamePattern,
     displayName: fields.displayName,
-    enabled: options.initialValues.enabled,
+    enabled: fields.enabled,
     categoryId: fields.categoryChoice === '' ? undefined : fields.categoryChoice,
   };
 }
@@ -61,25 +63,40 @@ function useDisplayNameField(options: RuleFormOptions) {
   return { displayName, setDisplayName, followHostname, resetDisplayName: reset };
 }
 
-function useRuleFields(options: RuleFormOptions) {
+// Category and the monitoring switch: plain values with no coupling to the other fields.
+function useChoiceFields(options: RuleFormOptions) {
+  const [categoryChoice, setCategoryChoice] = useState(() => initialCategoryChoice(options));
+  const [enabled, setEnabled] = useState(options.initialValues.enabled);
+  const reset = () => {
+    setCategoryChoice(initialCategoryChoice(options));
+    setEnabled(options.initialValues.enabled);
+  };
+  return { categoryChoice, setCategoryChoice, enabled, setEnabled, resetChoices: reset };
+}
+
+function useHostnameField(options: RuleFormOptions, followHostname: (hostname: string) => void) {
   const [hostnamePattern, setHostnamePatternValue] = useState(
     options.initialValues.hostnamePattern,
   );
-  const [categoryChoice, setCategoryChoice] = useState(() => initialCategoryChoice(options));
-  const name = useDisplayNameField(options);
   const setHostnamePattern = (value: string) => {
     setHostnamePatternValue(value);
-    name.followHostname(value);
+    followHostname(value);
   };
+  const resetHostname = () => setHostnamePatternValue(options.initialValues.hostnamePattern);
+  return { hostnamePattern, setHostnamePattern, resetHostname };
+}
+
+function useRuleFields(options: RuleFormOptions) {
+  const choices = useChoiceFields(options);
+  const name = useDisplayNameField(options);
+  const host = useHostnameField(options, name.followHostname);
   const reset = () => {
-    setHostnamePatternValue(options.initialValues.hostnamePattern);
-    setCategoryChoice(initialCategoryChoice(options));
+    host.resetHostname();
+    choices.resetChoices();
     name.resetDisplayName();
   };
-  const { displayName, setDisplayName } = name;
-  const typed = toTypedDraft(options, { hostnamePattern, displayName, categoryChoice });
-  const setters = { setHostnamePattern, setDisplayName, setCategoryChoice };
-  return { hostnamePattern, displayName, categoryChoice, ...setters, typed, reset };
+  const typed = toTypedDraft({ ...host, ...name, ...choices });
+  return { ...host, ...name, ...choices, typed, reset };
 }
 
 /** State and submit flow of the add/edit form: validate, show field errors, or save. */

@@ -1836,5 +1836,207 @@
   },
   "reportsDailyAverageLabel": {
     "message": "Média diária"
+  },
+  "aiPromptTitle": {
+    "message": "Análise com IA"
+  },
+  "aiPromptSubtitle": {
+    "message": "Monte um prompt com os seus dados e cole na IA de sua preferência"
+  },
+  "aiPromptPreviewLabel": {
+    "message": "PROMPT FINAL"
+  },
+  "aiPromptPreviewStats": {
+    "message": "$BLOCKS$ de 10 blocos · ~$CHARACTERS$ car.",
+    "placeholders": {
+      "blocks": {
+        "content": "$1"
+      },
+      "characters": {
+        "content": "$2"
+      }
+    }
+  },
+  "aiPromptOptionsTitle": {
+    "message": "O que incluir"
+  },
+  "aiPromptCompareLabel": {
+    "message": "Comparar com o período anterior"
+  },
+  "aiPromptCompareCaption": {
+    "message": "Bloco 4 · acrescenta a variação em relação ao período anterior."
+  },
+  "aiPromptHistoryLabel": {
+    "message": "Incluir histórico de 4 semanas"
+  },
+  "aiPromptHistoryCaption": {
+    "message": "Bloco 5 · acrescenta totais semanais e o dia mais pesado, para a IA ver padrões."
+  },
+  "aiPromptHistoryUnavailable": {
+    "message": "Precisa de pelo menos 2 semanas de uso."
+  },
+  "aiPromptSessionsLabel": {
+    "message": "Incluir sessões"
+  },
+  "aiPromptSessionsCaption": {
+    "message": "Bloco 6 · acrescenta contagem e duração das sessões."
+  },
+  "aiPromptSessionsUnavailable": {
+    "message": "Ainda indisponível: o relatório de sessões não existe."
+  },
+  "aiPromptLimitsLabel": {
+    "message": "Incluir limites e aderência"
+  },
+  "aiPromptLimitsCaption": {
+    "message": "Bloco 7 · acrescenta quantos dias você ficou dentro dos limites."
+  },
+  "aiPromptLimitsUnavailable": {
+    "message": "Ainda indisponível: o relatório de aderência aos limites não existe."
+  },
+  "aiPromptSiteNamesLabel": {
+    "message": "Incluir nomes dos sites"
+  },
+  "aiPromptSiteNamesCaption": {
+    "message": "Bloco 8 · acrescenta os 5 sites mais usados. Os nomes saem da extensão quando você colar."
+  },
+  "aiPromptContextLabel": {
+    "message": "Contexto (opcional)"
+  },
+  "aiPromptContextCaption": {
+    "message": "Bloco 2 · se ficar vazio, o bloco é omitido."
+  },
+  "aiPromptGoalTitle": {
+    "message": "Objetivo"
+  },
+  "aiPromptGoalCaption": {
+    "message": "Bloco 9 · define a frase de objetivo."
+  },
+  "aiPromptGoalLessDistraction": {
+    "message": "Menos distração"
+  },
+  "aiPromptGoalPlanWeek": {
+    "message": "Planejar semana"
+  },
+  "aiPromptGoalPatterns": {
+    "message": "Padrões"
+  },
+  "aiPromptCopyAction": {
+    "message": "Copiar prompt"
+  },
+  "aiPromptCopySuccess": {
+    "message": "Prompt copiado para a área de transferência"
+  },
+  "aiPromptCopyFailed": {
+    "message": "Não foi possível copiar o prompt: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiPromptPrivacyNote": {
+    "message": "Nada é enviado pela extensão: o prompt só vai para a área de transferência."
+  },
+  "aiPromptNoDataTitle": {
+    "message": "Sem dados para analisar"
+  },
+  "aiPromptNoData": {
+    "message": "Não há tempo registrado neste período, então não há prompt para copiar. Escolha outro período."
+  },
+  "aiPromptDayFormat": {
+    "message": "{day}/{month}"
+  },
+  "aiPromptWeekdaySunday": {
+    "message": "domingo"
+  },
+  "aiPromptWeekdayMonday": {
+    "message": "segunda"
+  },
+  "aiPromptWeekdayTuesday": {
+    "message": "terça"
+  },
+  "aiPromptWeekdayWednesday": {
+    "message": "quarta"
+  },
+  "aiPromptWeekdayThursday": {
+    "message": "quinta"
+  },
+  "aiPromptWeekdayFriday": {
+    "message": "sexta"
+  },
+  "aiPromptWeekdaySaturday": {
+    "message": "sábado"
+  },
+  "aiPromptTextInstructionWeek": {
+    "message": "Você é um coach de hábitos digitais. Analise o meu uso do navegador na semana de {start} a {end}. Responda em português, de forma direta."
+  },
+  "aiPromptTextInstructionPeriod": {
+    "message": "Você é um coach de hábitos digitais. Analise o meu uso do navegador no período de {start} a {end}. Responda em português, de forma direta."
+  },
+  "aiPromptTextContext": {
+    "message": "Contexto do usuário: {text}"
+  },
+  "aiPromptTextWeekDataTitle": {
+    "message": "Dados da semana:"
+  },
+  "aiPromptTextWeekDataTotal": {
+    "message": "• Total: {total} · {categories}"
+  },
+  "aiPromptTextWeekDataCategory": {
+    "message": "{name} {duration} ({percent}%)"
+  },
+  "aiPromptTextWeekDataExtremes": {
+    "message": "• Dia mais pesado: {heavyDay}, {heavyDuration} · dia mais leve: {lightDay}, {lightDuration}"
+  },
+  "aiPromptTextComparison": {
+    "message": "Comparação com {label}: {previousTotal} ({delta}). {categoryDeltas}"
+  },
+  "aiPromptTextComparisonLabelWeek": {
+    "message": "a semana anterior"
+  },
+  "aiPromptTextComparisonLabelPeriod": {
+    "message": "o período anterior"
+  },
+  "aiPromptTextComparisonCategory": {
+    "message": "{name} {delta}"
+  },
+  "aiPromptTextHistory": {
+    "message": "Histórico: total por semana {totals}. Dia da semana mais pesado, em média: {weekday} ({duration})."
+  },
+  "aiPromptTextHistoryCurrentSuffix": {
+    "message": "atual"
+  },
+  "aiPromptTextSessions": {
+    "message": "Sessões: {count} · média de {average} · a mais longa {longest} · {percent}% duram menos de 1 minuto."
+  },
+  "aiPromptTextLimits": {
+    "message": "Limites: {within} de {total} dias dentro do limite ({percent}%). {summary}"
+  },
+  "aiPromptTextLimitExhaustedOne": {
+    "message": "Um limite foi atingido em {days} dos {periodDays} dias, em média às {time}, com {extra} min extras."
+  },
+  "aiPromptTextLimitExhaustedMany": {
+    "message": "{count} limites foram atingidos em até {days} dos {periodDays} dias, em média às {time}, com {extra} min extras."
+  },
+  "aiPromptTextLimitExhaustedNamed": {
+    "message": "{target} foi atingido em {days} dos {periodDays} dias, em média às {time}, com {extra} min extras."
+  },
+  "aiPromptTextSiteNames": {
+    "message": "Sites mais usados: {sites}"
+  },
+  "aiPromptTextSiteName": {
+    "message": "{name} {duration}"
+  },
+  "aiPromptTextGoalLessDistraction": {
+    "message": "Objetivo: menos distração."
+  },
+  "aiPromptTextGoalPlanWeek": {
+    "message": "Objetivo: planejar a próxima semana."
+  },
+  "aiPromptTextGoalPatterns": {
+    "message": "Objetivo: entender os meus padrões de uso."
+  },
+  "aiPromptTextResponseFormat": {
+    "message": "Responda com: 1) o que mudou, 2) o principal ponto de atenção, 3) três ações para a próxima semana. Separe o que os dados mostram do que é suposição e pergunte antes de assumir um contexto que eu não informei."
   }
 }

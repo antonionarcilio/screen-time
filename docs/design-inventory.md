@@ -51,9 +51,9 @@ A later issue fills the Issue column of its own rows.
 | WpD2O  | Popup v2 · Aba Limites                            | new-feature | 3     | #51              |
 | w6NBP6 | Popup v2 · Limite esgotado (flexível)             | new-feature | 3     | #51              |
 | eQo2N  | Popup v2 · Limite esgotado (rígido)               | new-feature | 3     | #51              |
-| Uh9yu  | Card "Análise com IA" (dentro de ngFTc)           | new-feature | 4     |                  |
-| vRK5E  | Referência · Mapa dos blocos do prompt (contexto) | new-feature | 4     |                  |
-| OA6Iy  | Body (referência do prompt)                       | new-feature | 4     |                  |
+| Uh9yu  | Card "Análise com IA" (dentro de ngFTc)           | new-feature | 4     | #53              |
+| vRK5E  | Referência · Mapa dos blocos do prompt (contexto) | new-feature | 4     | #53              |
+| OA6Iy  | Body (referência do prompt)                       | new-feature | 4     | #53              |
 | bhW7H  | Bloqueios · Passo 1 · Introdução                  | blocking    | later |                  |
 | X7Uku  | Bloqueios · Passo 2 · Criar PIN                   | blocking    | later |                  |
 | YnrRb  | Bloqueios · Passo 3 · O que bloquear              | blocking    | later |                  |

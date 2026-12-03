@@ -13,6 +13,7 @@ import { openScreenTimeDatabase } from '@/storage/database';
 import { EmptyState } from '@/ui/components/EmptyState';
 import { readyCategories, useCategories } from '@/ui/hooks/use-categories';
 import { useMonitoringRules } from '@/ui/hooks/use-monitoring-rules';
+import { AiPromptCard } from './AiPromptCard';
 import { ReportFilterBar } from './ReportFilterBar';
 import { OutsideListTotal } from './OutsideListTotal';
 import { RangePicker } from './RangePicker';
@@ -136,6 +137,13 @@ function WhenYouUseIt({ context }: { context: ReportContext }) {
   );
 }
 
+function AiAnalysis({ context, state }: { context: ReportContext; state: RangeReportState }) {
+  if (state.status !== 'ready') return null;
+  const { database, rules, categories, filters, range, timeZone, clock } = context;
+  const inputs = { database, rules, categories, filters, range, timeZone, clock };
+  return <AiPromptCard inputs={inputs} report={state.report} />;
+}
+
 function SummaryRow({ state }: { state: RangeReportState }) {
   if (state.status !== 'ready' || state.report.totalMilliseconds === 0) return null;
   return <ReportSummaryCards report={state.report} />;
@@ -151,6 +159,7 @@ export function ReportsSection(props: ReportsSectionProps) {
       <SummaryRow state={state} />
       {!context.loading && <WhenYouUseIt context={context} />}
       <ReportBody state={state} filtersActive={hasActiveFilters(context.filters)} />
+      <AiAnalysis context={context} state={state} />
     </div>
   );
 }

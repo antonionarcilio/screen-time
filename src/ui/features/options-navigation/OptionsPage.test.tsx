@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import { toast } from 'sonner';
 import userEvent from '@testing-library/user-event';
 import { installEnglishTranslations } from '@/testing/install-translations';
 import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
@@ -6,6 +7,17 @@ import { stubResizeObserver } from '@/testing/stub-resize-observer';
 import { OptionsPage } from './OptionsPage';
 
 describe('OptionsPage', () => {
+  it('shows the toasts raised by its tabs', async () => {
+    installEnglishTranslations();
+    stubResizeObserver();
+    render(<OptionsPage database={createMemoryScreenTimeDatabase()} />);
+
+    act(() => void toast.success('Saved for the test'));
+
+    expect(await screen.findByText('Saved for the test')).toBeInTheDocument();
+    toast.dismiss();
+  });
+
   it('opens on Reports and switches to Monitored sites with the tabs', async () => {
     installEnglishTranslations();
     stubResizeObserver();

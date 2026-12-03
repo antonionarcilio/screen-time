@@ -1,3 +1,4 @@
+import { AiPromptCardNoDataSection, AiPromptCardSection } from './sections/ai-prompt-sections';
 import {
   CheckboxSection,
   SectionCardSection,
@@ -65,6 +66,8 @@ export function GalleryPage() {
       <PopupSections />
       <MonitoredSitesEmptySection />
       <DiscoverEmptySection />
+      <AiPromptCardSection />
+      <AiPromptCardNoDataSection />
     </main>
   );
 }

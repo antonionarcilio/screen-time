@@ -1,11 +1,11 @@
 import type { PromptBlockBuilder } from '../block-signature';
 import { weekdayOf } from '../../reporting/local-calendar';
 import type { RangeReport } from '../../reporting/range-report';
+import { MINIMUM_WEEKS_WITH_DATA } from '../prompt-availability';
 import { formatMilliseconds, SEPARATOR, weekdayName } from '../prompt-formatting';
 import { fillTemplate } from '../prompt-texts';
 
 const MAXIMUM_WEEKS = 4;
-const MINIMUM_WEEKS_WITH_DATA = 2;
 
 interface WeekdayAverage {
   weekday: number;

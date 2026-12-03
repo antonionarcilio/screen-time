@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // The design-token test reads globals.css as text; the default stubs every stylesheet to empty.
+    css: { include: [/globals\.css/] },
     setupFiles: ['src/testing/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
   },

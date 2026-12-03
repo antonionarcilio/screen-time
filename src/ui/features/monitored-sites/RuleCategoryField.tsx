@@ -1,7 +1,6 @@
-import { useId } from 'react';
 import { translate } from '@/platform/translate';
 import type { Category } from '@/schemas/category';
-import { Label } from '@/ui/components/ui/label';
+import { FormField } from '@/ui/components/FormField';
 import { NativeSelect } from '@/ui/components/ui/native-select';
 
 interface RuleCategoryFieldProps {
@@ -26,13 +25,18 @@ function CategoryOptions({ categories }: { categories: readonly Category[] }) {
 
 /** Picks the category of a monitored site; the empty option leaves it uncategorized. */
 export function RuleCategoryField({ categories, value, onChange }: RuleCategoryFieldProps) {
-  const selectId = useId();
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={selectId}>{translate('monitoredSitesCategoryLabel')}</Label>
-      <NativeSelect id={selectId} value={value} onChange={(event) => onChange(event.target.value)}>
-        <CategoryOptions categories={categories} />
-      </NativeSelect>
-    </div>
+    <FormField label={translate('monitoredSitesCategoryLabel')}>
+      {(control) => (
+        <NativeSelect
+          {...control}
+          className="w-full text-[13px]"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        >
+          <CategoryOptions categories={categories} />
+        </NativeSelect>
+      )}
+    </FormField>
   );
 }

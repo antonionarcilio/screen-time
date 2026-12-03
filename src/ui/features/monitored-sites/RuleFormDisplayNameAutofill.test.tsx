@@ -2,14 +2,20 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { addMonitoringRule, listMonitoringRules } from '@/storage/monitoring-rule-repository';
 import { installEnglishTranslations } from '@/testing/install-translations';
+import { stubResizeObserver } from '@/testing/stub-resize-observer';
 import { MonitoredSitesSection } from './MonitoredSitesSection';
 
 type User = ReturnType<typeof userEvent.setup>;
 
 async function renderSection() {
   installEnglishTranslations();
+  stubResizeObserver();
   render(<MonitoredSitesSection />);
   await screen.findByRole('button', { name: 'Add site' });
+}
+
+async function openAddDialog(user: User) {
+  await user.click(await screen.findByRole('button', { name: 'Add site' }));
 }
 
 const hostnameField = () => screen.getByLabelText('Site (hostname)');
@@ -19,6 +25,7 @@ describe('display name autofill in the add form', () => {
   it('fills the dictionary name while the hostname is typed, including subdomains', async () => {
     const user = userEvent.setup();
     await renderSection();
+    await openAddDialog(user);
     await user.type(hostnameField(), 'm.youtube.com');
     expect(nameField()).toHaveValue('YouTube');
   });
@@ -26,6 +33,7 @@ describe('display name autofill in the add form', () => {
   it('fills a capitalised main label for an unknown site', async () => {
     const user = userEvent.setup();
     await renderSection();
+    await openAddDialog(user);
     await user.type(hostnameField(), 'www.some-shop.com.br');
     expect(nameField()).toHaveValue('Some Shop');
   });
@@ -33,6 +41,7 @@ describe('display name autofill in the add form', () => {
   it('follows the hostname as it changes and clears with it', async () => {
     const user = userEvent.setup();
     await renderSection();
+    await openAddDialog(user);
     await user.type(hostnameField(), 'x.com');
     expect(nameField()).toHaveValue('X');
     await user.clear(hostnameField());
@@ -44,6 +53,7 @@ describe('display name autofill in the add form', () => {
   it('stops for good after the first manual edit of the name', async () => {
     const user = userEvent.setup();
     await renderSection();
+    await openAddDialog(user);
     await user.type(hostnameField(), 'youtube.com');
     await user.type(nameField(), ' Videos');
     await user.clear(nameField());
@@ -54,8 +64,9 @@ describe('display name autofill in the add form', () => {
   it('saves the autofilled name without a validation error', async () => {
     const user = userEvent.setup();
     await renderSection();
+    await openAddDialog(user);
     await user.type(hostnameField(), 'linkedin.com');
-    await user.click(screen.getByRole('button', { name: 'Add site' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add site' }));
     expect(await screen.findByRole('switch', { name: 'Monitor LinkedIn' })).toBeChecked();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(await listMonitoringRules()).toMatchObject([{ displayName: 'LinkedIn' }]);
@@ -64,10 +75,12 @@ describe('display name autofill in the add form', () => {
   it('starts autofilling again after a rule is saved', async () => {
     const user = userEvent.setup();
     await renderSection();
+    await openAddDialog(user);
     await user.type(hostnameField(), 'x.com');
     await user.type(nameField(), '!');
-    await user.click(screen.getByRole('button', { name: 'Add site' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add site' }));
     await screen.findByRole('switch', { name: 'Monitor X!' });
+    await openAddDialog(user);
     await user.type(hostnameField(), 'reddit.com');
     expect(nameField()).toHaveValue('Reddit');
   });
@@ -82,7 +95,7 @@ describe('display name autofill when editing an existing rule', () => {
     });
     await renderSection();
     await user.click(await screen.findByRole('button', { name: 'Edit My Feed' }));
-    return within(screen.getByRole('listitem'));
+    return within(screen.getByRole('dialog'));
   }
 
   it('never changes the saved name when the hostname is edited', async () => {

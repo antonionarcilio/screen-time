@@ -3,12 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { addMonitoringRule, listMonitoringRules } from '@/storage/monitoring-rule-repository';
 import { installEnglishTranslations } from '@/testing/install-translations';
+import { stubResizeObserver } from '@/testing/stub-resize-observer';
 import { MonitoredSitesSection } from './MonitoredSitesSection';
 
 const facebookDraft = { hostnamePattern: 'facebook.com', displayName: 'Facebook', enabled: true };
 
 async function renderSection() {
   installEnglishTranslations();
+  stubResizeObserver();
   render(<MonitoredSitesSection />);
   await screen.findByRole('button', { name: 'Add site' });
 }
@@ -18,17 +20,27 @@ async function fillAddForm(
   hostname: string,
   name: string,
 ) {
+  await user.click(screen.getByRole('button', { name: 'Add site' }));
   await user.type(screen.getByLabelText('Site (hostname)'), hostname);
   const nameInput = screen.getByLabelText('Display name');
   await user.clear(nameInput);
   await user.type(nameInput, name);
-  await user.click(screen.getByRole('button', { name: 'Add site' }));
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add site' }));
 }
 
 describe('MonitoredSitesSection', () => {
   it('shows the empty state when there are no rules', async () => {
     await renderSection();
     expect(screen.getByText(/No sites yet/)).toBeInTheDocument();
+  });
+
+  it('opens the add dialog from the empty state too', async () => {
+    const user = userEvent.setup();
+    await renderSection();
+
+    await user.click(screen.getByRole('button', { name: 'Add first site' }));
+
+    expect(screen.getByRole('dialog', { name: 'Add site' })).toBeInTheDocument();
   });
 
   it('adds a rule, lists it normalized and persists it', async () => {
@@ -40,7 +52,32 @@ describe('MonitoredSitesSection', () => {
     expect(await screen.findByText('facebook.com')).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Monitor Facebook' })).toBeChecked();
     expect(await listMonitoringRules()).toMatchObject([{ hostnamePattern: 'facebook.com' }]);
-    expect(screen.getByLabelText('Site (hostname)')).toHaveValue('');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('adds a rule that starts disabled when the dialog switch is turned off', async () => {
+    const user = userEvent.setup();
+    await renderSection();
+
+    await user.click(screen.getByRole('button', { name: 'Add site' }));
+    await user.click(screen.getByRole('switch', { name: 'Monitor this site' }));
+    await user.type(screen.getByLabelText('Site (hostname)'), 'facebook.com');
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add site' }));
+
+    expect(await screen.findByRole('switch', { name: 'Monitor Facebook' })).not.toBeChecked();
+    expect(await listMonitoringRules()).toMatchObject([{ enabled: false }]);
+  });
+
+  it('closes the add dialog with Cancel and stores nothing', async () => {
+    const user = userEvent.setup();
+    await renderSection();
+
+    await user.click(screen.getByRole('button', { name: 'Add site' }));
+    await user.type(screen.getByLabelText('Site (hostname)'), 'facebook.com');
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await listMonitoringRules()).toEqual([]);
   });
 
   it('lists rules that were already stored (persistence across reloads)', async () => {
@@ -55,11 +92,10 @@ describe('MonitoredSitesSection', () => {
     await renderSection();
 
     await user.click(await screen.findByRole('button', { name: 'Edit Facebook' }));
-    const row = screen.getByRole('listitem');
-    const nameInput = within(row).getByLabelText('Display name');
+    const nameInput = screen.getByLabelText('Display name');
     await user.clear(nameInput);
     await user.type(nameInput, 'Meta Facebook');
-    await user.click(within(row).getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText('Meta Facebook')).toBeInTheDocument();
     expect(await listMonitoringRules()).toMatchObject([{ displayName: 'Meta Facebook' }]);
@@ -71,10 +107,23 @@ describe('MonitoredSitesSection', () => {
     await renderSection();
 
     await user.click(await screen.findByRole('button', { name: 'Edit Facebook' }));
-    await user.type(within(screen.getByRole('listitem')).getByLabelText('Display name'), ' extra');
+    await user.type(screen.getByLabelText('Display name'), ' extra');
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('Facebook')).toBeInTheDocument();
+  });
+
+  it('removes the site from the edit dialog', async () => {
+    const user = userEvent.setup();
+    await addMonitoringRule(facebookDraft);
+    await renderSection();
+
+    await user.click(await screen.findByRole('button', { name: 'Edit Facebook' }));
+    await user.click(screen.getByRole('button', { name: 'Remove site' }));
+
+    expect(await screen.findByText(/No sites yet/)).toBeInTheDocument();
+    expect(await listMonitoringRules()).toEqual([]);
   });
 
   it('disables and re-enables a rule without deleting it', async () => {
@@ -149,7 +198,7 @@ describe('MonitoredSitesSection', () => {
     await renderSection();
 
     await user.click(await screen.findByRole('button', { name: 'Edit YouTube' }));
-    const hostnameInput = screen.getAllByLabelText('Site (hostname)').at(-1)!;
+    const hostnameInput = screen.getByLabelText('Site (hostname)');
     await user.clear(hostnameInput);
     await user.type(hostnameInput, 'facebook.com');
     await user.click(screen.getByRole('button', { name: 'Save' }));

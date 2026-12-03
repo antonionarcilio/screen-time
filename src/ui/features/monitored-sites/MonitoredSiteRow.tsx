@@ -1,123 +1,116 @@
-import { useState } from 'react';
+import { GlobeIcon, PencilIcon, Trash2Icon, type LucideIcon } from 'lucide-react';
 import { translate } from '@/platform/translate';
 import type { Category } from '@/schemas/category';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
-import {
-  removeMonitoringRule,
-  setMonitoringRuleEnabled,
-  updateMonitoringRule,
-} from '@/storage/monitoring-rule-repository';
+import { setMonitoringRuleEnabled } from '@/storage/monitoring-rule-repository';
+import { Badge } from '@/ui/components/ui/badge';
 import { Button } from '@/ui/components/ui/button';
 import { Switch } from '@/ui/components/ui/switch';
-import { RemoveTargetButton } from '@/ui/features/limits/RemoveTargetButton';
-import { RuleForm } from './RuleForm';
+import { TableCell, TableRow } from '@/ui/components/ui/table';
 
 interface MonitoredSiteRowProps {
   rule: MonitoringRule;
-  rules: readonly MonitoringRule[];
   categories: readonly Category[];
+  onEdit: (rule: MonitoringRule) => void;
+  onRemove: (rule: MonitoringRule) => void;
 }
 
-/** One monitored site: shows it with its controls, or swaps in the edit form. */
-export function MonitoredSiteRow({ rule, rules, categories }: MonitoredSiteRowProps) {
-  const [editing, setEditing] = useState(false);
+function HostnameCell({ hostname }: { hostname: string }) {
   return (
-    <li className="py-3">
-      {editing ? (
-        <EditSiteForm
-          rule={rule}
-          rules={rules}
-          categories={categories}
-          onDone={() => setEditing(false)}
-        />
-      ) : (
-        <SiteSummary rule={rule} categories={categories} onEdit={() => setEditing(true)} />
-      )}
-    </li>
+    <TableCell className="px-0 first:pl-4">
+      <div className="flex items-center gap-2.5">
+        <span className="bg-muted text-muted-foreground flex size-[22px] items-center justify-center rounded-md">
+          <GlobeIcon className="size-3" aria-hidden="true" />
+        </span>
+        <span className="text-[13px]">{hostname}</span>
+      </div>
+    </TableCell>
   );
 }
 
-function EditSiteForm(props: MonitoredSiteRowProps & { onDone: () => void }) {
-  const { rule, rules, categories, onDone } = props;
-  const save = async (draft: Parameters<typeof updateMonitoringRule>[1]) => {
-    await updateMonitoringRule(rule.id, draft);
-    onDone();
-  };
+function CategoryCell({ category }: { category: Category | undefined }) {
   return (
-    <RuleForm
-      rules={rules}
-      categories={categories}
-      initialValues={rule}
-      ignoredRuleId={rule.id}
-      submitMessageName="monitoredSitesSaveButton"
-      onSubmit={save}
-      onCancel={onDone}
+    <TableCell className="px-0">
+      <Badge tone={category ? 'success' : 'neutral'}>
+        {category?.name ?? translate('categoryUncategorized')}
+      </Badge>
+    </TableCell>
+  );
+}
+
+function IconAction(props: {
+  label: string;
+  onClick: () => void;
+  className: string;
+  icon: LucideIcon;
+}) {
+  const Icon = props.icon;
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      className={`size-7 ${props.className}`}
+      aria-label={props.label}
+      onClick={props.onClick}
+    >
+      <Icon className="size-3.5" />
+    </Button>
+  );
+}
+
+type RowActionProps = Pick<MonitoredSiteRowProps, 'rule'> & {
+  onClick: (rule: MonitoringRule) => void;
+};
+
+function EditAction({ rule, onClick }: RowActionProps) {
+  return (
+    <IconAction
+      icon={PencilIcon}
+      className="text-muted-foreground"
+      label={translate('monitoredSitesEditAction', [rule.displayName])}
+      onClick={() => onClick(rule)}
     />
   );
 }
 
-function RemoveSiteButton({ rule }: { rule: MonitoringRule }) {
+function RemoveAction({ rule, onClick }: RowActionProps) {
   return (
-    <RemoveTargetButton
-      target={{ kind: 'rule', id: rule.id }}
-      targetName={rule.displayName}
-      buttonLabelMessageName="monitoredSitesRemoveButton"
-      ariaLabel={translate('monitoredSitesRemoveAction', [rule.displayName])}
-      onRemove={() => void removeMonitoringRule(rule.id)}
+    <IconAction
+      icon={Trash2Icon}
+      className="text-destructive hover:text-destructive"
+      label={translate('monitoredSitesRemoveAction', [rule.displayName])}
+      onClick={() => onClick(rule)}
     />
   );
 }
 
-function SiteActions({ rule, onEdit }: { rule: MonitoringRule; onEdit: () => void }) {
+function ActionsCell(props: Pick<MonitoredSiteRowProps, 'rule' | 'onEdit' | 'onRemove'>) {
   return (
-    <>
-      <Button
-        variant="outline"
-        size="sm"
-        aria-label={translate('monitoredSitesEditAction', [rule.displayName])}
-        onClick={onEdit}
-      >
-        {translate('monitoredSitesEditButton')}
-      </Button>
-      <RemoveSiteButton rule={rule} />
-    </>
+    <TableCell className="px-0 last:pr-4">
+      <div className="flex items-center gap-1">
+        <EditAction rule={props.rule} onClick={props.onEdit} />
+        <RemoveAction rule={props.rule} onClick={props.onRemove} />
+      </div>
+    </TableCell>
   );
 }
 
-interface SiteSummaryProps {
-  rule: MonitoringRule;
-  categories: readonly Category[];
-  onEdit: () => void;
-}
-
-function SiteSummary({ rule, categories, onEdit }: SiteSummaryProps) {
+/** One monitored site as a table row: hostname, name, category, on/off switch and its actions. */
+export function MonitoredSiteRow({ rule, categories, onEdit, onRemove }: MonitoredSiteRowProps) {
   const category = categories.find((candidate) => candidate.id === rule.categoryId);
   return (
-    <div className="flex items-center gap-3">
-      <Switch
-        checked={rule.enabled}
-        aria-label={translate('monitoredSitesToggleAction', [rule.displayName])}
-        onCheckedChange={(enabled) => void setMonitoringRuleEnabled(rule.id, enabled)}
-      />
-      <div className="flex-1">
-        <p className="font-medium">{rule.displayName}</p>
-        <p className="text-muted-foreground text-sm">{rule.hostnamePattern}</p>
-        <CategoryBadge category={category} />
-      </div>
-      <SiteActions rule={rule} onEdit={onEdit} />
-    </div>
-  );
-}
-
-function CategoryBadge({ category }: { category: Category | undefined }) {
-  return (
-    <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
-      <span
-        aria-hidden="true"
-        className="size-2.5 rounded-full border"
-        style={{ backgroundColor: category?.color ?? 'transparent' }}
-      />
-      {category?.name ?? translate('categoryUncategorized')}
-    </p>
+    <TableRow className="h-[52px]">
+      <HostnameCell hostname={rule.hostnamePattern} />
+      <TableCell className="px-0 text-[13px]">{rule.displayName}</TableCell>
+      <CategoryCell category={category} />
+      <TableCell className="px-0">
+        <Switch
+          checked={rule.enabled}
+          aria-label={translate('monitoredSitesToggleAction', [rule.displayName])}
+          onCheckedChange={(enabled) => void setMonitoringRuleEnabled(rule.id, enabled)}
+        />
+      </TableCell>
+      <ActionsCell rule={rule} onEdit={onEdit} onRemove={onRemove} />
+    </TableRow>
   );
 }

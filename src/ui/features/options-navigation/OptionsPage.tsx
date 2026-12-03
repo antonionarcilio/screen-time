@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { SectionHeaderSlotContext } from '@/ui/components/SectionHeaderActions';
 import { ErrorBoundary } from '@/ui/ErrorBoundary';
 import { SidebarInset, SidebarProvider, useSidebar } from '@/ui/components/ui/sidebar';
 import { Tabs, TabsContent } from '@/ui/components/ui/tabs';
@@ -11,16 +12,20 @@ import type { ScreenTimeDatabase } from '@/storage/database';
 const SIDEBAR_STYLE = { '--sidebar-width': '15.5rem' } as CSSProperties;
 
 function SectionPanel({ tab, database }: { tab: SectionTab; database?: ScreenTimeDatabase }) {
+  const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
   return (
     <TabsContent value={tab.value} className="flex min-h-0 min-w-0 flex-col">
       <SectionPageHeader
         titleMessageName={tab.titleMessageName}
         descriptionMessageName={tab.descriptionMessageName}
+        registerActionsSlot={setActionsSlot}
       />
       {/* Only this region scrolls; the header above stays put. */}
       <div className="min-h-0 flex-1 overflow-auto px-7 pb-7">
         {/* One boundary per tab: a crash in Reports must not take Data (export) down with it. */}
-        <ErrorBoundary recovery="retry">{tab.render(database)}</ErrorBoundary>
+        <SectionHeaderSlotContext.Provider value={actionsSlot}>
+          <ErrorBoundary recovery="retry">{tab.render(database)}</ErrorBoundary>
+        </SectionHeaderSlotContext.Provider>
       </div>
     </TabsContent>
   );

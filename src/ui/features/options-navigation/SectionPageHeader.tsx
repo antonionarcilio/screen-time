@@ -9,6 +9,8 @@ type InfoTriggerProps = ComponentProps<'button'> & { descriptionId: string };
 interface SectionPageHeaderProps {
   titleMessageName: string;
   descriptionMessageName: string;
+  /** Receives the element where the section puts its actions (see SectionHeaderActions). */
+  registerActionsSlot?: (element: HTMLElement | null) => void;
 }
 
 // Spreads the props Radix injects through `asChild` (ref, handlers, data-state); without them the
@@ -54,13 +56,15 @@ function InfoButton({ descriptionMessageName }: { descriptionMessageName: string
  * @example <SectionPageHeader titleMessageName="reportsTitle" descriptionMessageName="reportsDescription" />
  */
 export function SectionPageHeader(props: SectionPageHeaderProps) {
+  const { titleMessageName, descriptionMessageName, registerActionsSlot } = props;
   return (
     <header className="sticky top-0 z-10 flex shrink-0 items-center gap-2 bg-background px-7 pt-7 pb-5">
       <SidebarTrigger className="-ml-2 md:hidden" />
       <h1 className="text-[22px] leading-7 font-semibold tracking-[-0.2px]">
-        {translate(props.titleMessageName)}
+        {translate(titleMessageName)}
       </h1>
-      <InfoButton descriptionMessageName={props.descriptionMessageName} />
+      <InfoButton descriptionMessageName={descriptionMessageName} />
+      <div ref={registerActionsSlot} className="ml-auto flex items-center gap-2" />
     </header>
   );
 }

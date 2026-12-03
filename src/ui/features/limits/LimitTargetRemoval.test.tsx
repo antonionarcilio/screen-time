@@ -20,7 +20,7 @@ describe('removing a site or category that has limits', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Remove Facebook' }));
 
-    expect(screen.getByRole('group')).toHaveTextContent('will also remove its limits: 1');
+    expect(screen.getByRole('dialog')).toHaveTextContent('will also remove its limits: 1');
     expect(await listMonitoringRules()).toHaveLength(1);
     await user.click(screen.getByRole('button', { name: 'Remove with limits' }));
     expect(await screen.findByText(/No sites/i)).toBeInTheDocument();
@@ -51,7 +51,7 @@ describe('removing a site or category that has limits', () => {
     await user.click(await screen.findByRole('button', { name: 'Remove Facebook' }));
 
     expect(await screen.findByText(/No sites/i)).toBeInTheDocument();
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('asks before removing a category and counts its limit', async () => {

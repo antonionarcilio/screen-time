@@ -75,7 +75,7 @@
     }
   },
   "monitoredSitesEmpty": {
-    "message": "No sites yet. Add one above to start measuring its time."
+    "message": "No sites yet"
   },
   "monitoredSitesLoading": {
     "message": "Loading your monitored sites..."
@@ -1384,5 +1384,61 @@
   },
   "reportsCategoryLegendLabel": {
     "message": "Categories"
+  },
+  "monitoredSitesEmptyDescription": {
+    "message": "Add a site to start tracking your time on it."
+  },
+  "monitoredSitesEmptyAction": {
+    "message": "Add first site"
+  },
+  "monitoredSitesColumnSite": {
+    "message": "Site"
+  },
+  "monitoredSitesColumnDisplayName": {
+    "message": "Display name"
+  },
+  "monitoredSitesColumnStatus": {
+    "message": "Status"
+  },
+  "monitoredSitesColumnActions": {
+    "message": "Actions"
+  },
+  "monitoredSitesAddDialogDescription": {
+    "message": "Enter the domain you want to monitor."
+  },
+  "monitoredSitesEditDialogTitle": {
+    "message": "Edit site"
+  },
+  "monitoredSitesEditDialogDescription": {
+    "message": "Change the name, the category or the monitoring status."
+  },
+  "monitoredSitesHostnameHint": {
+    "message": "No https:// or paths, just the domain."
+  },
+  "monitoredSitesDisplayNameHint": {
+    "message": "Suggested from the site; you can change it."
+  },
+  "monitoredSitesEnabledLabel": {
+    "message": "Monitor this site"
+  },
+  "monitoredSitesEnabledHintAdd": {
+    "message": "Starts recording time as soon as it is added"
+  },
+  "monitoredSitesEnabledHintEdit": {
+    "message": "Turn off to pause recording time"
+  },
+  "monitoredSitesRemoveSiteButton": {
+    "message": "Remove site"
+  },
+  "monitoredSitesRemoveDialogTitle": {
+    "message": "Remove $NAME$?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesRemoveDialogDescription": {
+    "message": "This removes the site from your monitoring list."
   }
 }

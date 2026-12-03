@@ -34,6 +34,16 @@ async function chooseBackup(user: ReturnType<typeof userEvent.setup>, text: stri
   await user.upload(screen.getByLabelText('Backup file (JSON)'), backupFile(text));
 }
 
+async function openExportDialog(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: 'Export data' }));
+  return screen.findByRole('dialog', { name: 'Export data' });
+}
+
+async function exportBackup(user: ReturnType<typeof userEvent.setup>) {
+  const dialog = await openExportDialog(user);
+  await user.click(within(dialog).getByRole('button', { name: 'Export' }));
+}
+
 describe('DataSection export', () => {
   it('downloads a versioned JSON file with the stored data and no network request', async () => {
     const { database, user } = renderSection();
@@ -43,7 +53,7 @@ describe('DataSection export', () => {
     URL.revokeObjectURL = vi.fn();
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
-    await user.click(screen.getByRole('button', { name: 'Export data' }));
+    await exportBackup(user);
 
     expect(await screen.findByRole('status')).toHaveTextContent(
       /Backup downloaded as screen-time-backup-\d{4}-\d{2}-\d{2}\.json/,
@@ -63,8 +73,9 @@ describe('DataSection export', () => {
 
 describe('DataSection export warning', () => {
   it('warns that the file holds observed browsing totals when it will', async () => {
-    const { database } = renderSection();
+    const { database, user } = renderSection();
     await seedObservedBackupData(database);
+    await openExportDialog(user);
 
     expect(await screen.findByRole('note')).toHaveTextContent(
       'This file contains observed browsing totals: the hostnames you visited outside your monitored sites and the time spent on each, per hour. Do not share it carelessly.',
@@ -73,11 +84,24 @@ describe('DataSection export warning', () => {
   });
 
   it('shows a short note instead of the warning when there is nothing observed', async () => {
-    const { database } = renderSection();
+    const { database, user } = renderSection();
     await seedBackupData(database);
+    await openExportDialog(user);
 
     expect(await screen.findByText(/no observed browsing totals to export/)).toBeInTheDocument();
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
+  });
+
+  it('downloads nothing while the export dialog is cancelled', async () => {
+    const { user } = renderSection();
+    const createObjectUrl = vi.fn<(blob: Blob) => string>(() => 'blob:backup');
+    URL.createObjectURL = createObjectUrl;
+    const dialog = await openExportDialog(user);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(createObjectUrl).not.toHaveBeenCalled();
   });
 
   it('exports the observed totals in their own section', async () => {
@@ -88,7 +112,7 @@ describe('DataSection export warning', () => {
     URL.revokeObjectURL = vi.fn();
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
-    await user.click(screen.getByRole('button', { name: 'Export data' }));
+    await exportBackup(user);
 
     await screen.findByText(/Backup downloaded as/);
     const exported = JSON.parse(await createObjectUrl.mock.calls[0]![0].text());
@@ -115,7 +139,7 @@ describe('DataSection import', () => {
     await database.intervals.add({ hostname: 'old.com', startedAt: 1, endedAt: 9_999 } as never);
 
     await chooseBackup(user, text);
-    const confirmation = await screen.findByRole('group');
+    const confirmation = await screen.findByRole('dialog');
     expect(confirmation).toHaveTextContent(
       'Replace ALL current data with the contents of "backup.json" (1 sites, 1 categories, 2 intervals)',
     );
@@ -143,7 +167,7 @@ describe('DataSection import', () => {
     await chooseBackup(user, text);
     await user.click(await screen.findByRole('button', { name: 'Cancel' }));
 
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(await database.intervals.count()).toBe(1);
     expect(await listMonitoringRules()).toEqual([]);
   });
@@ -163,7 +187,7 @@ describe('DataSection import', () => {
     expect(alert).toHaveTextContent('Import rejected, nothing was changed.');
     expect(alert).toHaveTextContent('got "https://x.com/a?b=1"');
     expect(alert).toHaveTextContent('expected a normalized hostname like "facebook.com"');
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(await database.intervals.count()).toBe(2);
     expect(await loadSettings()).toMatchObject({ idleThresholdSeconds: 300 });
   });
@@ -195,7 +219,7 @@ describe('DataSection import of exclusions and observed totals', () => {
 
     await chooseBackup(user, text);
 
-    const confirmation = await screen.findByRole('group');
+    const confirmation = await screen.findByRole('dialog');
     expect(confirmation).toHaveTextContent('This backup turns on monitor everything');
     expect(confirmation).toHaveTextContent(
       'contains observed browsing totals (3 hostname and hour totals)',
@@ -214,7 +238,7 @@ describe('DataSection import of exclusions and observed totals', () => {
 
     await chooseBackup(user, text);
     await user.click(
-      within(await screen.findByRole('group')).getByRole('button', { name: 'Replace all data' }),
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Replace all data' }),
     );
 
     expect(await screen.findByRole('status')).toHaveTextContent('Import complete');
@@ -232,7 +256,7 @@ describe('DataSection import of exclusions and observed totals', () => {
     await seedObservedBackupData(database);
 
     await chooseBackup(user, text);
-    const confirmation = await screen.findByRole('group');
+    const confirmation = await screen.findByRole('dialog');
     expect(confirmation).not.toHaveTextContent('monitor everything');
     expect(confirmation).not.toHaveTextContent('observed browsing totals');
     await user.click(within(confirmation).getByRole('button', { name: 'Replace all data' }));
@@ -285,7 +309,7 @@ describe('DataSection delete', () => {
     await user.click(screen.getByRole('button', { name: 'Delete all intervals' }));
     expect(await database.intervals.count()).toBe(2);
     await user.click(
-      within(screen.getByRole('group')).getByRole('button', { name: 'Yes, delete' }),
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Yes, delete' }),
     );
 
     expect(await screen.findByRole('status')).toHaveTextContent('Deleted 2 intervals.');
@@ -302,7 +326,7 @@ describe('DataSection delete', () => {
     await user.click(screen.getByRole('button', { name: 'Delete all intervals' }));
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(await database.intervals.count()).toBe(2);
   });
 
@@ -316,7 +340,7 @@ describe('DataSection delete', () => {
 
     await user.type(screen.getByLabelText('Delete intervals older than (days)'), '30');
     await user.click(screen.getByRole('button', { name: 'Delete older intervals' }));
-    expect(await screen.findByRole('group')).toHaveTextContent('older than 30 days');
+    expect(await screen.findByRole('dialog')).toHaveTextContent('older than 30 days');
     expect(await database.intervals.count()).toBe(2);
     await user.click(screen.getByRole('button', { name: 'Yes, delete' }));
 
@@ -337,7 +361,7 @@ describe('DataSection delete', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent(
         `"${typed}" is not a valid number of days`,
       );
-      expect(screen.queryByRole('group')).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       expect(await database.intervals.count()).toBe(2);
     },
   );
@@ -355,7 +379,7 @@ describe('DataSection backup with limits', () => {
 
   async function confirmReplace(user: ReturnType<typeof userEvent.setup>) {
     await user.click(
-      within(await screen.findByRole('group')).getByRole('button', { name: 'Replace all data' }),
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Replace all data' }),
     );
     await screen.findByRole('status');
   }
@@ -369,7 +393,7 @@ describe('DataSection backup with limits', () => {
     URL.revokeObjectURL = vi.fn();
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
-    await user.click(screen.getByRole('button', { name: 'Export data' }));
+    await exportBackup(user);
     await screen.findByRole('status');
 
     const exported = JSON.parse(await createObjectUrl.mock.calls[0]![0].text());

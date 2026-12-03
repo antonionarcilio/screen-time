@@ -1836,5 +1836,23 @@
   },
   "reportsDailyAverageLabel": {
     "message": "Daily average"
+  },
+  "dataExportConfirmButton": {
+    "message": "Export"
+  },
+  "dataImportChooseFile": {
+    "message": "Choose file"
+  },
+  "dataImportNoFile": {
+    "message": "No file selected"
+  },
+  "dataDeleteOlderDescription": {
+    "message": "Permanently removes the records older than the number of days you enter."
+  },
+  "dataDeleteAllTitle": {
+    "message": "Delete all intervals"
+  },
+  "dataDeleteAllDescription": {
+    "message": "Removes the whole recorded history. Monitored sites, categories and limits are not affected."
   }
 }

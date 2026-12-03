@@ -1,16 +1,26 @@
 import type { ReactNode } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/components/ui/card';
+import { cn } from '@/ui/lib/utils';
+
+interface DataCardProps {
+  title: string;
+  description?: string;
+  /** The danger zone is tinted and bordered red, as the prototype paints it. */
+  danger?: boolean;
+  children: ReactNode;
+}
 
 /** One titled block of the Data tab; the three tools share this frame. */
-export function DataCard(props: { title: string; description: string; children: ReactNode }) {
+export function DataCard({ title, description, danger = false, children }: DataCardProps) {
+  const frame = 'flex flex-col gap-3 rounded-lg border p-5';
+  const tone = danger ? 'bg-feedback-danger-surface border-destructive' : 'bg-background';
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{props.title}</CardTitle>
-        <CardDescription>{props.description}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">{props.children}</CardContent>
-    </Card>
+    <section data-slot="data-card" className={cn(frame, tone)}>
+      <h3 className={cn('text-base font-semibold tracking-tight', danger && 'text-destructive')}>
+        {title}
+      </h3>
+      {description ? <p className="text-muted-foreground text-sm">{description}</p> : null}
+      {children}
+    </section>
   );
 }
 

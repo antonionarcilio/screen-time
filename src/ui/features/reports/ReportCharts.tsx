@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { formatClockDuration } from '@/core/reporting/format-duration';
 import type { RangeReport } from '@/core/reporting/range-report';
+import { summarizeReport } from '@/core/reporting/report-summary';
 import { toStackedDays } from '@/core/reporting/stacked-days';
 import { translate } from '@/platform/translate';
 import { CategoryLegend } from './CategoryLegend';
@@ -26,10 +27,10 @@ function ChartCard(props: ChartCardProps) {
   return (
     <section
       aria-labelledby={props.id}
-      className={`flex min-w-0 flex-col gap-3 rounded-lg border p-4 ${props.span}`}
+      className={`bg-card flex min-w-0 flex-col gap-4 rounded-[10px] border p-5 ${props.span}`}
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id={props.id} className="font-medium">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id={props.id} className="text-[15px] font-semibold">
           {props.title}
         </h3>
         {props.aside}
@@ -48,29 +49,70 @@ const keysOf = (slices: readonly { key: string }[]) => slices.map((slice) => sli
 
 function PeriodTotal({ totalMilliseconds }: { totalMilliseconds: number }) {
   return (
-    <p className="text-sm">
+    <p className="bg-muted rounded-sm px-2.5 py-1 text-xs">
       <span className="text-muted-foreground">{translate('reportsTotalLabel')}: </span>
       <strong className="tabular-nums">{formatClockDuration(totalMilliseconds)}</strong>
     </p>
   );
 }
 
+function CountAside(props: { one: string; many: string; count: number }) {
+  const text =
+    props.count === 1 ? translate(props.one) : translate(props.many, [String(props.count)]);
+  return <p className="text-muted-foreground text-xs">{text}</p>;
+}
+
+const CategoryCountAside = ({ count }: { count: number }) => (
+  <CountAside one="reportsCategoryCountOne" many="reportsCategoryCountMany" count={count} />
+);
+
+const SiteCountAside = ({ count }: { count: number }) => (
+  <CountAside one="reportsSiteCountOne" many="reportsSiteCountMany" count={count} />
+);
+
+function PeriodFigure({ totalMilliseconds }: { totalMilliseconds: number }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <span className="text-[26px] leading-8 font-semibold tabular-nums">
+        {formatClockDuration(totalMilliseconds)}
+      </span>
+      <span className="text-muted-foreground text-xs">{translate('reportsTotalLabel')}</span>
+    </div>
+  );
+}
+
+const averageLegendLabel = (average: number) =>
+  `${translate('reportsDailyAverageLabel')} ${formatClockDuration(average)}`;
+
+function DailyLegend(props: {
+  series: ShareSlice[];
+  selection: ReturnType<typeof toSelectionProps>;
+  average: number;
+}) {
+  return (
+    <CategoryLegend
+      series={props.series}
+      {...props.selection}
+      averageLabel={averageLegendLabel(props.average)}
+      label={translate('reportsCategoryLegendLabel')}
+    />
+  );
+}
+
 function DailyCategoryBody(props: LinkedCardProps & { series: ShareSlice[]; title: string }) {
   const { report, selection, series } = props;
   const selectionProps = toSelectionProps(selection);
+  const average = summarizeReport(report).averageMillisecondsPerDay;
   return (
     <>
       <StackedDailyChart
         days={toStackedDays(report)}
         series={series}
         {...selectionProps}
+        averageMilliseconds={average}
         accessibleName={props.title}
       />
-      <CategoryLegend
-        series={series}
-        {...selectionProps}
-        label={translate('reportsCategoryLegendLabel')}
-      />
+      <DailyLegend series={series} selection={selectionProps} average={average} />
     </>
   );
 }
@@ -94,6 +136,7 @@ function CategoryListCard(props: LinkedCardProps & { series: ShareSlice[] }) {
     <ChartCard
       id="reports-category-share-title"
       title={translate('reportsCategoryShareTitle')}
+      aside={<CategoryCountAside count={props.series.length} />}
       span="lg:col-span-4"
     >
       <CategoryShareList
@@ -108,7 +151,12 @@ function CategoryListCard(props: LinkedCardProps & { series: ShareSlice[] }) {
 
 function SiteBarsCard({ report, selection }: LinkedCardProps) {
   return (
-    <ChartCard id="reports-time-title" title={translate('reportsTableTitle')} span="lg:col-span-8">
+    <ChartCard
+      id="reports-time-title"
+      title={translate('reportsTableTitle')}
+      aside={<SiteCountAside count={report.sites.length} />}
+      span="lg:col-span-8"
+    >
       <TotalsBarChart
         rows={toSiteRows(report.sites)}
         totalMilliseconds={report.totalMilliseconds}
@@ -128,6 +176,7 @@ function SitePieCard({ report, selection }: LinkedCardProps) {
       title={translate('reportsSiteShareTitle')}
       span="lg:col-span-4"
     >
+      <PeriodFigure totalMilliseconds={report.totalMilliseconds} />
       <ShareChart
         {...toSelectionProps(selection)}
         slices={toSiteSlices(report.sites)}

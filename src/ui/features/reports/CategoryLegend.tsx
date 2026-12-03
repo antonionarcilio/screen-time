@@ -5,6 +5,8 @@ import { isDimmed, type SelectionProps } from './use-toggle-selection';
 type CategoryLegendProps = Pick<SelectionProps, 'selectedKey' | 'onToggle'> & {
   series: ShareSlice[];
   label: string;
+  /** Last legend entry for the chart's average line, e.g. "Daily average 01:30:00". */
+  averageLabel?: string;
 };
 
 function LegendItem(props: CategoryLegendProps & { slice: ShareSlice }) {
@@ -25,16 +27,26 @@ function LegendItem(props: CategoryLegendProps & { slice: ShareSlice }) {
   );
 }
 
+function AverageItem({ label }: { label: string }) {
+  return (
+    <li className="text-muted-foreground flex items-center gap-1.5 px-1 py-0.5">
+      <span aria-hidden="true" className="border-chart-4 w-3.5 border-t-2 border-dashed" />
+      {label}
+    </li>
+  );
+}
+
 /**
  * Legend of the stacked chart: one toggle button per category. Pressing one dims the others in
  * the chart and the category list; pressing it again shows all.
  */
 export function CategoryLegend(props: CategoryLegendProps) {
   return (
-    <ul aria-label={props.label} className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+    <ul aria-label={props.label} className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
       {props.series.map((slice) => (
         <LegendItem key={slice.key} {...props} slice={slice} />
       ))}
+      {props.averageLabel !== undefined && <AverageItem label={props.averageLabel} />}
     </ul>
   );
 }

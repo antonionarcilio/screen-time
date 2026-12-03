@@ -15,6 +15,25 @@ function useModeIsOn(): boolean {
   return settingsState.status === 'ready' && settingsState.settings.monitoringMode === 'all';
 }
 
+function OutsideListBody({ milliseconds, modeIsOn }: { milliseconds: number; modeIsOn: boolean }) {
+  return (
+    <div
+      className="bg-card flex flex-col gap-1 rounded-[10px] border px-5 py-3"
+      data-testid="outside-list-total"
+    >
+      <p>
+        <span className="text-muted-foreground text-sm">
+          {translate('reportsOutsideListLabel')}:{' '}
+        </span>
+        <strong className="tabular-nums">{formatClockDuration(milliseconds)}</strong>
+      </p>
+      {!modeIsOn && (
+        <p className="text-muted-foreground text-xs">{translate('reportsOutsideListModeOff')}</p>
+      )}
+    </div>
+  );
+}
+
 /**
  * One line with the time observed on sites outside the monitored list over the report's range.
  * Hidden when nothing was observed (mode on or off: an empty line would only add clutter). When
@@ -27,17 +46,5 @@ export function OutsideListTotal({ database, range }: OutsideListTotalProps) {
   const state = useOutsideListTotal(database, range);
   const modeIsOn = useModeIsOn();
   if (state.status !== 'ready' || state.milliseconds === 0) return null;
-  return (
-    <div className="flex flex-col gap-1" data-testid="outside-list-total">
-      <p>
-        <span className="text-muted-foreground text-sm">
-          {translate('reportsOutsideListLabel')}:{' '}
-        </span>
-        <strong className="tabular-nums">{formatClockDuration(state.milliseconds)}</strong>
-      </p>
-      {!modeIsOn && (
-        <p className="text-muted-foreground text-xs">{translate('reportsOutsideListModeOff')}</p>
-      )}
-    </div>
-  );
+  return <OutsideListBody milliseconds={state.milliseconds} modeIsOn={modeIsOn} />;
 }

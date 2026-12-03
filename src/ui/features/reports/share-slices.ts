@@ -24,6 +24,11 @@ const SITE_COLORS = [
 const NEUTRAL_COLOR = 'var(--muted-foreground)';
 const OTHER_KEY = 'other';
 
+/** The color of the site at `index` of the ranking; bars and the share chart agree on it. */
+export function siteColorAt(index: number): string {
+  return SITE_COLORS[index % SITE_COLORS.length] ?? NEUTRAL_COLOR;
+}
+
 function foldTail(slices: ShareSlice[]): ShareSlice[] {
   if (slices.length <= MAX_SITE_SLICES) return slices;
   const head = slices.slice(0, MAX_SITE_SLICES - 1);
@@ -45,7 +50,7 @@ export function toSiteSlices(sites: readonly SiteTotal[]): ShareSlice[] {
   const slices = sites.map((site, index) => ({
     key: site.siteKey,
     label: site.displayName,
-    color: SITE_COLORS[index % SITE_COLORS.length] ?? NEUTRAL_COLOR,
+    color: siteColorAt(index),
     totalMilliseconds: site.totalMilliseconds,
   }));
   return foldTail(slices);

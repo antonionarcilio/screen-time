@@ -39,8 +39,15 @@ function FilterSelect({ label, value, onChange, children }: FilterSelectProps) {
   const selectId = useId();
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={selectId}>{label}</Label>
-      <NativeSelect id={selectId} value={value} onChange={(event) => onChange(event.target.value)}>
+      <Label htmlFor={selectId} className="text-muted-foreground text-xs">
+        {label}
+      </Label>
+      <NativeSelect
+        id={selectId}
+        className="h-8 text-[13px]"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
         <option value="">{translate('reportsFilterAll')}</option>
         {children}
       </NativeSelect>
@@ -97,7 +104,7 @@ function WeekdayFilter({ filters, onChange }: ReportFilterBarProps) {
     <div
       role="group"
       aria-label={translate('reportsFilterWeekdays')}
-      className="flex flex-wrap gap-2"
+      className="flex flex-wrap gap-1.5 pb-0.5"
     >
       {WEEKDAYS.map((weekday) => (
         <ChoiceButton
@@ -114,17 +121,19 @@ function WeekdayFilter({ filters, onChange }: ReportFilterBarProps) {
 /** Site, category and day-of-week filters; every chart and table of the report respects them. */
 export function ReportFilterBar(props: ReportFilterBarProps) {
   return (
-    <div role="group" aria-label={translate('reportsFiltersLabel')} className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end gap-3">
-        <SiteFilter {...props} />
-        <CategoryFilter {...props} />
-        {hasActiveFilters(props.filters) && (
-          <Button variant="outline" onClick={() => props.onChange(NO_REPORT_FILTERS)}>
-            {translate('reportsFiltersClear')}
-          </Button>
-        )}
-      </div>
+    <div
+      role="group"
+      aria-label={translate('reportsFiltersLabel')}
+      className="flex flex-wrap items-end gap-x-4 gap-y-3"
+    >
+      <SiteFilter {...props} />
+      <CategoryFilter {...props} />
       <WeekdayFilter {...props} />
+      {hasActiveFilters(props.filters) && (
+        <Button variant="ghost" size="sm" onClick={() => props.onChange(NO_REPORT_FILTERS)}>
+          {translate('reportsFiltersClear')}
+        </Button>
+      )}
     </div>
   );
 }

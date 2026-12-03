@@ -1713,5 +1713,60 @@
   },
   "monitoredSitesRemoveDialogDescription": {
     "message": "This removes the site from your monitoring list."
+  },
+  "reportsSummaryTotal": {
+    "message": "Total in range"
+  },
+  "reportsSummaryAverage": {
+    "message": "Daily average"
+  },
+  "reportsSummarySites": {
+    "message": "Sites"
+  },
+  "reportsSummaryTopCategory": {
+    "message": "Top category"
+  },
+  "reportsSectionWhenTitle": {
+    "message": "When you use it"
+  },
+  "reportsSectionWhenDescription": {
+    "message": "The days and hours where your time concentrates."
+  },
+  "reportsSectionWhereTitle": {
+    "message": "Where the time goes"
+  },
+  "reportsSectionWhereDescription": {
+    "message": "How the time splits between days, categories and sites."
+  },
+  "reportsEmptyTitle": {
+    "message": "Nothing recorded"
+  },
+  "reportsEmptyFilteredTitle": {
+    "message": "No results for these filters"
+  },
+  "reportsCategoryCountOne": {
+    "message": "1 category"
+  },
+  "reportsCategoryCountMany": {
+    "message": "$COUNT$ categories",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSiteCountOne": {
+    "message": "1 site"
+  },
+  "reportsSiteCountMany": {
+    "message": "$COUNT$ sites",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsDailyAverageLabel": {
+    "message": "Daily average"
   }
 }

@@ -26,7 +26,7 @@ function PeakLine({ heatmap }: { heatmap: WeeklyHeatmap }) {
     heatmap.peak === null
       ? translate('reportsHeatmapEmptyWeek')
       : describeHeatmapPeak(heatmap.peak, heatmap.days);
-  return <p className="text-sm font-medium">{text}</p>;
+  return <p className="text-[13px] font-medium">{text}</p>;
 }
 
 function HeatmapBody({ state }: { state: WeeklyHeatmapState }) {
@@ -56,12 +56,17 @@ export function WeeklyHeatmapSection(props: WeeklyHeatmapSectionProps) {
   const week = useSelectedWeek(props);
   const state = useWeeklyHeatmap({ ...props, weekStart: week.weekStart });
   return (
-    <section className="flex flex-col gap-2" aria-labelledby="reports-heatmap-title">
-      <h3 id="reports-heatmap-title" className="font-medium">
-        {translate('reportsHeatmapTitle')}
-      </h3>
-      <p className="text-muted-foreground text-sm">{translate('reportsHeatmapScope')}</p>
-      <WeekSelector week={week} />
+    <section
+      className="bg-card flex flex-col gap-3.5 rounded-[10px] border p-5"
+      aria-labelledby="reports-heatmap-title"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 id="reports-heatmap-title" className="text-[15px] font-semibold">
+          {translate('reportsHeatmapTitle')}
+        </h3>
+        <WeekSelector week={week} />
+      </div>
+      <p className="text-muted-foreground text-xs">{translate('reportsHeatmapScope')}</p>
       <HeatmapBody state={state} />
     </section>
   );

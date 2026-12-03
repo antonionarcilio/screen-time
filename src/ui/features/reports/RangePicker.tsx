@@ -6,9 +6,9 @@ import {
   type ReportRangeSelection,
 } from '@/core/reporting/report-range';
 import { translate } from '@/platform/translate';
+import { SegmentedControl } from '@/ui/components/SegmentedControl';
 import { Input } from '@/ui/components/ui/input';
 import { Label } from '@/ui/components/ui/label';
-import { ChoiceButton } from './ChoiceButton';
 
 const PRESETS: { kind: ReportRangePreset; messageName: string }[] = [
   { kind: 'today', messageName: 'reportsRangeToday' },
@@ -97,29 +97,28 @@ function InvalidRangeMessage({ days }: { days: ReportRange }) {
 }
 
 function RangeButtons({ selection, currentDays, onSelect }: RangePickerProps) {
+  const options = [
+    ...PRESETS.map(({ kind, messageName }) => ({ value: kind, label: translate(messageName) })),
+    { value: 'custom', label: translate('reportsRangeCustom') },
+  ];
+  const choose = (value: string) => {
+    const preset = PRESETS.find(({ kind }) => kind === value);
+    onSelect(preset ? { kind: preset.kind } : { kind: 'custom', ...currentDays });
+  };
   return (
-    <div role="group" aria-label={translate('reportsRangeLabel')} className="flex flex-wrap gap-2">
-      {PRESETS.map(({ kind, messageName }) => (
-        <ChoiceButton
-          key={kind}
-          pressed={selection.kind === kind}
-          label={translate(messageName)}
-          onClick={() => onSelect({ kind })}
-        />
-      ))}
-      <ChoiceButton
-        pressed={selection.kind === 'custom'}
-        label={translate('reportsRangeCustom')}
-        onClick={() => onSelect({ kind: 'custom', ...currentDays })}
-      />
-    </div>
+    <SegmentedControl
+      label={translate('reportsRangeLabel')}
+      value={selection.kind}
+      options={options}
+      onChange={choose}
+    />
   );
 }
 
 /** Quick range buttons plus the custom date inputs. */
 export function RangePicker(props: RangePickerProps) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col items-start gap-3">
       <RangeButtons {...props} />
       {props.selection.kind === 'custom' && (
         <CustomRangeInputs currentDays={props.currentDays} onSelect={props.onSelect} />

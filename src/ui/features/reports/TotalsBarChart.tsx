@@ -1,7 +1,5 @@
-import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from 'recharts';
-import { formatClockAxisDuration, formatClockDuration } from '@/core/reporting/format-duration';
+import { formatClockDuration } from '@/core/reporting/format-duration';
 import { translate } from '@/platform/translate';
-import { ChartContainer, ChartTooltip, type ChartConfig } from '@/ui/components/ui/chart';
 import {
   Table,
   TableBody,
@@ -10,7 +8,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/ui/components/ui/table';
-import { DurationTooltipContent } from './DurationBarChart';
 import { isDimmed, type SelectionProps } from './use-toggle-selection';
 
 export interface TotalsRow {
@@ -27,15 +24,6 @@ interface TotalsBarChartProps extends Pick<SelectionProps, 'selectedKey' | 'onTo
   accessibleName: string;
   labelHeader: string;
 }
-
-const chartConfig = {
-  totalMilliseconds: { label: 'Time', color: 'var(--chart-1)' },
-} satisfies ChartConfig;
-
-const ROW_HEIGHT_PIXELS = 36;
-const AXIS_HEIGHT_PIXELS = 32;
-const LABEL_WIDTH_PIXELS = 120;
-const QUIET_AXIS = { tickLine: false, axisLine: false } as const;
 
 const sharePercent = (row: TotalsRow, total: number) =>
   total === 0 ? 0 : Math.round((row.totalMilliseconds / total) * 100);
@@ -78,58 +66,76 @@ function ScreenReaderTable(props: TotalsBarChartProps) {
   );
 }
 
-// A plain function (not a component) so Recharts still sees the cells as direct Bar children.
-function buildCells(rows: TotalsRow[], selectedKey: string | null) {
-  return rows.map((row) => (
-    <Cell key={row.key} fill={row.color} fillOpacity={isDimmed(selectedKey, row.key) ? 0.25 : 1} />
-  ));
-}
-
-function pickRow(props: TotalsBarsProps, index: number): void {
-  const row = props.rows[index];
-  if (row !== undefined) props.onToggle(row.key);
-}
-
-type TotalsBarsProps = Pick<TotalsBarChartProps, 'rows' | 'selectedKey' | 'onToggle'>;
-
-function TotalsBars(props: TotalsBarsProps) {
+function SiteAvatar({ label }: { label: string }) {
   return (
-    <BarChart data={props.rows} layout="vertical" accessibilityLayer>
-      <CartesianGrid horizontal={false} />
-      <XAxis type="number" tickFormatter={formatClockAxisDuration} {...QUIET_AXIS} />
-      <YAxis type="category" dataKey="label" width={LABEL_WIDTH_PIXELS} {...QUIET_AXIS} />
-      <ChartTooltip content={<DurationTooltipContent categoryKey="label" formatLabel={String} />} />
-      <Bar
-        dataKey="totalMilliseconds"
-        radius={4}
-        className="cursor-pointer"
-        onClick={(_, index) => pickRow(props, index)}
-      >
-        {buildCells(props.rows, props.selectedKey)}
-      </Bar>
-    </BarChart>
+    <span
+      aria-hidden="true"
+      className="bg-muted text-muted-foreground flex size-7 items-center justify-center rounded-full text-xs font-semibold uppercase"
+    >
+      {label.charAt(0)}
+    </span>
   );
 }
 
+function ShareTrack(props: { row: TotalsRow; percent: number }) {
+  return (
+    <span aria-hidden="true" className="bg-border block h-2 w-full overflow-hidden rounded-full">
+      <span
+        className="block h-full rounded-full"
+        style={{ width: `${props.percent}%`, backgroundColor: props.row.color }}
+      />
+    </span>
+  );
+}
+
+const ROW_LAYOUT =
+  'hover:bg-muted grid w-full grid-cols-[1.75rem_minmax(0,9rem)_1fr_auto_2.5rem] items-center gap-x-3 rounded-sm px-1 py-2.5 text-left text-[13px]';
+
+function RowContents({ row, percent }: { row: TotalsRow; percent: number }) {
+  return (
+    <>
+      <SiteAvatar label={row.label} />
+      <span className="truncate font-medium">{row.label}</span>
+      <ShareTrack row={row} percent={percent} />
+      <span className="font-medium tabular-nums">{formatClockDuration(row.totalMilliseconds)}</span>
+      <span className="text-muted-foreground text-right tabular-nums">{percent}%</span>
+    </>
+  );
+}
+
+function SiteRankingRow(props: TotalsBarsProps & { row: TotalsRow; total: number }) {
+  const { row } = props;
+  const percent = sharePercent(row, props.total);
+  const dimming = isDimmed(props.selectedKey, row.key) ? 'opacity-40' : '';
+  return (
+    <li className="border-b last:border-b-0">
+      <button
+        type="button"
+        aria-pressed={props.selectedKey === row.key}
+        className={`${ROW_LAYOUT} ${dimming}`}
+        onClick={() => props.onToggle(row.key)}
+      >
+        <RowContents row={row} percent={percent} />
+      </button>
+    </li>
+  );
+}
+
+type TotalsBarsProps = Pick<TotalsBarChartProps, 'selectedKey' | 'onToggle'>;
+
 /**
- * Horizontal bars, one per row and largest first, each in its own color; long site names read
- * better on the left than rotated under vertical bars. Clicking a bar selects it and dims the
- * others (linked with the pie beside it). Beside it, a screen-reader-only table
- * with the same numbers.
+ * Ranking of the rows, largest first: an avatar with the initial, the name, a bar in the row's
+ * color, the time and the share. Pressing a row selects it and dims the others (linked with the
+ * share chart beside it). Beside it, a screen-reader-only table with the same numbers.
  */
 export function TotalsBarChart(props: TotalsBarChartProps) {
-  const heightPixels = props.rows.length * ROW_HEIGHT_PIXELS + AXIS_HEIGHT_PIXELS;
   return (
-    <div className="max-h-96 overflow-y-auto">
-      <ChartContainer
-        config={chartConfig}
-        role="img"
-        aria-label={props.accessibleName}
-        className="w-full"
-        style={{ height: heightPixels }}
-      >
-        {TotalsBars(props)}
-      </ChartContainer>
+    <div className="max-h-[26rem] overflow-y-auto">
+      <ul aria-label={props.accessibleName} className="flex flex-col">
+        {props.rows.map((row) => (
+          <SiteRankingRow key={row.key} {...props} row={row} total={props.totalMilliseconds} />
+        ))}
+      </ul>
       <ScreenReaderTable {...props} />
     </div>
   );

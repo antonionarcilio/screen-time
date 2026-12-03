@@ -5,6 +5,8 @@ export function ChoiceButton(props: { pressed: boolean; label: string; onClick: 
   return (
     <Button
       variant={props.pressed ? 'default' : 'outline'}
+      size="sm"
+      className="h-7 rounded-full px-3 text-xs"
       aria-pressed={props.pressed}
       onClick={props.onClick}
     >

@@ -1,6 +1,4 @@
-import { Cell, Pie, PieChart } from 'recharts';
 import { formatClockDuration } from '@/core/reporting/format-duration';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/ui/components/ui/chart';
 import { ClearSelectionButton } from './ClearSelectionButton';
 import { ColorSwatch } from './ColorSwatch';
 import type { ShareSlice } from './share-slices';
@@ -25,7 +23,7 @@ function SliceDescription(props: { slice: ShareSlice; totalMilliseconds: number 
   const { slice, totalMilliseconds } = props;
   return (
     <>
-      <ColorSwatch color={slice.color} round />
+      <ColorSwatch color={slice.color} />
       <span>{slice.label}</span>
       <span className="text-muted-foreground tabular-nums">
         {formatClockDuration(slice.totalMilliseconds)} ({sharePercent(slice, totalMilliseconds)}%)
@@ -66,7 +64,7 @@ function ShareLegendItem(props: LegendItemProps) {
 function ShareLegend(props: Omit<ShareChartProps, 'accessibleName'>) {
   return (
     <div className="flex flex-col gap-2">
-      <ul className="flex flex-col gap-1 text-sm">
+      <ul className="flex flex-col gap-1.5 text-[13px]">
         {props.slices.map((slice) => (
           <ShareLegendItem key={slice.key} {...props} slice={slice} />
         ))}
@@ -80,68 +78,49 @@ function ShareLegend(props: Omit<ShareChartProps, 'accessibleName'>) {
   );
 }
 
-function ShareTooltip() {
+function pickSlice(props: ShareChartProps, slice: ShareSlice): void {
+  if (isSelectable(slice)) props.onToggle(slice.key);
+}
+
+function ShareSegment(props: ShareChartProps & { slice: ShareSlice }) {
+  const { slice } = props;
+  const dimming = isDimmed(props.selectedKey, slice.key) ? 'opacity-25' : '';
+  const cursor = isSelectable(slice) ? 'cursor-pointer' : '';
   return (
-    <ChartTooltip
-      content={
-        <ChartTooltipContent
-          hideLabel
-          formatter={(value, name) => `${name}: ${formatClockDuration(Number(value))}`}
-        />
-      }
+    <span
+      className={`h-full min-w-0.5 ${cursor} ${dimming}`}
+      style={{ flexGrow: slice.totalMilliseconds, backgroundColor: slice.color }}
+      onClick={() => pickSlice(props, slice)}
     />
-  );
-}
-
-// A plain function (not a component) so Recharts still sees the cells as direct Pie children.
-function buildCells(slices: ShareSlice[], selectedKey: string | null) {
-  return slices.map((slice) => (
-    <Cell
-      key={slice.key}
-      fill={slice.color}
-      fillOpacity={isDimmed(selectedKey, slice.key) ? 0.25 : 1}
-      className={isSelectable(slice) ? 'cursor-pointer' : undefined}
-    />
-  ));
-}
-
-function pickSlice(props: ShareChartProps, index: number): void {
-  const slice = props.slices[index];
-  if (slice !== undefined && isSelectable(slice)) props.onToggle(slice.key);
-}
-
-function SharePie(props: ShareChartProps) {
-  return (
-    <PieChart>
-      <ShareTooltip />
-      <Pie
-        data={props.slices}
-        dataKey="totalMilliseconds"
-        nameKey="label"
-        innerRadius={40}
-        onClick={(_, index) => pickSlice(props, index)}
-      >
-        {buildCells(props.slices, props.selectedKey)}
-      </Pie>
-    </PieChart>
   );
 }
 
 /**
- * Pie of each slice's share of the total, with a text legend. Clicking a slice or its legend
- * entry selects it (the others are dimmed); picking it again, or the clear control, shows all.
+ * One horizontal bar split into each slice's share of the total, in the slice's color. The bar is
+ * announced as one image; the legend beside it is the text and keyboard path to every slice.
+ */
+function ShareBar(props: ShareChartProps) {
+  return (
+    <div
+      role="img"
+      aria-label={props.accessibleName}
+      className="flex h-[26px] w-full gap-0.5 overflow-hidden rounded-md"
+    >
+      {props.slices.map((slice) => (
+        <ShareSegment key={slice.key} {...props} slice={slice} />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Share of each slice of the total as a stacked bar, with a text legend. Clicking a segment or its
+ * legend entry selects it (the others are dimmed); picking it again, or the clear control, shows all.
  */
 export function ShareChart(props: ShareChartProps) {
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <ChartContainer
-        config={{}}
-        role="img"
-        aria-label={props.accessibleName}
-        className="h-48 w-48"
-      >
-        <SharePie {...props} />
-      </ChartContainer>
+    <div className="flex flex-col gap-4">
+      <ShareBar {...props} />
       <ShareLegend {...props} />
     </div>
   );

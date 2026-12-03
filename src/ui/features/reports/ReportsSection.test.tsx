@@ -256,8 +256,8 @@ describe('ReportsSection', () => {
         ['2026-03-15', '01:00:00', '00:20:00', '01:20:00'],
       ]);
     });
-    expect(screen.getByRole('button', { name: /^Social\s*75%/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Uncategorized\s*25%/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Social.*75%/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Uncategorized.*25%/ })).toBeInTheDocument();
 
     await updateCategory(social.id, { name: 'Networks', color: '#4f46e5' });
     await waitFor(() => expect(headers()).toContain('Networks'));

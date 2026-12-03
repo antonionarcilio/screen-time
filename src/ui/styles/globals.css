@@ -212,3 +212,13 @@
     @apply bg-background text-foreground font-sans;
   }
 }
+
+/*
+ * Chrome injects `body { font-family: "Noto Sans", Arial, sans-serif }` into every extension page
+ * as an unlayered rule, and an unlayered rule beats the layered `font-sans` above. This one stays
+ * unlayered and is more specific (`html body`), so the brand font wins. Guarded by
+ * tests/visual/typography.spec.ts.
+ */
+html body {
+  font-family: var(--font-sans);
+}

@@ -19,7 +19,7 @@ A later issue fills the Issue column of its own rows.
 | uQu9m  | Paleta de Cores · Escala de luminância            | foundation  | 1     | #36     |
 | TeXld  | Componentes UI                                    | foundation  | 1     | #37 #38 |
 | m2WyU1 | Notificações (toasts)                             | foundation  | 1     | #38     |
-| D2Nj2  | Sidebar                                           | redesign    | 2     |         |
+| D2Nj2  | Sidebar                                           | redesign    | 2     | #41     |
 | ngFTc  | Tela Relatorios v3 (novos relatórios)             | redesign    | 2     |         |
 | mKfCx  | Tela Sites Monitorados                            | redesign    | 2     |         |
 | ilZqd  | Tela Sites Vazio                                  | redesign    | 2     |         |

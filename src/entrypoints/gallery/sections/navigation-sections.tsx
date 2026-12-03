@@ -1,3 +1,5 @@
+import { GlobeIcon, TagIcon, TrendingUpIcon } from 'lucide-react';
+import { SIDEBAR_MENU_BUTTON_CLASS } from '@/ui/features/options-navigation/sidebar-menu-button-class';
 import { Button } from '@/ui/components/ui/button';
 import {
   Sidebar,
@@ -18,7 +20,11 @@ import {
 } from '@/ui/components/ui/tooltip';
 import { GallerySection } from '../GallerySection';
 
-const MENU_ENTRIES = ['Relatórios', 'Sites monitorados', 'Categorias'];
+const MENU_ENTRIES = [
+  { label: 'Relatórios', Icon: TrendingUpIcon },
+  { label: 'Sites monitorados', Icon: GlobeIcon },
+  { label: 'Categorias', Icon: TagIcon },
+];
 
 // `collapsible="none"` renders the sidebar in the flow instead of fixed to the viewport.
 export function SidebarSection() {
@@ -31,9 +37,15 @@ export function SidebarSection() {
               <SidebarGroupLabel>Seções</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {MENU_ENTRIES.map((entry, index) => (
-                    <SidebarMenuItem key={entry}>
-                      <SidebarMenuButton isActive={index === 0}>{entry}</SidebarMenuButton>
+                  {MENU_ENTRIES.map(({ label, Icon }, index) => (
+                    <SidebarMenuItem key={label}>
+                      <SidebarMenuButton
+                        isActive={index === 0}
+                        className={SIDEBAR_MENU_BUTTON_CLASS}
+                      >
+                        <Icon aria-hidden="true" />
+                        {label}
+                      </SidebarMenuButton>
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>

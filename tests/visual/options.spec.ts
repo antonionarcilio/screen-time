@@ -18,6 +18,8 @@ for (const colorScheme of COLOR_SCHEMES) {
       const page = await openPage('options.html', colorScheme);
       await page.locator(`[role="tab"][id$="-trigger-${tabValue}"]`).click();
       await expect(page.locator('[role="tabpanel"]:visible')).toBeVisible();
+      // Radix focuses the clicked tab and Chromium then paints a focus ring the prototype lacks.
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await settle(page);
       await expect(page).toHaveScreenshot(`${colorScheme}-${tabValue}.png`);
     });

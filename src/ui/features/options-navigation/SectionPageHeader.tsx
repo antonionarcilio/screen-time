@@ -55,9 +55,11 @@ function InfoButton({ descriptionMessageName }: { descriptionMessageName: string
  */
 export function SectionPageHeader(props: SectionPageHeaderProps) {
   return (
-    <header className="sticky top-0 z-10 flex shrink-0 items-center gap-2 border-b bg-background px-6 py-4">
+    <header className="sticky top-0 z-10 flex shrink-0 items-center gap-2 bg-background px-7 pt-7 pb-5">
       <SidebarTrigger className="-ml-2 md:hidden" />
-      <h1 className="text-2xl font-semibold">{translate(props.titleMessageName)}</h1>
+      <h1 className="text-[22px] leading-7 font-semibold tracking-[-0.2px]">
+        {translate(props.titleMessageName)}
+      </h1>
       <InfoButton descriptionMessageName={props.descriptionMessageName} />
     </header>
   );

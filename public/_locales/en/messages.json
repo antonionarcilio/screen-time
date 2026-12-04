@@ -24,22 +24,22 @@
     "message": "Time is recorded only for the sites listed here. A site also covers its subdomains, so facebook.com includes m.facebook.com."
   },
   "monitoredSitesHostnameLabel": {
-    "message": "Site (hostname)"
+    "message": "Domain"
   },
   "monitoredSitesHostnamePlaceholder": {
-    "message": "facebook.com"
+    "message": "example.com"
   },
   "monitoredSitesDisplayNameLabel": {
     "message": "Display name"
   },
   "monitoredSitesDisplayNamePlaceholder": {
-    "message": "Facebook"
+    "message": "e.g. Example"
   },
   "monitoredSitesAddButton": {
     "message": "Add site"
   },
   "monitoredSitesSaveButton": {
-    "message": "Save"
+    "message": "Save changes"
   },
   "monitoredSitesCancelButton": {
     "message": "Cancel"
@@ -75,7 +75,7 @@
     }
   },
   "monitoredSitesEmpty": {
-    "message": "No sites yet"
+    "message": "No monitored sites yet"
   },
   "monitoredSitesLoading": {
     "message": "Loading your monitored sites..."
@@ -1748,7 +1748,7 @@
     "message": "No https:// or paths, just the domain."
   },
   "monitoredSitesDisplayNameHint": {
-    "message": "Suggested from the site; you can change it."
+    "message": "Optional. If empty, we use the domain."
   },
   "monitoredSitesEnabledLabel": {
     "message": "Monitor this site"
@@ -1772,6 +1772,41 @@
   },
   "monitoredSitesRemoveDialogDescription": {
     "message": "This removes the site from your monitoring list."
+  },
+  "monitoredSitesHostnameLockedHint": {
+    "message": "The domain cannot be changed."
+  },
+  "monitoredSitesSearchPlaceholder": {
+    "message": "Search site..."
+  },
+  "monitoredSitesSearchLabel": {
+    "message": "Search site"
+  },
+  "monitoredSitesCategoryFilterLabel": {
+    "message": "Filter by category"
+  },
+  "monitoredSitesCategoryFilterOption": {
+    "message": "Category: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesCategoryFilterAll": {
+    "message": "All"
+  },
+  "monitoredSitesNoResults": {
+    "message": "No site matches the search or the filter."
+  },
+  "monitoredSitesRemoveWarningWithHistory": {
+    "message": "The usage history and the daily limits of this site will also be deleted. This cannot be undone."
+  },
+  "monitoredSitesRemoveWarningKeepingHistory": {
+    "message": "The daily limits of this site will also be deleted. This cannot be undone."
+  },
+  "monitoredSitesKeepHistoryLabel": {
+    "message": "Keep history in reports"
   },
   "settingsCardGeneralTitle": {
     "message": "General"

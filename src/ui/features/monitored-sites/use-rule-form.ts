@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { displayNameOrHostname } from '@/core/monitoring-rules/display-name-fallback';
 import { suggestDisplayName } from '@/core/display-name-suggestion/suggest-display-name';
 import { translate } from '@/platform/translate';
 import type { Category } from '@/schemas/category';
@@ -36,7 +37,7 @@ function toTypedDraft(fields: {
 }) {
   return {
     hostnamePattern: fields.hostnamePattern,
-    displayName: fields.displayName,
+    displayName: displayNameOrHostname(fields.displayName, fields.hostnamePattern),
     enabled: fields.enabled,
     categoryId: fields.categoryChoice === '' ? undefined : fields.categoryChoice,
   };

@@ -1,7 +1,14 @@
 import { translate } from '@/platform/translate';
 import type { Category } from '@/schemas/category';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
-import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/ui/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/ui/components/ui/table';
 import { MonitoredSiteRow } from './MonitoredSiteRow';
 
 interface SitesTableProps {
@@ -37,23 +44,40 @@ function SitesTableHeader() {
   );
 }
 
+function NoMatchingSitesRow() {
+  return (
+    <TableRow className="h-[52px] hover:bg-transparent">
+      <TableCell colSpan={COLUMN_HEADERS.length} className="text-muted-foreground text-center">
+        {translate('monitoredSitesNoResults')}
+      </TableCell>
+    </TableRow>
+  );
+}
+
+function SitesTableBody({ rules, categories, onEdit, onRemove }: SitesTableProps) {
+  return (
+    <TableBody>
+      {rules.length === 0 && <NoMatchingSitesRow />}
+      {rules.map((rule) => (
+        <MonitoredSiteRow
+          key={rule.id}
+          rule={rule}
+          categories={categories}
+          onEdit={onEdit}
+          onRemove={onRemove}
+        />
+      ))}
+    </TableBody>
+  );
+}
+
 /** The monitored sites as a bordered table, one row per rule. */
-export function SitesTable({ rules, categories, onEdit, onRemove }: SitesTableProps) {
+export function SitesTable(props: SitesTableProps) {
   return (
     <div className="overflow-hidden rounded-[10px] border">
       <Table className="table-fixed text-[13px]">
         <SitesTableHeader />
-        <TableBody>
-          {rules.map((rule) => (
-            <MonitoredSiteRow
-              key={rule.id}
-              rule={rule}
-              categories={categories}
-              onEdit={onEdit}
-              onRemove={onRemove}
-            />
-          ))}
-        </TableBody>
+        <SitesTableBody {...props} />
       </Table>
     </div>
   );

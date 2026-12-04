@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/ui/components/ui/dialog';
 import { RuleForm } from './RuleForm';
+import { PROTOTYPE_BUTTON_CLASS_NAME } from './field-classes';
 
 const NEW_RULE_VALUES = { hostnamePattern: '', displayName: '', enabled: true };
 
@@ -28,7 +29,7 @@ function RemoveFromEditDialog({ onRemove }: { onRemove: () => void }) {
     <Button
       type="button"
       variant="ghost"
-      className="text-destructive hover:text-destructive"
+      className={`text-muted-foreground ${PROTOTYPE_BUTTON_CLASS_NAME}`}
       onClick={onRemove}
     >
       {translate('monitoredSitesRemoveSiteButton')}
@@ -79,12 +80,20 @@ function RuleDialogForm({ rule, rules, categories, onClose, onRemove }: RuleDial
       initialValues={rule ?? NEW_RULE_VALUES}
       ignoredRuleId={rule?.id}
       autofillDisplayName={rule === undefined}
+      isHostnameLocked={rule !== undefined}
       {...dialogMessageNames(rule !== undefined)}
       onSubmit={save}
       onCancel={onClose}
       extraAction={rule && <RemoveFromEditDialog onRemove={() => onRemove(rule)} />}
     />
   );
+}
+
+// The read-only domain of the edit dialog must not take the initial focus (the browser would
+// paint its text selected), so the first editable field gets it instead.
+function focusFirstEditableField(event: Event) {
+  event.preventDefault();
+  (event.target as HTMLElement).querySelector<HTMLElement>('input:not([readonly])')?.focus();
 }
 
 /**
@@ -96,7 +105,7 @@ function RuleDialogForm({ rule, rules, categories, onClose, onRemove }: RuleDial
 export function RuleDialog(props: RuleDialogProps) {
   return (
     <Dialog open onOpenChange={(open) => !open && props.onClose()}>
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogContent className="sm:max-w-[480px]" onOpenAutoFocus={focusFirstEditableField}>
         <RuleDialogHeader isEditing={props.rule !== undefined} />
         <RuleDialogForm {...props} />
       </DialogContent>

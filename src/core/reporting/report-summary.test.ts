@@ -35,8 +35,8 @@ describe('summarizeReport', () => {
     const summary = summarizeReport(
       reportWith({
         sites: [
-          { siteKey: 'a', displayName: 'A', totalMilliseconds: 5 },
-          { siteKey: 'b', displayName: 'B', totalMilliseconds: 3 },
+          { siteKey: 'a', displayName: 'A', categoryId: null, totalMilliseconds: 5 },
+          { siteKey: 'b', displayName: 'B', categoryId: null, totalMilliseconds: 3 },
         ],
         categories: [
           { categoryId: 'work', name: 'Work', color: '#111111', totalMilliseconds: 6 },

@@ -59,7 +59,12 @@ describe('range report queries', () => {
 
     expect(report.totalMilliseconds).toBe(2.5 * HOUR);
     expect(report.sites).toEqual([
-      { siteKey: 'rule-facebook', displayName: 'Facebook', totalMilliseconds: 2.5 * HOUR },
+      {
+        siteKey: 'rule-facebook',
+        displayName: 'Facebook',
+        categoryId: null,
+        totalMilliseconds: 2.5 * HOUR,
+      },
     ]);
     expect(report.days.at(-1)).toEqual({ day: '2026-03-15', totalMilliseconds: 1.5 * HOUR });
     expect(report.days.at(-2)).toEqual({ day: '2026-03-14', totalMilliseconds: HOUR });
@@ -184,7 +189,12 @@ describe('range report queries', () => {
     const report = await reportFor({ kind: 'today' }, { database, rules: [] });
 
     expect(report.sites).toEqual([
-      { siteKey: 'm.facebook.com', displayName: 'm.facebook.com', totalMilliseconds: HOUR },
+      {
+        siteKey: 'm.facebook.com',
+        displayName: 'm.facebook.com',
+        categoryId: null,
+        totalMilliseconds: HOUR,
+      },
     ]);
   });
 

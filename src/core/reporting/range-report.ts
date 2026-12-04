@@ -38,6 +38,8 @@ export interface SiteTotal {
   /** Rule id when a rule covers the hostname, the raw hostname otherwise; stable across renames. */
   siteKey: string;
   displayName: string;
+  /** Category the site's rule has right now; null when uncategorized (the UI supplies the label). */
+  categoryId: string | null;
   totalMilliseconds: number;
 }
 
@@ -128,6 +130,7 @@ interface Accumulated {
   dayTotals: Map<string, number>;
   siteTotals: Map<string, number>;
   siteNames: Map<string, string>;
+  siteCategoryIds: Map<string, string | null>;
   categoryTotals: Map<string | null, number>;
   /** Day, then category id (null when uncategorized), then milliseconds. */
   categoryDayTotals: Map<string, Map<string | null, number>>;
@@ -141,6 +144,7 @@ function addSliceToTotals(accumulated: Accumulated, site: SiteIdentity, slice: H
   addMilliseconds(accumulated.siteTotals, site.siteKey, milliseconds);
   addMilliseconds(accumulated.categoryTotals, site.categoryId, milliseconds);
   accumulated.siteNames.set(site.siteKey, site.displayName);
+  accumulated.siteCategoryIds.set(site.siteKey, site.categoryId);
   addCategoryDayMilliseconds(accumulated, site, slice);
 }
 
@@ -178,6 +182,7 @@ function accumulate(input: ReportInput): Accumulated {
     dayTotals,
     siteTotals: new Map(),
     siteNames: new Map(),
+    siteCategoryIds: new Map(),
     categoryTotals: new Map(),
     categoryDayTotals: new Map(),
     optionNames: new Map(),
@@ -239,11 +244,12 @@ function toCategoryDayTotals({ categoryDayTotals }: Accumulated): CategoryDayTot
   );
 }
 
-function toSiteTotals({ siteTotals, siteNames }: Accumulated): SiteTotal[] {
+function toSiteTotals({ siteTotals, siteNames, siteCategoryIds }: Accumulated): SiteTotal[] {
   return [...siteTotals]
     .map(([siteKey, totalMilliseconds]) => ({
       siteKey,
       displayName: siteNames.get(siteKey) ?? siteKey,
+      categoryId: siteCategoryIds.get(siteKey) ?? null,
       totalMilliseconds,
     }))
     .sort(compareSites);

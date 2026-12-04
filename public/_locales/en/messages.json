@@ -879,6 +879,9 @@
   "limitsAllowancePlaceholder": {
     "message": "60"
   },
+  "limitsAllowanceDialogLabel": {
+    "message": "Daily limit (min)"
+  },
   "limitsModeLabel": {
     "message": "Block type"
   },
@@ -888,14 +891,53 @@
   "limitsModeHard": {
     "message": "Hard"
   },
+  "limitsModeDialogLabel": {
+    "message": "Limit type"
+  },
+  "limitsModeSoftDetailed": {
+    "message": "Soft (only warns)"
+  },
+  "limitsModeHardDetailed": {
+    "message": "Hard (blocks the site)"
+  },
   "limitsExtraLabel": {
     "message": "Extra minutes (soft)"
+  },
+  "limitsWarningLabel": {
+    "message": "Minutes of warning before"
+  },
+  "limitsWarningDialogLabel": {
+    "message": "Warn when time left (min)"
+  },
+  "limitsWarningDefault": {
+    "message": "80%"
+  },
+  "limitsApplyToLabel": {
+    "message": "Apply to"
+  },
+  "limitsApplyToSite": {
+    "message": "Specific site"
+  },
+  "limitsApplyToCategory": {
+    "message": "Category"
+  },
+  "limitsSiteLabel": {
+    "message": "Site"
+  },
+  "limitsCategoryLabel": {
+    "message": "Category"
+  },
+  "limitsSitePlaceholder": {
+    "message": "Select a site"
+  },
+  "limitsCategoryPlaceholder": {
+    "message": "Select a category"
   },
   "limitsAddButton": {
     "message": "Add limit"
   },
-  "limitsSaveButton": {
-    "message": "Save"
+  "limitsSaveChangesButton": {
+    "message": "Save changes"
   },
   "limitsCancelButton": {
     "message": "Cancel"
@@ -931,19 +973,19 @@
     }
   },
   "limitsColumnTarget": {
-    "message": "Site or category"
+    "message": "Site / category"
   },
   "limitsColumnAllowance": {
-    "message": "Daily allowance"
+    "message": "Daily limit"
   },
   "limitsColumnMode": {
     "message": "Type"
   },
-  "limitsColumnExtra": {
-    "message": "Extra"
+  "limitsColumnWarning": {
+    "message": "Warn before"
   },
   "limitsColumnUsage": {
-    "message": "Today"
+    "message": "Used today"
   },
   "limitsColumnEnabled": {
     "message": "On"
@@ -955,7 +997,7 @@
     "message": "New limit"
   },
   "limitsNewCardHint": {
-    "message": "Pick a site or category and set the daily time to create the limit."
+    "message": "Pick a site or category and set the daily time to turn on the block."
   },
   "limitsNoTargetsTitle": {
     "message": "Nothing to limit yet"
@@ -973,7 +1015,7 @@
     "message": "New daily limit"
   },
   "limitsNewDialogDescription": {
-    "message": "Set how long you can spend per day."
+    "message": "Set how much time per day you want to spend."
   },
   "limitsEditDialogTitle": {
     "message": "Edit limit"
@@ -982,7 +1024,7 @@
     "message": "Adjust the daily time or the block type."
   },
   "limitsModeHint": {
-    "message": "Soft lets you continue after the limit; hard stops the site for the rest of the day."
+    "message": "Soft only warns; hard blocks when the limit is reached."
   },
   "limitsDeleteDialogTitle": {
     "message": "Remove limit for $NAME$?",
@@ -993,16 +1035,22 @@
     }
   },
   "limitsDeleteDialogDescription": {
-    "message": "Only the limit goes; the site or category stays as it is."
+    "message": "The site is still monitored."
+  },
+  "limitsDeleteDialogDescriptionCategory": {
+    "message": "The category stays as it is."
   },
   "limitsDeleteNotice": {
-    "message": "Without the limit, the time on it is no longer capped."
+    "message": "Without the limit, the site will no longer be blocked when the daily time is reached."
+  },
+  "limitsDeleteNoticeCategory": {
+    "message": "Without the limit, the category will no longer be blocked when the daily time is reached."
   },
   "limitsDeleteConfirm": {
     "message": "Remove limit"
   },
   "limitsUsage": {
-    "message": "$USED$ of $ALLOWED$",
+    "message": "$USED$/$ALLOWED$ min",
     "placeholders": {
       "used": {
         "content": "$1"
@@ -1011,12 +1059,6 @@
         "content": "$2"
       }
     }
-  },
-  "limitsExhaustedMarker": {
-    "message": "Exhausted"
-  },
-  "limitsPausedMarker": {
-    "message": "Paused"
   },
   "limitsTargetMissing": {
     "message": "(removed)"
@@ -1042,6 +1084,22 @@
   },
   "limitsErrorExtraInvalid": {
     "message": "\"$TYPED$\" is not valid for the extra minutes. Enter a whole number of minutes from 1 to 120.",
+    "placeholders": {
+      "typed": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsErrorWarningInvalid": {
+    "message": "\"$TYPED$\" is not valid for the warning. Enter a whole number of minutes from 1 to 1440, or leave it blank to warn at 80%.",
+    "placeholders": {
+      "typed": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsErrorWarningTooLarge": {
+    "message": "A warning of $TYPED$ min must be below the daily limit. Enter fewer minutes.",
     "placeholders": {
       "typed": {
         "content": "$1"

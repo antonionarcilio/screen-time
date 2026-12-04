@@ -8,6 +8,8 @@ export interface EnforceableLimit {
   target: LimitTargetReference;
   allowanceMinutes: number;
   enabled: boolean;
+  /** Warn at this many minutes left; absent keeps the default share of the allowance. */
+  warningMinutes?: number;
 }
 
 export interface EnforceableRule extends HostnameRule {

@@ -27,6 +27,7 @@ function warningInputOf(standing: LimitStanding): WarningInput {
     usageMilliseconds: standing.usageMilliseconds,
     allowanceMilliseconds: effectiveAllowanceMilliseconds(standing),
     enabled: standing.limit.enabled,
+    warningMinutes: standing.limit.warningMinutes,
   };
 }
 
@@ -45,7 +46,7 @@ function earliestWarningStart(standings: readonly LimitStanding[], now: number):
 
 /**
  * When the badge next has to change on its own while the user stays on the site: the moment the
- * 80% mark is crossed, or midnight when a warning is showing (usage restarts from zero). Null when
+ * warning mark (80% or the chosen minutes left) is crossed, or midnight when a warning is showing (usage restarts from zero). Null when
  * nothing will change. The alarm only fires slightly late (about 30 seconds), never early.
  */
 function nextBadgeChange(

@@ -14,7 +14,7 @@ describe('backup export document', () => {
 
     const document = await buildBackupDocument(database);
 
-    expect(document.formatVersion).toBe(3);
+    expect(document.formatVersion).toBe(4);
     expect(document.monitoringRules).toHaveLength(1);
     expect(document.categories).toHaveLength(1);
     expect(document.settings).toMatchObject({ idleThresholdSeconds: 300, theme: 'dark' });
@@ -36,7 +36,7 @@ describe('backup export document', () => {
     const document = await buildBackupDocument(createMemoryScreenTimeDatabase());
 
     expect(document).toMatchObject({
-      formatVersion: 3,
+      formatVersion: 4,
       excludedHostnames: [],
       observed: [],
       limits: [],

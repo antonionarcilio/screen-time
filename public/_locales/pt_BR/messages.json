@@ -879,6 +879,9 @@
   "limitsAllowancePlaceholder": {
     "message": "60"
   },
+  "limitsAllowanceDialogLabel": {
+    "message": "Limite diário (min)"
+  },
   "limitsModeLabel": {
     "message": "Tipo de bloqueio"
   },
@@ -888,14 +891,53 @@
   "limitsModeHard": {
     "message": "Rígido"
   },
+  "limitsModeDialogLabel": {
+    "message": "Tipo de limite"
+  },
+  "limitsModeSoftDetailed": {
+    "message": "Flexível (apenas avisa)"
+  },
+  "limitsModeHardDetailed": {
+    "message": "Rígido (bloqueia o site)"
+  },
   "limitsExtraLabel": {
     "message": "Minutos extras (flexível)"
+  },
+  "limitsWarningLabel": {
+    "message": "Minutos de aviso antes"
+  },
+  "limitsWarningDialogLabel": {
+    "message": "Avisar quando faltar (min)"
+  },
+  "limitsWarningDefault": {
+    "message": "80%"
+  },
+  "limitsApplyToLabel": {
+    "message": "Aplicar a"
+  },
+  "limitsApplyToSite": {
+    "message": "Site específico"
+  },
+  "limitsApplyToCategory": {
+    "message": "Categoria"
+  },
+  "limitsSiteLabel": {
+    "message": "Site"
+  },
+  "limitsCategoryLabel": {
+    "message": "Categoria"
+  },
+  "limitsSitePlaceholder": {
+    "message": "Selecione um site"
+  },
+  "limitsCategoryPlaceholder": {
+    "message": "Selecione uma categoria"
   },
   "limitsAddButton": {
     "message": "Adicionar limite"
   },
-  "limitsSaveButton": {
-    "message": "Salvar"
+  "limitsSaveChangesButton": {
+    "message": "Salvar alterações"
   },
   "limitsCancelButton": {
     "message": "Cancelar"
@@ -931,19 +973,19 @@
     }
   },
   "limitsColumnTarget": {
-    "message": "Site ou categoria"
+    "message": "Site / categoria"
   },
   "limitsColumnAllowance": {
-    "message": "Tempo diário"
+    "message": "Limite diário"
   },
   "limitsColumnMode": {
     "message": "Tipo"
   },
-  "limitsColumnExtra": {
-    "message": "Extra"
+  "limitsColumnWarning": {
+    "message": "Aviso antes"
   },
   "limitsColumnUsage": {
-    "message": "Hoje"
+    "message": "Uso hoje"
   },
   "limitsColumnEnabled": {
     "message": "Ativo"
@@ -955,7 +997,7 @@
     "message": "Novo limite"
   },
   "limitsNewCardHint": {
-    "message": "Escolha um site ou categoria e defina o tempo diário para criar o limite."
+    "message": "Escolha um site ou categoria e defina o tempo diário para ativar o bloqueio."
   },
   "limitsNoTargetsTitle": {
     "message": "Nada para limitar ainda"
@@ -973,7 +1015,7 @@
     "message": "Novo limite diário"
   },
   "limitsNewDialogDescription": {
-    "message": "Defina quanto tempo por dia você pode gastar."
+    "message": "Defina quanto tempo por dia você quer gastar."
   },
   "limitsEditDialogTitle": {
     "message": "Editar limite"
@@ -982,7 +1024,7 @@
     "message": "Ajuste o tempo diário ou o tipo de bloqueio."
   },
   "limitsModeHint": {
-    "message": "Flexível permite continuar após o limite; rígido bloqueia o site pelo resto do dia."
+    "message": "Flexível apenas avisa; rígido bloqueia ao atingir o limite."
   },
   "limitsDeleteDialogTitle": {
     "message": "Remover limite de $NAME$?",
@@ -993,16 +1035,22 @@
     }
   },
   "limitsDeleteDialogDescription": {
-    "message": "Só o limite é removido; o site ou a categoria continua como está."
+    "message": "O site continua sendo monitorado."
+  },
+  "limitsDeleteDialogDescriptionCategory": {
+    "message": "A categoria continua existindo."
   },
   "limitsDeleteNotice": {
-    "message": "Sem o limite, o tempo nele deixa de ter teto."
+    "message": "Sem o limite, o site não será mais bloqueado ao atingir o tempo diário."
+  },
+  "limitsDeleteNoticeCategory": {
+    "message": "Sem o limite, a categoria não será mais bloqueada ao atingir o tempo diário."
   },
   "limitsDeleteConfirm": {
     "message": "Remover limite"
   },
   "limitsUsage": {
-    "message": "$USED$ de $ALLOWED$",
+    "message": "$USED$/$ALLOWED$ min",
     "placeholders": {
       "used": {
         "content": "$1"
@@ -1011,12 +1059,6 @@
         "content": "$2"
       }
     }
-  },
-  "limitsExhaustedMarker": {
-    "message": "Esgotado"
-  },
-  "limitsPausedMarker": {
-    "message": "Pausado"
   },
   "limitsTargetMissing": {
     "message": "(removido)"
@@ -1042,6 +1084,22 @@
   },
   "limitsErrorExtraInvalid": {
     "message": "\"$TYPED$\" não é válido para os minutos extras. Informe um número inteiro de minutos de 1 a 120.",
+    "placeholders": {
+      "typed": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsErrorWarningInvalid": {
+    "message": "\"$TYPED$\" não é válido para o aviso. Informe um número inteiro de minutos de 1 a 1440, ou deixe em branco para avisar aos 80%.",
+    "placeholders": {
+      "typed": {
+        "content": "$1"
+      }
+    }
+  },
+  "limitsErrorWarningTooLarge": {
+    "message": "O aviso de $TYPED$ min precisa ser menor que o tempo diário. Informe menos minutos.",
     "placeholders": {
       "typed": {
         "content": "$1"

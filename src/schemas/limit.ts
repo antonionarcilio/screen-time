@@ -6,9 +6,13 @@ export const MAXIMUM_ALLOWANCE_MINUTES = 1440;
 export const MINIMUM_EXTRA_MINUTES = 1;
 export const MAXIMUM_EXTRA_MINUTES = 120;
 export const DEFAULT_EXTRA_MINUTES = 5;
+export const MINIMUM_WARNING_MINUTES = 1;
+export const MAXIMUM_WARNING_MINUTES = 1440;
+export const DEFAULT_WARNING_MINUTES = 5;
 
 const ALLOWANCE_SHAPE = `a whole number of minutes from ${MINIMUM_ALLOWANCE_MINUTES} to ${MAXIMUM_ALLOWANCE_MINUTES}`;
 const EXTRA_SHAPE = `a whole number of minutes from ${MINIMUM_EXTRA_MINUTES} to ${MAXIMUM_EXTRA_MINUTES}`;
+const WARNING_SHAPE = `a whole number of minutes from ${MINIMUM_WARNING_MINUTES} to ${MAXIMUM_WARNING_MINUTES}`;
 const TARGET_ID_SHAPE = 'a non-empty string with the id of a monitoring rule or a category';
 
 function wholeMinutes(label: string, shape: string, minimum: number, maximum: number) {
@@ -30,6 +34,13 @@ export const extraMinutesSchema = wholeMinutes(
   MAXIMUM_EXTRA_MINUTES,
 );
 
+export const warningMinutesSchema = wholeMinutes(
+  'warning minutes',
+  WARNING_SHAPE,
+  MINIMUM_WARNING_MINUTES,
+  MAXIMUM_WARNING_MINUTES,
+);
+
 export const limitTargetSchema = z.object({
   kind: z.enum(['rule', 'category'], {
     error: shapeError('limit target kind', '"rule" or "category"'),
@@ -48,6 +59,9 @@ export const limitDraftSchema = z.object({
   // Only a soft block offers extra minutes, but a hard limit keeps the value so switching mode
   // back does not lose what the user chose.
   extraMinutes: extraMinutesSchema.default(DEFAULT_EXTRA_MINUTES),
+  // Warn when this many minutes are left. Absent keeps the default 80% share of the allowance, so
+  // limits stored before the setting existed behave as they always did.
+  warningMinutes: warningMinutesSchema.optional(),
   enabled: z.boolean({ error: shapeError('enabled flag', 'true or false') }),
 });
 

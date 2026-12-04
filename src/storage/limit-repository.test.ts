@@ -61,6 +61,20 @@ describe('limit repository', () => {
     );
   });
 
+  it('keeps the warning minutes when given and leaves them out otherwise', async () => {
+    const { limit: warned } = await addSiteLimit({ warningMinutes: 10 });
+    expect(warned.warningMinutes).toBe(10);
+    const category = await addCategory({ name: 'Social', color: '#4f46e5' });
+    const plain = await addLimit({ target: { kind: 'category', id: category.id }, ...settings });
+    expect('warningMinutes' in plain).toBe(false);
+  });
+
+  it.each([0, 1441, 2.5])('rejects %j warning minutes naming the value', async (warningMinutes) => {
+    await expect(addSiteLimit({ warningMinutes })).rejects.toThrow(
+      `Invalid warning minutes: got ${warningMinutes}, expected a whole number of minutes from 1 to 1440`,
+    );
+  });
+
   it('rejects an unknown mode naming the value', async () => {
     await expect(addSiteLimit({ mode: 'medium' })).rejects.toThrow(
       'Invalid limit mode: got "medium", expected "soft" or "hard"',

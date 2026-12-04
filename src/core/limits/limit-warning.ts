@@ -7,7 +7,14 @@ export interface WarningInput {
   /** Effective allowance: the base allowance plus any extra minutes granted today. */
   allowanceMilliseconds: number;
   enabled: boolean;
+  /**
+   * Warn once this many minutes are left. Absent: warn at the default share of the allowance
+   * (limits stored before the setting existed keep behaving that way).
+   */
+  warningMinutes?: number;
 }
+
+const MILLISECONDS_PER_MINUTE = 60_000;
 
 /** A limit that is close to running out: how much of the allowance is used, as a whole percent. */
 export interface LimitWarning {
@@ -20,12 +27,22 @@ function thresholdPercent(threshold: number): number {
   return Math.round(threshold * 100);
 }
 
+// The usage at which the warning starts; never negative, so minutes beyond the allowance warn at once.
+function warningUsage(input: WarningInput, threshold: number): number {
+  if (input.warningMinutes !== undefined) {
+    const left = input.warningMinutes * MILLISECONDS_PER_MINUTE;
+    return Math.max(0, input.allowanceMilliseconds - left);
+  }
+  return Math.ceil((input.allowanceMilliseconds * thresholdPercent(threshold)) / 100);
+}
+
 function isUsable(input: WarningInput): boolean {
   return input.enabled && input.allowanceMilliseconds > 0 && input.usageMilliseconds >= 0;
 }
 
 /**
- * The warning a limit deserves right now: at or above the threshold of its effective allowance and
+ * The warning a limit deserves right now: at or above the threshold (the default share of its
+ * effective allowance, or the chosen minutes left) and
  * not yet exhausted. A paused limit, an exhausted one (the block takes over) and one below the
  * threshold have none. Never reads the clock or any browser API.
  *
@@ -38,7 +55,7 @@ export function limitWarning(
   if (!isUsable(input)) return null;
   const { usageMilliseconds, allowanceMilliseconds } = input;
   if (usageMilliseconds >= allowanceMilliseconds) return null;
-  if (usageMilliseconds * 100 < allowanceMilliseconds * thresholdPercent(threshold)) return null;
+  if (usageMilliseconds < warningUsage(input, threshold)) return null;
   return { percentUsed: Math.floor((usageMilliseconds * 100) / allowanceMilliseconds) };
 }
 
@@ -55,8 +72,7 @@ export function warningStartsAt(
   threshold = WARNING_THRESHOLD,
 ): number | null {
   if (!isUsable(input)) return null;
-  const percent = thresholdPercent(threshold);
-  const thresholdUsage = Math.ceil((input.allowanceMilliseconds * percent) / 100);
+  const thresholdUsage = warningUsage(input, threshold);
   if (input.usageMilliseconds >= thresholdUsage) return null;
   return now + (thresholdUsage - input.usageMilliseconds);
 }

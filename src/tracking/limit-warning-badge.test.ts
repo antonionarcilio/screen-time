@@ -86,6 +86,28 @@ describe('the warning at 80% on the extension icon', () => {
     expect(world.browser.badgeColor()).toBe(WARNING_BADGE_COLOR);
   });
 
+  it('follows the chosen warning minutes instead of 80%', async () => {
+    const world = await createTrackingWorld();
+    await addSiteLimit('facebook.com', { allowanceMinutes: 10, warningMinutes: 4 });
+    await useMinutesOnFacebook(world, 7);
+
+    await focusOnTab(world, FACEBOOK);
+
+    await expectBadge(world, '70%');
+  });
+
+  it('schedules the badge for the moment the chosen minutes are left', async () => {
+    const world = await createTrackingWorld();
+    await addSiteLimit('facebook.com', { allowanceMinutes: 10, warningMinutes: 2 });
+
+    await focusOnTab(world, FACEBOOK);
+
+    await vi.waitFor(async () =>
+      expect(await scheduledWarningAlarmTime()).toBe(START + 8 * MINUTE),
+    );
+    expect(world.browser.badgeText()).toBe('');
+  });
+
   it('is backed up by the heartbeat when the alarm never fires', async () => {
     const world = await createTrackingWorld();
     await addSiteLimit('facebook.com', { allowanceMinutes: 10 });

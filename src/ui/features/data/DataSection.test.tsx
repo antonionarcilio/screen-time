@@ -60,7 +60,7 @@ describe('DataSection export', () => {
     );
     const blob = createObjectUrl.mock.calls[0]![0];
     const exported = JSON.parse(await blob.text());
-    expect(exported.formatVersion).toBe(3);
+    expect(exported.formatVersion).toBe(4);
     expect(exported.excludedHostnames).toEqual([]);
     expect(exported.observed).toEqual([]);
     expect(exported.limits).toEqual([]);
@@ -293,7 +293,7 @@ describe('DataSection import of exclusions and observed totals', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'got 99, expected an integer from 0 to 23',
     );
-    await chooseBackup(user, text.replace('"formatVersion": 3', '"formatVersion": 9'));
+    await chooseBackup(user, text.replace('"formatVersion": 4', '"formatVersion": 9'));
     await screen.findByText(/got 9, expected one of the supported version numbers 1, 2, 3/);
 
     expect(await database.observedBuckets.count()).toBe(3);
@@ -397,7 +397,7 @@ describe('DataSection backup with limits', () => {
     await screen.findByRole('status');
 
     const exported = JSON.parse(await createObjectUrl.mock.calls[0]![0].text());
-    expect(exported.formatVersion).toBe(3);
+    expect(exported.formatVersion).toBe(4);
     expect(exported.excludedHostnames).toEqual([]);
     expect(exported.observed).toEqual([]);
     expect(exported.limits).toHaveLength(1);

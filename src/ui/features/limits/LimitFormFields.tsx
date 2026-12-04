@@ -1,12 +1,16 @@
 import { translate } from '@/platform/translate';
-import type { LimitMode } from '@/schemas/limit';
-import { FormField, type FormFieldControlProps } from '@/ui/components/FormField';
-import { Input } from '@/ui/components/ui/input';
-import { NativeSelect } from '@/ui/components/ui/native-select';
+import {
+  AllowanceField,
+  ExtraField,
+  ModeField,
+  TargetKindField,
+  WarningField,
+  type FieldStyle,
+  type LimitFormState,
+} from './LimitFieldParts';
+import { DIALOG_COPY, INLINE_COPY } from './limit-form-copy';
 import { LimitTargetField } from './LimitTargetField';
-import type { LimitFormOptions, useLimitForm } from './use-limit-form';
-
-type LimitFormState = ReturnType<typeof useLimitForm>;
+import type { LimitFormOptions } from './use-limit-form';
 
 export interface LimitFormFieldsProps extends Pick<LimitFormOptions, 'rules' | 'categories'> {
   form: LimitFormState;
@@ -16,88 +20,9 @@ export interface LimitFormFieldsProps extends Pick<LimitFormOptions, 'rules' | '
   targetLocked: boolean;
 }
 
-interface FieldStyle {
-  className?: string;
-  labelClassName?: string;
-}
-
 // The inline card is compact and muted; the dialogs use roomier, stronger labels.
 const INLINE_LABEL = 'text-muted-foreground font-normal';
 const DIALOG_LABEL = 'font-medium';
-
-interface MinutesFieldProps {
-  label: string;
-  placeholder: string;
-  value: string;
-  error?: string;
-  onChange: (value: string) => void;
-  style: FieldStyle;
-}
-
-function MinutesInput(props: MinutesFieldProps & { control: FormFieldControlProps }) {
-  return (
-    <Input
-      {...props.control}
-      className="text-[13px] md:text-[13px]"
-      placeholder={props.placeholder}
-      value={props.value}
-      onChange={(event) => props.onChange(event.target.value)}
-    />
-  );
-}
-
-function MinutesField(props: MinutesFieldProps) {
-  return (
-    <FormField label={props.label} error={props.error} {...props.style}>
-      {(control) => <MinutesInput {...props} control={control} />}
-    </FormField>
-  );
-}
-
-function ModeField(props: { form: LimitFormState; hint?: string; style: FieldStyle }) {
-  const { form } = props;
-  return (
-    <FormField label={translate('limitsModeLabel')} hint={props.hint} {...props.style}>
-      {(control) => (
-        <NativeSelect
-          {...control}
-          className="w-full text-[13px]"
-          value={form.mode}
-          onChange={(event) => form.setMode(event.target.value as LimitMode)}
-        >
-          <option value="soft">{translate('limitsModeSoft')}</option>
-          <option value="hard">{translate('limitsModeHard')}</option>
-        </NativeSelect>
-      )}
-    </FormField>
-  );
-}
-
-function AllowanceField({ form, style }: { form: LimitFormState; style: FieldStyle }) {
-  return (
-    <MinutesField
-      label={translate('limitsAllowanceLabel')}
-      placeholder={translate('limitsAllowancePlaceholder')}
-      value={form.allowanceText}
-      error={form.errors.allowance}
-      onChange={form.setAllowanceText}
-      style={style}
-    />
-  );
-}
-
-function ExtraField({ form, style }: { form: LimitFormState; style: FieldStyle }) {
-  return (
-    <MinutesField
-      label={translate('limitsExtraLabel')}
-      placeholder=""
-      value={form.extraText}
-      error={form.errors.extra}
-      onChange={form.setExtraText}
-      style={style}
-    />
-  );
-}
 
 function TargetChoice(props: LimitFormFieldsProps & { style: FieldStyle }) {
   const { form } = props;
@@ -105,6 +30,7 @@ function TargetChoice(props: LimitFormFieldsProps & { style: FieldStyle }) {
     <LimitTargetField
       rules={props.rules}
       categories={props.categories}
+      kind={props.layout === 'dialog' ? form.targetKind : undefined}
       value={form.targetChoice}
       errorMessage={form.errors.target}
       locked={props.targetLocked}
@@ -115,34 +41,40 @@ function TargetChoice(props: LimitFormFieldsProps & { style: FieldStyle }) {
 }
 
 function InlineFields(props: LimitFormFieldsProps) {
-  const label = INLINE_LABEL;
-  const fieldStyle = (width: string) => ({ className: width, labelClassName: label });
+  const { form } = props;
+  const fieldStyle = (width: string) => ({ className: width, labelClassName: INLINE_LABEL });
+  const copy = INLINE_COPY;
   return (
     <>
       <TargetChoice {...props} style={fieldStyle('w-full sm:w-[260px]')} />
-      <AllowanceField form={props.form} style={fieldStyle('w-full sm:w-[140px]')} />
-      <ModeField form={props.form} style={fieldStyle('w-full sm:w-[150px]')} />
-      <ExtraField form={props.form} style={fieldStyle('w-full sm:w-[150px]')} />
+      <AllowanceField form={form} copy={copy} style={fieldStyle('w-full sm:w-[140px]')} />
+      <ModeField form={form} copy={copy} style={fieldStyle('w-full sm:w-[150px]')} />
+      <WarningField form={form} copy={copy} style={fieldStyle('w-full sm:w-[150px]')} />
     </>
   );
 }
 
+// The prototype's dialogs have no extra-minutes field, so creating a limit keeps the default and
+// only editing a soft limit (the target is locked then) offers to change it.
 function DialogFields(props: LimitFormFieldsProps) {
+  const { form } = props;
   const label = { labelClassName: DIALOG_LABEL };
   const half = { ...label, className: 'flex-1' };
   return (
     <>
+      <TargetKindField form={form} style={label} locked={props.targetLocked} />
       <TargetChoice {...props} style={label} />
       <div className="flex gap-3">
-        <AllowanceField form={props.form} style={half} />
-        <ExtraField form={props.form} style={half} />
+        <AllowanceField form={form} copy={DIALOG_COPY} style={half} />
+        <WarningField form={form} copy={DIALOG_COPY} style={half} />
       </div>
-      <ModeField form={props.form} hint={translate('limitsModeHint')} style={label} />
+      <ModeField form={form} copy={DIALOG_COPY} hint={translate('limitsModeHint')} style={label} />
+      {props.targetLocked && form.mode === 'soft' && <ExtraField form={form} style={label} />}
     </>
   );
 }
 
-/** The four inputs of a limit (target, allowance, mode, extra minutes) in the card or dialog look. */
+/** The inputs of a limit (target, allowance, warning minutes, mode) in the card or dialog look. */
 export function LimitFormFields(props: LimitFormFieldsProps) {
   if (props.layout === 'inline') return <InlineFields {...props} />;
   return <DialogFields {...props} />;

@@ -17,6 +17,7 @@ export interface ActiveSiteLimitSource {
   allowanceMinutes: number;
   mode: 'soft' | 'hard';
   extraMinutes: number;
+  warningMinutes?: number;
   enabled: boolean;
 }
 
@@ -89,6 +90,7 @@ function stateOf(standing: LimitStanding): ActiveSiteLimitState {
     usageMilliseconds: standing.usageMilliseconds,
     allowanceMilliseconds,
     enabled: standing.limit.enabled,
+    warningMinutes: standing.limit.warningMinutes,
   });
   return warning === null ? 'ok' : 'near';
 }

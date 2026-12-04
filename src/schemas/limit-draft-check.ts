@@ -1,6 +1,7 @@
 import {
   allowanceMinutesSchema,
   extraMinutesSchema,
+  warningMinutesSchema,
   limitDraftSchema,
   limitTargetKey,
   type Limit,
@@ -15,6 +16,8 @@ export interface TypedLimit {
   allowanceText: string;
   mode: LimitMode;
   extraText: string;
+  /** Blank means no warning minutes: the default share of the allowance applies. */
+  warningText: string;
   enabled: boolean;
 }
 
@@ -22,6 +25,7 @@ export interface LimitDraftProblems {
   target?: 'missing' | 'duplicate';
   allowance?: 'invalid';
   extra?: 'invalid';
+  warning?: 'invalid' | 'not-below-allowance';
 }
 
 export type LimitDraftCheck =
@@ -49,6 +53,20 @@ function findTargetProblem(
   return taken ? 'duplicate' : undefined;
 }
 
+// Spread into the draft so a blank field leaves the key out instead of storing undefined.
+function warningField(typed: TypedLimit): { warningMinutes?: number | string } {
+  if (typed.warningText.trim() === '') return {};
+  return { warningMinutes: parseTypedMinutes(typed.warningText) };
+}
+
+function findWarningProblem(typed: TypedLimit): LimitDraftProblems['warning'] {
+  if (typed.warningText.trim() === '') return undefined;
+  const parsed = warningMinutesSchema.safeParse(parseTypedMinutes(typed.warningText));
+  if (!parsed.success) return 'invalid';
+  const allowance = allowanceMinutesSchema.safeParse(parseTypedMinutes(typed.allowanceText));
+  return allowance.success && parsed.data >= allowance.data ? 'not-below-allowance' : undefined;
+}
+
 function findProblems(
   typed: TypedLimit,
   limits: readonly Limit[],
@@ -63,6 +81,8 @@ function findProblems(
   if (!extraMinutesSchema.safeParse(parseTypedMinutes(typed.extraText)).success) {
     problems.extra = 'invalid';
   }
+  const warningProblem = findWarningProblem(typed);
+  if (warningProblem) problems.warning = warningProblem;
   return problems;
 }
 
@@ -84,6 +104,7 @@ export function checkLimitDraft(
     allowanceMinutes: parseTypedMinutes(typed.allowanceText),
     mode: typed.mode,
     extraMinutes: parseTypedMinutes(typed.extraText),
+    ...warningField(typed),
     enabled: typed.enabled,
   });
   return { success: true, draft };

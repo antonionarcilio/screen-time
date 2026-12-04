@@ -18,6 +18,7 @@ describe('buildSiteNamesBlock', () => {
     const sites = Array.from({ length: 7 }, (_, index) => ({
       siteKey: `site-${index}`,
       displayName: `Site ${index}`,
+      categoryId: null,
       totalMilliseconds: (7 - index) * 60_000,
     }));
     const block = build({ ...dataset, report: { ...dataset.report, sites } });

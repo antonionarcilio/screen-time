@@ -76,6 +76,11 @@
   --heat-4: #6fbe98;
   --heat-5: #4fa67e;
   --heat-6: #2e7d5b;
+  --chart-ordinal-1: #91d6b3;
+  --chart-ordinal-2: #2e7d5b;
+  --chart-ordinal-3: #0f5132;
+  --chart-neutral: #a6ada9;
+  --foreground-inverse: #f5faf5;
 }
 
 .dark {
@@ -137,6 +142,11 @@
   --heat-4: #2e7d5b;
   --heat-5: #4fa67e;
   --heat-6: #6fbe98;
+  --chart-ordinal-1: #16724e;
+  --chart-ordinal-2: #6fbe98;
+  --chart-ordinal-3: #a7e3c1;
+  --chart-neutral: #737975;
+  --foreground-inverse: #012919;
 }
 
 @theme inline {
@@ -199,6 +209,11 @@
   --color-heat-4: var(--heat-4);
   --color-heat-5: var(--heat-5);
   --color-heat-6: var(--heat-6);
+  --color-chart-ordinal-1: var(--chart-ordinal-1);
+  --color-chart-ordinal-2: var(--chart-ordinal-2);
+  --color-chart-ordinal-3: var(--chart-ordinal-3);
+  --color-chart-neutral: var(--chart-neutral);
+  --color-foreground-inverse: var(--foreground-inverse);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);

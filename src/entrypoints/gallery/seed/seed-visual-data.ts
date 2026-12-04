@@ -1,7 +1,9 @@
 import { importBackup, parseBackupText } from '@/storage/backup-import';
 import { BACKUP_FORMAT_VERSION } from '@/schemas/backup-document';
 import { openScreenTimeDatabase } from '@/storage/database';
+import { recordLimitOverride } from '@/storage/limit-override-repository';
 import { SEEDING_CODE_MARKER } from '@/testing/gallery-leak-check';
+import { INSTAGRAM_LIMIT_ID } from './visual-ids';
 import { buildVisualConfiguration } from './visual-configuration';
 import { buildVisualIntervals, buildVisualObservedBuckets } from './visual-recorded-time';
 
@@ -15,6 +17,16 @@ export function buildVisualBackupText(): string {
   });
 }
 
+/** Earlier days on which the Instagram limit was exceeded and extra minutes were taken. */
+const VISUAL_EXTRA_MINUTE_DAYS = ['2026-03-06', '2026-03-08', '2026-03-09'];
+
+/** Records the extra-minute decisions through the real repository, oldest day first. */
+async function seedVisualOverrides(): Promise<void> {
+  for (const day of VISUAL_EXTRA_MINUTE_DAYS) {
+    await recordLimitOverride({ limitId: INSTAGRAM_LIMIT_ID, day, kind: 'extra-minutes' });
+  }
+}
+
 /**
  * Replaces every stored datum with the realistic visual seed, through the real backup import path
  * (`parseBackupText` then `importBackup`). Called from the gallery page only, never from the product.
@@ -25,5 +37,6 @@ export function buildVisualBackupText(): string {
  */
 export async function seedVisualData(): Promise<void> {
   await importBackup(openScreenTimeDatabase(), parseBackupText(buildVisualBackupText()));
+  await seedVisualOverrides();
   document.documentElement.dataset.visualSeed = SEEDING_CODE_MARKER;
 }

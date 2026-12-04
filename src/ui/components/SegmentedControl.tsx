@@ -13,9 +13,11 @@ interface SegmentedControlProps {
   label: string;
 }
 
-const SEGMENT_BASE = 'rounded-sm border px-3 py-1.5 text-[13px] leading-4 transition-colors';
-const SEGMENT_CHOSEN = 'bg-background text-foreground border-border font-medium';
-const SEGMENT_IDLE = 'text-muted-foreground hover:text-foreground border-transparent';
+// The chosen segment's outline is an inset ring, not a border: it adds no pixels, so the segment
+// stays 27px tall (15px of text and 6px of padding on each side) as in the prototype.
+const SEGMENT_BASE = 'rounded-sm px-3 py-1.5 text-xs leading-[15px] transition-colors';
+const SEGMENT_CHOSEN = 'bg-background text-foreground font-medium ring-1 ring-border ring-inset';
+const SEGMENT_IDLE = 'text-muted-foreground hover:text-foreground';
 
 function Segment(props: {
   option: SegmentedOption;

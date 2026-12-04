@@ -33,7 +33,15 @@ export function compareWithYesterday(
   return { direction: difference > 0 ? 'up' : 'down', percent };
 }
 
-function yesterdayWindow(input: YesterdayWindowInput): { start: number; end: number } {
+/**
+ * Yesterday from midnight up to the same time of day as `now`, the span today is compared against.
+ *
+ * @example yesterdayWindow({ intervals: [], now, timeZone: 'UTC' }) // { start: <yesterday 00:00>, end: <yesterday, same time> }
+ */
+export function yesterdayWindow(input: Pick<YesterdayWindowInput, 'now' | 'timeZone'>): {
+  start: number;
+  end: number;
+} {
   const today = limitDayBounds(input.now, input.timeZone);
   const start = startOfLocalDay(addDays(localDayOf(input.now, input.timeZone), -1), input.timeZone);
   // WHY the same elapsed time: today is still running, so comparing it with all of yesterday

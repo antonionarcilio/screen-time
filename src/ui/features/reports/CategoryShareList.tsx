@@ -1,4 +1,4 @@
-import { formatClockDuration } from '@/core/reporting/format-duration';
+import { translateReportDuration } from '@/ui/lib/translate-duration';
 import type { ShareSlice } from './share-slices';
 import { ClearSelectionButton } from './ClearSelectionButton';
 import { ColorSwatch } from './ColorSwatch';
@@ -15,7 +15,7 @@ const sharePercent = (slice: ShareSlice, total: number) =>
 
 function ShareBar(props: { slice: ShareSlice; percent: number }) {
   return (
-    <span aria-hidden="true" className="bg-border block h-1.5 w-full overflow-hidden rounded-full">
+    <span aria-hidden="true" className="bg-muted block h-1.5 w-full overflow-hidden rounded-full">
       <span
         className="block h-full rounded-full"
         style={{ width: `${props.percent}%`, backgroundColor: props.slice.color }}
@@ -25,14 +25,16 @@ function ShareBar(props: { slice: ShareSlice; percent: number }) {
 }
 
 const ROW_LAYOUT =
-  'hover:bg-muted grid w-full grid-cols-[auto_1fr_auto_2.5rem] items-center gap-x-2.5 gap-y-1.5 rounded-sm px-1 py-1.5 text-left text-[13px]';
+  'hover:bg-muted grid w-full grid-cols-[auto_1fr_auto_2rem] items-center gap-x-2 gap-y-2 rounded-sm px-1 py-1.5 text-left text-xs';
 
 function RowContents(props: { slice: ShareSlice; percent: number }) {
   return (
     <>
       <ColorSwatch color={props.slice.color} />
-      <span className="truncate">{props.slice.label}</span>
-      <span className="tabular-nums">{formatClockDuration(props.slice.totalMilliseconds)}</span>
+      <span className="truncate font-medium">{props.slice.label}</span>
+      <span className="font-semibold tabular-nums">
+        {translateReportDuration(props.slice.totalMilliseconds)}
+      </span>
       <span className="text-muted-foreground text-right tabular-nums">{props.percent}%</span>
       <span className="col-start-2 col-end-5">
         <ShareBar slice={props.slice} percent={props.percent} />

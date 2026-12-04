@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { SectionHeaderSlotContext } from '@/ui/components/SectionHeaderActions';
+import { SectionNavigationContext } from '@/ui/components/SectionNavigation';
 import { ErrorBoundary } from '@/ui/ErrorBoundary';
 import { SidebarInset, SidebarProvider, useSidebar } from '@/ui/components/ui/sidebar';
 import { Toaster } from '@/ui/components/ui/sonner';
@@ -44,11 +45,13 @@ function SectionTabs({ database }: { database?: ScreenTimeDatabase }) {
     // `contents` keeps the sidebar and the inset as direct layout children of the provider.
     <Tabs value={activeTab} onValueChange={selectTab} orientation="vertical" className="contents">
       <OptionsPageSidebar activeTab={activeTab} />
-      <SidebarInset className="min-h-0 min-w-0 overflow-hidden">
-        {SECTION_TABS.map((tab) => (
-          <SectionPanel key={tab.value} tab={tab} database={database} />
-        ))}
-      </SidebarInset>
+      <SectionNavigationContext.Provider value={selectTab}>
+        <SidebarInset className="min-h-0 min-w-0 overflow-hidden">
+          {SECTION_TABS.map((tab) => (
+            <SectionPanel key={tab.value} tab={tab} database={database} />
+          ))}
+        </SidebarInset>
+      </SectionNavigationContext.Provider>
     </Tabs>
   );
 }

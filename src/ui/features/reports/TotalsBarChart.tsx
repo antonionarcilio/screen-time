@@ -1,5 +1,5 @@
-import { formatClockDuration } from '@/core/reporting/format-duration';
 import { translate } from '@/platform/translate';
+import { translateReportDuration } from '@/ui/lib/translate-duration';
 import {
   Table,
   TableBody,
@@ -13,6 +13,8 @@ import { isDimmed, type SelectionProps } from './use-toggle-selection';
 export interface TotalsRow {
   key: string;
   label: string;
+  /** Second line under the name, e.g. the site's category. */
+  caption?: string;
   /** Any CSS color, including `var(--chart-1)`. */
   color: string;
   totalMilliseconds: number;
@@ -23,6 +25,8 @@ interface TotalsBarChartProps extends Pick<SelectionProps, 'selectedKey' | 'onTo
   totalMilliseconds: number;
   accessibleName: string;
   labelHeader: string;
+  /** How many rows the list shows; the screen-reader table always has them all. */
+  visibleRowCount?: number;
 }
 
 const sharePercent = (row: TotalsRow, total: number) =>
@@ -44,7 +48,7 @@ function TotalsTableRow({ row, total }: { row: TotalsRow; total: number }) {
   return (
     <TableRow>
       <TableCell>{row.label}</TableCell>
-      <TableCell>{formatClockDuration(row.totalMilliseconds)}</TableCell>
+      <TableCell>{translateReportDuration(row.totalMilliseconds)}</TableCell>
       <TableCell>{sharePercent(row, total)}%</TableCell>
     </TableRow>
   );
@@ -77,9 +81,20 @@ function SiteAvatar({ label }: { label: string }) {
   );
 }
 
+function SiteName({ row }: { row: TotalsRow }) {
+  return (
+    <span className="flex min-w-0 flex-col gap-px">
+      <span className="truncate font-medium">{row.label}</span>
+      {row.caption ? (
+        <span className="text-muted-foreground truncate text-[11px]">{row.caption}</span>
+      ) : null}
+    </span>
+  );
+}
+
 function ShareTrack(props: { row: TotalsRow; percent: number }) {
   return (
-    <span aria-hidden="true" className="bg-border block h-2 w-full overflow-hidden rounded-full">
+    <span aria-hidden="true" className="bg-muted block h-2 w-full overflow-hidden rounded-full">
       <span
         className="block h-full rounded-full"
         style={{ width: `${props.percent}%`, backgroundColor: props.row.color }}
@@ -89,15 +104,17 @@ function ShareTrack(props: { row: TotalsRow; percent: number }) {
 }
 
 const ROW_LAYOUT =
-  'hover:bg-muted grid w-full grid-cols-[1.75rem_minmax(0,9rem)_1fr_auto_2.5rem] items-center gap-x-3 rounded-sm px-1 py-2.5 text-left text-[13px]';
+  'hover:bg-muted grid w-full grid-cols-[1.75rem_minmax(0,10.5rem)_1fr_4.5rem_2.25rem] items-center gap-x-3 rounded-sm py-2 text-left text-xs';
 
 function RowContents({ row, percent }: { row: TotalsRow; percent: number }) {
   return (
     <>
       <SiteAvatar label={row.label} />
-      <span className="truncate font-medium">{row.label}</span>
+      <SiteName row={row} />
       <ShareTrack row={row} percent={percent} />
-      <span className="font-medium tabular-nums">{formatClockDuration(row.totalMilliseconds)}</span>
+      <span className="text-right font-semibold tabular-nums">
+        {translateReportDuration(row.totalMilliseconds)}
+      </span>
       <span className="text-muted-foreground text-right tabular-nums">{percent}%</span>
     </>
   );
@@ -132,7 +149,7 @@ export function TotalsBarChart(props: TotalsBarChartProps) {
   return (
     <div className="max-h-[26rem] overflow-y-auto">
       <ul aria-label={props.accessibleName} className="flex flex-col">
-        {props.rows.map((row) => (
+        {props.rows.slice(0, props.visibleRowCount ?? props.rows.length).map((row) => (
           <SiteRankingRow key={row.key} {...props} row={row} total={props.totalMilliseconds} />
         ))}
       </ul>

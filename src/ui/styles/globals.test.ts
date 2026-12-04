@@ -87,6 +87,11 @@ const prumoTokens = [
   'heat-4',
   'heat-5',
   'heat-6',
+  'chart-ordinal-1',
+  'chart-ordinal-2',
+  'chart-ordinal-3',
+  'chart-neutral',
+  'foreground-inverse',
 ];
 const contrastPairs: Array<[string, string]> = [
   ['foreground', 'background'],

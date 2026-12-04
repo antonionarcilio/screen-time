@@ -73,12 +73,12 @@ describe('ReportsSection', () => {
     await waitFor(async () => {
       const rows = within(await siteTable()).getAllByRole('row');
       expect(rows.slice(1).map(cellTexts)).toEqual([
-        ['Facebook', '01:30:00', '75%'],
-        ['youtube.com', '00:30:00', '25%'],
+        ['Facebook', '1h 30min', '75%'],
+        ['youtube.com', '30min', '25%'],
       ]);
     });
-    expect(screen.getByText('02:00:00', { selector: 'strong' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Time per day, by category' })).toBeInTheDocument();
+    expect(screen.getByText('2h 00min', { selector: 'strong' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Usage per day' })).toBeInTheDocument();
   });
 
   it('has no by-site/by-category toggle and shows the period total in the daily card', async () => {
@@ -88,15 +88,15 @@ describe('ReportsSection', () => {
       startedAt: local(0, 9),
       endedAt: local(0, 9, 30),
     });
-    await screen.findByRole('heading', { name: 'Time per day, by category' });
+    await screen.findByRole('heading', { name: 'Usage per day' });
     expect(screen.queryByRole('button', { name: 'By site' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'By category' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Time per site' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Share by category' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Share by site' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Categories' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Share' })).toBeInTheDocument();
   });
 
-  it('lays out two rows of 8 and 4 columns on a 12-column grid', async () => {
+  it('lays out two rows of 2 and 1 columns on a 3-column grid', async () => {
     const database = renderReports();
     await addInterval(database, {
       hostname: 'youtube.com',
@@ -105,16 +105,14 @@ describe('ReportsSection', () => {
     });
     const column = async (name: string, span: string) =>
       (await screen.findByRole('heading', { name })).closest(`.lg\\:col-span-${span}`);
-    const daily = await column('Time per day, by category', '8');
-    expect(daily?.parentElement).toHaveClass('grid-cols-1', 'lg:grid-cols-12');
-    expect(await column('Share by category', '4')).not.toBeNull();
-    expect(await column('Time per site', '8')).not.toBeNull();
-    expect(await column('Share by site', '4')).not.toBeNull();
+    const daily = await column('Usage per day', '2');
+    expect(daily?.parentElement).toHaveClass('grid-cols-1', 'lg:grid-cols-3');
+    expect(await column('Categories', '1')).not.toBeNull();
+    expect(await column('Time per site', '2')).not.toBeNull();
+    expect(await column('Share', '1')).not.toBeNull();
     const sectionOf = (name: string) =>
       screen.getByRole('heading', { name }).closest('section') as HTMLElement;
-    const position = sectionOf('Time per day, by category').compareDocumentPosition(
-      sectionOf('Time per site'),
-    );
+    const position = sectionOf('Usage per day').compareDocumentPosition(sectionOf('Time per site'));
     expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -189,7 +187,7 @@ describe('ReportsSection', () => {
 
     await user.click(screen.getByRole('button', { name: 'Today' }));
 
-    expect(await siteCell('00:15:00')).toBeInTheDocument();
+    expect(await siteCell('15min')).toBeInTheDocument();
   });
 
   it('shows renamed sites for past data and raw hostnames after a rule is removed', async () => {
@@ -221,10 +219,10 @@ describe('ReportsSection', () => {
     });
 
     await user.click(screen.getByRole('button', { name: 'Yesterday' }));
-    expect(await siteCell('00:30:00')).toBeInTheDocument();
+    expect(await siteCell('30min')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Today' }));
-    expect(await siteCell('00:30:00')).toBeInTheDocument();
+    expect(await siteCell('30min')).toBeInTheDocument();
   });
 
   it('stacks time per day by category, with uncategorized, and regroups when the category changes', async () => {
@@ -244,7 +242,7 @@ describe('ReportsSection', () => {
     });
     await user.click(screen.getByRole('button', { name: 'Today' }));
 
-    const table = await screen.findByRole('table', { name: 'Time per day, by category' });
+    const table = await screen.findByRole('table', { name: 'Usage per day' });
     const headers = () =>
       within(table)
         .getAllByRole('columnheader')
@@ -253,7 +251,7 @@ describe('ReportsSection', () => {
     await waitFor(() => {
       expect(headers()).toEqual(['Day', 'Social', 'Uncategorized', 'Time']);
       expect(within(table).getAllByRole('row').slice(1).map(cellTexts)).toEqual([
-        ['2026-03-15', '01:00:00', '00:20:00', '01:20:00'],
+        ['2026-03-15', '1h 00min', '20min', '1h 20min'],
       ]);
     });
     expect(screen.getByRole('button', { name: /^Social.*75%/ })).toBeInTheDocument();
@@ -265,7 +263,7 @@ describe('ReportsSection', () => {
     await removeCategory(social.id);
     // Both sites are uncategorized now, so the two buckets collapse into one series.
     await waitFor(() => expect(headers()).toEqual(['Day', 'Uncategorized', 'Time']));
-    expect(within(table).getAllByRole('cell', { name: '01:20:00' })).toHaveLength(2);
+    expect(within(table).getAllByRole('cell', { name: '1h 20min' })).toHaveLength(2);
   });
 
   it('includes empty days in the daily table', async () => {
@@ -275,7 +273,7 @@ describe('ReportsSection', () => {
       startedAt: local(0, 9),
       endedAt: local(0, 10),
     });
-    const table = await screen.findByRole('table', { name: 'Time per day, by category' });
+    const table = await screen.findByRole('table', { name: 'Usage per day' });
     await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(8));
     expect(within(table).getAllByRole('cell', { name: '2026-03-12' })).toHaveLength(1);
   });
@@ -341,7 +339,7 @@ describe('ReportsSection time outside your list', () => {
     await waitFor(async () =>
       expect(cellTexts((await siteTable()).querySelectorAll('tr')[1]!)).toEqual([
         'youtube.com',
-        '00:30:00',
+        '30min',
         '100%',
       ]),
     );
@@ -349,9 +347,9 @@ describe('ReportsSection time outside your list', () => {
     await outsideLine();
     expect(cellTexts((await siteTable()).querySelectorAll('tr')[1]!)).toEqual([
       'youtube.com',
-      '00:30:00',
+      '30min',
       '100%',
     ]);
-    expect(screen.getByText('00:30:00', { selector: 'strong' })).toBeInTheDocument();
+    expect(screen.getByText('30min', { selector: 'strong' })).toBeInTheDocument();
   });
 });

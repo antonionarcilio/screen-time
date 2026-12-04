@@ -1,4 +1,5 @@
 import type { LimitOverride, LimitOverrideKind } from '@/schemas/limit-override';
+import { addDays } from '@/core/reporting/local-calendar';
 import { listLimits } from './limit-store';
 import {
   enqueueLimitOverrideMutation,
@@ -8,31 +9,58 @@ import {
 
 export { onLimitOverridesChanged } from './limit-override-store';
 
+/**
+ * How many days of overrides are kept after their own day. Enforcement only reads the current
+ * day's; the rest is the history the Reports tab shows as extra minutes taken (the "Minutes
+ * extra" card and the adherence table), so it is bounded instead of growing for ever.
+ */
+export const OVERRIDE_HISTORY_DAYS = 31;
+
 function ofDay(overrides: readonly LimitOverride[], day: string): LimitOverride[] {
   return overrides.filter((override) => override.day === day);
 }
 
-// Cleanup on read: the stale rows are dropped from storage in the background, so the store never
-// grows even when nothing is written. The caller does not wait for it.
+// Local day keys sort as text, so a string comparison is a date comparison.
+function withinHistory(overrides: readonly LimitOverride[], day: string): LimitOverride[] {
+  const oldestKept = addDays(day, -OVERRIDE_HISTORY_DAYS);
+  return overrides.filter((override) => override.day >= oldestKept);
+}
+
+// Cleanup on read: the rows older than the history are dropped from storage in the background, so
+// the store never grows even when nothing is written. The caller does not wait for it.
 function pruneInBackground(day: string): void {
   void enqueueLimitOverrideMutation(async () => {
     const stored = await readStoredOverrides();
-    const current = ofDay(stored, day);
-    if (current.length !== stored.length) await saveOverrides(current);
+    const kept = withinHistory(stored, day);
+    if (kept.length !== stored.length) await saveOverrides(kept);
   }).catch(() => undefined);
 }
 
 /**
- * The overrides taken on `day` (a local day key such as "2026-01-15"). Overrides of any other day
- * are discarded, both from the answer and, shortly after, from storage.
+ * The overrides taken on `day` (a local day key such as "2026-01-15"). Overrides older than the
+ * history window are discarded from storage shortly after.
  *
  * @example const overrides = await listOverridesOfDay('2026-01-15')
  */
 export async function listOverridesOfDay(day: string): Promise<LimitOverride[]> {
   const stored = await readStoredOverrides();
-  const current = ofDay(stored, day);
-  if (current.length !== stored.length) pruneInBackground(day);
-  return current;
+  if (withinHistory(stored, day).length !== stored.length) pruneInBackground(day);
+  return ofDay(stored, day);
+}
+
+/**
+ * The overrides taken from `firstDay` on, up to `today` (a local day key), for the history of
+ * extra minutes. Older ones are discarded from storage shortly after, as in `listOverridesOfDay`.
+ *
+ * @example const overrides = await listOverridesSince('2026-01-09', '2026-01-15')
+ */
+export async function listOverridesSince(
+  firstDay: string,
+  today: string,
+): Promise<LimitOverride[]> {
+  const stored = await readStoredOverrides();
+  if (withinHistory(stored, today).length !== stored.length) pruneInBackground(today);
+  return stored.filter((override) => override.day >= firstDay);
 }
 
 async function requireSoftLimit(limitId: string): Promise<void> {
@@ -61,7 +89,7 @@ export function recordLimitOverride(input: {
 }): Promise<void> {
   return enqueueLimitOverrideMutation(async () => {
     await requireSoftLimit(input.limitId);
-    const current = ofDay(await readStoredOverrides(), input.day);
-    await saveOverrides([...current, input]);
+    const kept = withinHistory(await readStoredOverrides(), input.day);
+    await saveOverrides([...kept, input]);
   });
 }

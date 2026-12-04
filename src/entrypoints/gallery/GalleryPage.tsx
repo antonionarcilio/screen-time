@@ -6,7 +6,11 @@ import {
   StepProgressSection,
   StepperSection,
 } from './sections/composed-sections';
-import { DiscoverEmptySection, MonitoredSitesEmptySection } from './sections/feature-sections';
+import {
+  DiscoverEmptySection,
+  DiscoverRowsSection,
+  MonitoredSitesEmptySection,
+} from './sections/feature-sections';
 import { ChartSection, TableSection } from './sections/data-sections';
 import {
   AlertSection,
@@ -68,6 +72,7 @@ export function GalleryPage() {
       <DiscoverEmptySection />
       <AiPromptCardSection />
       <AiPromptCardNoDataSection />
+      <DiscoverRowsSection />
     </main>
   );
 }

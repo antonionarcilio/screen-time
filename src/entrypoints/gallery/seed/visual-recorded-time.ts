@@ -6,7 +6,9 @@ const HOUR = 3_600_000;
 const MINUTE = 60_000;
 const DAY = 24 * HOUR;
 const DAYS_OF_HISTORY = 14;
-const OBSERVED_DAYS = 7;
+// Three weeks of history before the current one, so the Discover sparklines and change badges have
+// something to compare; the last 7 days (the default report range) are the first week of it.
+const OBSERVED_DAYS = 28;
 const OBSERVED_HOSTNAMES = ['news.example.org', 'wikipedia.org', 'stackoverflow.com'];
 
 // UTC instant of the local midnight that starts the fixed day.
@@ -58,7 +60,7 @@ function buildObservedBucketsOfDay(dayOffset: number): BackupDocument['observed'
   }));
 }
 
-/** A week of observed totals (the "monitor everything" mode) on sites outside the list. */
+/** Four weeks of observed totals (the "monitor everything" mode) on sites outside the list. */
 export function buildVisualObservedBuckets(): BackupDocument['observed'] {
   const offsets = Array.from({ length: OBSERVED_DAYS }, (_, offset) => offset);
   return offsets.flatMap(buildObservedBucketsOfDay);

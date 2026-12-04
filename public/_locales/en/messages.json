@@ -1198,7 +1198,7 @@
     "message": "Discover"
   },
   "discoverDescription": {
-    "message": "Sites you visited that are not on your monitored list, with their total time, largest first."
+    "message": "New sites you visited that are not categorized yet"
   },
   "discoverModeOff": {
     "message": "Monitoring of every site is off, so sites outside your list are not being observed. To turn it on, open the Settings tab and switch on \"Monitor every site, including sites outside my list\"."
@@ -1311,6 +1311,59 @@
   },
   "discoverTotalLabel": {
     "message": "outside your list in this period"
+  },
+  "discoverPeriodThisWeek": {
+    "message": "This week"
+  },
+  "discoverColumnVariation": {
+    "message": "Change"
+  },
+  "discoverStatOutsideThisWeek": {
+    "message": "outside your list this week"
+  },
+  "discoverStatShare": {
+    "message": "of total time (monitored + outside your list)"
+  },
+  "discoverStatVsPreviousWeek": {
+    "message": "vs previous week ($DURATION$)",
+    "placeholders": {
+      "duration": {
+        "content": "$1"
+      }
+    }
+  },
+  "discoverStatVsPreviousPeriod": {
+    "message": "vs previous period ($DURATION$)",
+    "placeholders": {
+      "duration": {
+        "content": "$1"
+      }
+    }
+  },
+  "discoverDeltaUp": {
+    "message": "↑ $PERCENT$%",
+    "placeholders": {
+      "percent": {
+        "content": "$1"
+      }
+    }
+  },
+  "discoverDeltaDown": {
+    "message": "↓ $PERCENT$%",
+    "placeholders": {
+      "percent": {
+        "content": "$1"
+      }
+    }
+  },
+  "discoverDeltaFlat": {
+    "message": "0%"
+  },
+  "discoverDeltaNew": {
+    "message": "new"
+  },
+  "discoverAlreadyExcluded": {
+    "message": "Already excluded"
   },
   "discoverMonitorButton": {
     "message": "Monitor"

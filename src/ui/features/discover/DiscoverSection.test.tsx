@@ -11,6 +11,8 @@ import { DiscoverSection } from './DiscoverSection';
 
 const MINUTE = 60_000;
 const NINE = Date.UTC(2026, 0, 15, 9);
+// The tab opens on "this week": the clock is set to the day the seeded time was observed.
+const readNow = () => NINE + 3_600_000;
 
 function observe(
   database: ReturnType<typeof createMemoryScreenTimeDatabase>,
@@ -33,7 +35,7 @@ describe('Discover section', () => {
     await observe(database, 'small.com', 5);
     await observe(database, 'big.com', 125);
     await observe(database, 'middle.com', 45);
-    render(<DiscoverSection database={database} />);
+    render(<DiscoverSection database={database} readNow={readNow} timeZone="UTC" />);
 
     const rows = await screen.findAllByRole('row');
     const cells = rows.slice(1).map((row) =>
@@ -53,27 +55,39 @@ describe('Discover section', () => {
   it('explains the empty state when the mode is on and nothing was observed', async () => {
     installEnglishTranslations();
     await updateSettings({ monitoringMode: 'all' });
-    render(<DiscoverSection database={createMemoryScreenTimeDatabase()} />);
+    render(
+      <DiscoverSection
+        database={createMemoryScreenTimeDatabase()}
+        readNow={readNow}
+        timeZone="UTC"
+      />,
+    );
 
-    expect(await screen.findByText(/No site has been observed yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/No site was observed in this period/)).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('explains how to turn the mode on when it is off', async () => {
     installEnglishTranslations();
-    render(<DiscoverSection database={createMemoryScreenTimeDatabase()} />);
+    render(
+      <DiscoverSection
+        database={createMemoryScreenTimeDatabase()}
+        readNow={readNow}
+        timeZone="UTC"
+      />,
+    );
 
     const notice = await screen.findByRole('status');
     expect(notice).toHaveTextContent('Monitoring of every site is off');
     expect(notice).toHaveTextContent('Settings tab');
-    expect(screen.queryByText(/No site has been observed yet/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/No site was observed in this period/)).not.toBeInTheDocument();
   });
 
   it('still lists what was kept when the mode is off', async () => {
     installEnglishTranslations();
     const database = createMemoryScreenTimeDatabase();
     await observe(database, 'kept.com', 10);
-    render(<DiscoverSection database={database} />);
+    render(<DiscoverSection database={database} readNow={readNow} timeZone="UTC" />);
 
     expect(await screen.findByText('kept.com')).toBeInTheDocument();
     expect(screen.getByRole('status')).toBeInTheDocument();
@@ -83,8 +97,8 @@ describe('Discover section', () => {
     installEnglishTranslations();
     await updateSettings({ monitoringMode: 'all' });
     const database = createMemoryScreenTimeDatabase();
-    render(<DiscoverSection database={database} />);
-    await screen.findByText(/No site has been observed yet/);
+    render(<DiscoverSection database={database} readNow={readNow} timeZone="UTC" />);
+    await screen.findByText(/No site was observed in this period/);
 
     await observe(database, 'new.com', 30);
 
@@ -92,7 +106,7 @@ describe('Discover section', () => {
     await vi.waitFor(() =>
       expect(within(screen.getByRole('table')).getByText('30min')).toBeInTheDocument(),
     );
-    expect(screen.queryByText(/No site has been observed yet/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/No site was observed in this period/)).not.toBeInTheDocument();
   });
 
   it('asks for confirmation before excluding and deleting, and does nothing on cancel', async () => {
@@ -100,7 +114,7 @@ describe('Discover section', () => {
     const user = userEvent.setup();
     const database = createMemoryScreenTimeDatabase();
     await observe(database, 'reddit.com', 10);
-    render(<DiscoverSection database={database} />);
+    render(<DiscoverSection database={database} readNow={readNow} timeZone="UTC" />);
 
     await user.click(await screen.findByRole('button', { name: 'Exclude reddit.com' }));
     const panel = screen.getByRole('dialog');
@@ -119,7 +133,7 @@ describe('Discover section', () => {
     await observe(database, 'reddit.com', 10);
     await observe(database, 'old.reddit.com', 5);
     await observe(database, 'keep.com', 7);
-    render(<DiscoverSection database={database} />);
+    render(<DiscoverSection database={database} readNow={readNow} timeZone="UTC" />);
 
     await user.click(await screen.findByRole('button', { name: 'Exclude reddit.com' }));
     await user.click(screen.getByRole('button', { name: 'Yes, exclude and delete' }));
@@ -136,7 +150,7 @@ describe('Discover section', () => {
     const database = createMemoryScreenTimeDatabase();
     await observe(database, 'reddit.com', 10);
     await addMonitoringRule({ hostnamePattern: 'a.reddit.com', displayName: 'A', enabled: false });
-    render(<DiscoverSection database={database} />);
+    render(<DiscoverSection database={database} readNow={readNow} timeZone="UTC" />);
 
     await user.click(await screen.findByRole('button', { name: 'Exclude reddit.com' }));
     await user.click(screen.getByRole('button', { name: 'Yes, exclude and delete' }));

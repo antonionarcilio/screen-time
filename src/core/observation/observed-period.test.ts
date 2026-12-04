@@ -12,6 +12,14 @@ describe('resolveObservedDayRange', () => {
     expect(resolveObservedDayRange(period, Date.UTC(2026, 0, 15, 12), 'UTC')).toEqual(expected);
   });
 
+  it('this week runs from the Sunday that starts it to today, so the days that follow are not in it', () => {
+    // 2026-01-15 is a Thursday; its week starts on Sunday 2026-01-11.
+    expect(resolveObservedDayRange('thisWeek', Date.UTC(2026, 0, 15, 12), 'UTC')).toEqual({
+      firstDay: '2026-01-11',
+      lastDay: '2026-01-15',
+    });
+  });
+
   it('follows the local day of the time zone, not the UTC day', () => {
     const twoInTheMorningUtc = Date.UTC(2026, 0, 15, 2);
     expect(resolveObservedDayRange('last7days', twoInTheMorningUtc, 'America/Sao_Paulo')).toEqual({

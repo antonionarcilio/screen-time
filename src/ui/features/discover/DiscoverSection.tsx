@@ -5,7 +5,8 @@ import { translate } from '@/platform/translate';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
 import { openScreenTimeDatabase, type ScreenTimeDatabase } from '@/storage/database';
 import { FieldError } from '@/ui/features/monitored-sites/RuleTextField';
-import { useObservedTotals, type ObservedTotalsState } from '@/ui/hooks/use-observed-totals';
+import { useDiscoverView, type DiscoverViewState } from '@/ui/hooks/use-discover-view';
+import { useExcludedHostnames } from '@/ui/hooks/use-excluded-hostnames';
 import { useMonitoringRules } from '@/ui/hooks/use-monitoring-rules';
 import { useSettings } from '@/ui/hooks/use-settings';
 import { DiscoverEmptyState } from './DiscoverEmptyState';
@@ -20,24 +21,43 @@ function LoadFailure({ detail }: { detail: string }) {
   );
 }
 
-// With the mode off and nothing kept, the off explanation says it all: no second, redundant message.
-function ObservedList(props: {
-  state: ObservedTotalsState;
+interface ObservedListProps {
+  state: DiscoverViewState;
   modeIsOff: boolean;
   period: ObservedPeriod;
   rules: readonly MonitoringRule[] | undefined;
+  excludedHostnames: readonly string[] | undefined;
   database: ScreenTimeDatabase;
-}) {
-  const { state, modeIsOff, period, rules, database } = props;
-  if (state.status === 'loading') return <p>{translate('discoverLoading')}</p>;
-  if (state.status === 'failed') return <LoadFailure detail={state.detail} />;
-  if (state.totals.length === 0) return modeIsOff ? null : <DiscoverEmptyState period={period} />;
+}
+
+function SitesWithSummary({
+  state,
+  period,
+  rules,
+  excludedHostnames,
+  database,
+}: ObservedListProps) {
+  if (state.status !== 'ready') return null;
   return (
     <>
-      <DiscoverSummary totals={state.totals} />
-      <DiscoverTable totals={state.totals} rules={rules} database={database} />
+      <DiscoverSummary summary={state.view.summary} period={period} />
+      <DiscoverTable
+        sites={state.view.sites}
+        rules={rules}
+        excludedHostnames={excludedHostnames}
+        database={database}
+      />
     </>
   );
+}
+
+// With the mode off and nothing kept, the off explanation says it all: no second, redundant message.
+function ObservedList(props: ObservedListProps) {
+  const { state, modeIsOff, period } = props;
+  if (state.status === 'loading') return <p>{translate('discoverLoading')}</p>;
+  if (state.status === 'failed') return <LoadFailure detail={state.detail} />;
+  if (state.view.sites.length > 0) return <SitesWithSummary {...props} />;
+  return modeIsOff ? null : <DiscoverEmptyState period={period} />;
 }
 
 function useModeIsOff(): boolean {
@@ -52,13 +72,15 @@ interface DiscoverViewOptions {
   timeZone?: string;
 }
 
-function useDiscoverView({ database, period, readNow, timeZone }: DiscoverViewOptions) {
+function useDiscoverSectionView({ database, period, readNow, timeZone }: DiscoverViewOptions) {
   const activeDatabase = useMemo(() => database ?? openScreenTimeDatabase(), [database]);
   const zone = timeZone ?? readLocalTimeZone();
-  const state = useObservedTotals(activeDatabase, { period, readNow, timeZone: zone });
+  const state = useDiscoverView(activeDatabase, { period, readNow, timeZone: zone });
   const rulesState = useMonitoringRules();
   const rules = rulesState.status === 'ready' ? rulesState.rules : undefined;
-  return { state, rules, database: activeDatabase, modeIsOff: useModeIsOff() };
+  const excludedState = useExcludedHostnames();
+  const excludedHostnames = excludedState.status === 'ready' ? excludedState.hostnames : undefined;
+  return { state, rules, excludedHostnames, database: activeDatabase, modeIsOff: useModeIsOff() };
 }
 
 interface DiscoverSectionProps {
@@ -70,12 +92,11 @@ interface DiscoverSectionProps {
 
 /**
  * Options page section that lists the sites observed outside the monitored list over a chosen
- * period (default: everything still retained, so the tab shows all it holds until the user narrows
- * it), largest first, with a Monitor action per site. Shows totals only, never when or which address.
+ * period (default: this week, as in the prototype), largest first, with a Monitor action per site. Shows totals only, never when or which address.
  */
 export function DiscoverSection({ database, readNow = Date.now, timeZone }: DiscoverSectionProps) {
-  const [period, setPeriod] = useState<ObservedPeriod>('retained');
-  const view = useDiscoverView({ database, period, readNow, timeZone });
+  const [period, setPeriod] = useState<ObservedPeriod>('thisWeek');
+  const view = useDiscoverSectionView({ database, period, readNow, timeZone });
   return (
     <div className="flex flex-col gap-5">
       {view.modeIsOff && <DiscoverModeOffNotice />}

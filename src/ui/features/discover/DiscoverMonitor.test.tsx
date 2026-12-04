@@ -41,7 +41,7 @@ function listedSites(): string[] {
 
 // Seam 2: the period selector and the Monitor action over seeded buckets and rules.
 describe('Discover period selector', () => {
-  it('defaults to everything retained and narrows the list and ordering by period', async () => {
+  it('defaults to this week and widens or narrows the list and ordering by period', async () => {
     const user = userEvent.setup();
     const database = await seedObserved([
       ['old.com', 60, 90],
@@ -52,7 +52,10 @@ describe('Discover period selector', () => {
     renderSection(database);
 
     const select = await screen.findByLabelText('Period');
-    expect(select).toHaveValue('retained');
+    expect(select).toHaveValue('thisWeek');
+    await waitFor(() => expect(listedSites()).toEqual(['today.com', 'week.com']));
+
+    await user.selectOptions(select, 'Everything retained');
     await waitFor(() =>
       expect(listedSites()).toEqual(['old.com', 'month.com', 'today.com', 'week.com']),
     );

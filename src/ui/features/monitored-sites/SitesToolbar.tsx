@@ -19,7 +19,7 @@ interface SitesToolbarProps {
 
 function SearchBox({ filter, onChange }: Pick<SitesToolbarProps, 'filter' | 'onChange'>) {
   return (
-    <div className="relative w-[280px]">
+    <div className="relative w-[280px] shrink-0">
       <SearchIcon
         aria-hidden="true"
         className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2"
@@ -48,6 +48,7 @@ function CategoryFilter({ filter, categories, onChange }: SitesToolbarProps) {
   return (
     <ChevronSelect
       aria-label={translate('monitoredSitesCategoryFilterLabel')}
+      wrapperClassName="w-[209px] shrink-0"
       className={cn(SITE_SELECT_CLASS, 'h-8')}
       value={filter.category}
       onChange={(event) => onChange({ ...filter, category: event.target.value })}

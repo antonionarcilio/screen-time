@@ -1,13 +1,14 @@
-import type { ObservedHostnameTotal } from '@/core/observation/observed-totals';
 import { translate } from '@/platform/translate';
+import type { DiscoverSite } from '@/storage/discover-query';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
 import type { ScreenTimeDatabase } from '@/storage/database';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/ui/components/ui/table';
 import { DiscoverRow } from './DiscoverRow';
 
 interface DiscoverTableProps {
-  totals: readonly ObservedHostnameTotal[];
+  sites: readonly DiscoverSite[];
   rules: readonly MonitoringRule[] | undefined;
+  excludedHostnames: readonly string[] | undefined;
   database: ScreenTimeDatabase;
 }
 
@@ -15,6 +16,7 @@ interface DiscoverTableProps {
 const COLUMN_HEADERS = [
   { messageName: 'discoverColumnSite', className: 'pl-4' },
   { messageName: 'discoverColumnTime', className: 'w-[160px]' },
+  { messageName: 'discoverColumnVariation', className: 'w-[160px]' },
   { messageName: 'discoverColumnActions', className: 'w-[260px] pr-4' },
 ];
 
@@ -35,15 +37,21 @@ function DiscoverTableHeader() {
   );
 }
 
-/** Observed sites with their total and per-row actions, in the order given (largest first). */
-export function DiscoverTable({ totals, rules, database }: DiscoverTableProps) {
+/** Observed sites with their total, change and per-row actions, in the order given (largest first). */
+export function DiscoverTable({ sites, rules, excludedHostnames, database }: DiscoverTableProps) {
   return (
     <div className="bg-background overflow-hidden rounded-lg border">
       <Table className="table-fixed text-[13px]">
         <DiscoverTableHeader />
         <TableBody>
-          {totals.map((total) => (
-            <DiscoverRow key={total.hostname} total={total} rules={rules} database={database} />
+          {sites.map((site) => (
+            <DiscoverRow
+              key={site.hostname}
+              site={site}
+              rules={rules}
+              excludedHostnames={excludedHostnames}
+              database={database}
+            />
           ))}
         </TableBody>
       </Table>

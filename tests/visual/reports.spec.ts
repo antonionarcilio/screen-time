@@ -34,10 +34,11 @@ for (const colorScheme of COLOR_SCHEMES) {
   test(`reports with a filter and a selected category in ${colorScheme}`, async ({ openPage }) => {
     const page = await openReports(openPage, colorScheme);
     await page.getByRole('button', { name: 'Sex' }).click();
+    // By name, never `.first()`: the order of the list follows the arrival of the data, and under load
+    // a different first category was selected, which made this baseline fail now and then.
     await page
       .getByRole('region', { name: 'Participação por categoria' })
-      .getByRole('button')
-      .first()
+      .getByRole('button', { name: /Redes sociais/ })
       .click();
     await screenshotFullPage(page, `${colorScheme}-reports-filtered.png`);
   });

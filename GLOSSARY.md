@@ -70,6 +70,10 @@ _Avoid_: Strict limit
 A soft-limit decision taken for one Local day: either a grant of the Limit's extra minutes or ignoring the Limit until midnight.
 _Avoid_: Bypass, exception, temporary release
 
+**Warning threshold** (Aviso antes do limite):
+How close to being Exhausted a Limit must be before the product starts warning: the optional number of minutes left stored on the Limit, or 80% of the allowance when the Limit has none. It warns only; it never blocks.
+_Avoid_: Soft limit (that is the Limit kind), warning limit
+
 **Exhausted limit**:
 A Limit whose Counted time for the Local day has reached its allowance. Enforcement starts here.
 _Avoid_: Expired limit

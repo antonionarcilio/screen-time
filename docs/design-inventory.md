@@ -2,14 +2,14 @@
 
 Maps every frame of the prototype `prumo.pen` (pen.dev ids) to the phase that implements it.
 
-| Class       | Meaning                                                                                     |
-| ----------- | ------------------------------------------------------------------------------------------- |
-| foundation  | tokens, shared components and their gallery; built first                                    |
-| redesign    | screen the product already has, restyled to the prototype                                   |
-| new-feature | capability the product does not have yet                                                    |
-| blocking    | the Block flow (see `GLOSSARY.md`); a separate project that needs its own ADR first         |
-| parked      | accounts and sign-in; out of scope per `docs/adr/0001-accounts-and-sign-in-out-of-scope.md` |
-| superseded  | replaced by a newer frame                                                                   |
+| Class       | Meaning                                                                                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| foundation  | tokens, shared components and their gallery; built first                                                                                                   |
+| redesign    | screen the product already has, restyled to the prototype                                                                                                  |
+| new-feature | capability the product does not have yet                                                                                                                   |
+| blocking    | the Block flow (see `GLOSSARY.md`); Phase 2, stage 11, needs its own ADR first                                                                             |
+| parked      | accounts and sign-in; Phase 2 (stages 11 to 13) per `docs/adr/0003-two-phases-local-first-then-accounts-and-blocking.md` (formerly out of scope, ADR 0001) |
+| superseded  | replaced by a newer frame                                                                                                                                  |
 
 Phase: 1 foundation, 2 redesign of existing screens, 3 popup v2, 4 AI analysis, later = unscheduled, none = not planned.
 A later issue fills the Issue column of its own rows.

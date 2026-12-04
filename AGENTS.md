@@ -1,7 +1,9 @@
 # Screen Time — Chrome extension
 
-Measures time spent on monitored websites (social networks and others). Local-only: no account,
-no server, no analytics, no network requests. Targets Chrome and Edge (MV3).
+Measures time spent on monitored websites (social networks and others). Phase 1 is local-only: no
+account, no server, no analytics, no network requests. Phase 2 (blocking, local and remote login)
+lifts those limits stage by stage, each behind its own ADR (`docs/adr/0003-...`). Targets Chrome
+and Edge (MV3).
 
 ## Stack
 
@@ -9,6 +11,8 @@ WXT, TypeScript (strict), React, shadcn/ui, Tailwind CSS, Recharts, TanStack Tab
 (IndexedDB), Zod, Vitest, pnpm.
 
 ## Product rules (do not change without asking)
+
+These rules hold for Phase 1 (stages 1 to 10); a Phase 2 stage (11 to 13) changes one only through its ADR.
 
 - Time counts only when: browser window focused AND tab is the active one AND hostname is monitored
   (an enabled rule covers it) or, in "monitor everything" mode, observed AND `chrome.idle` state is
@@ -88,13 +92,19 @@ Tests sit next to the code as `*.test.ts`. Visual specs (Playwright) live in `te
 ## Git Workflow
 
 - Git operations are managed by the user through custom automation.
-- Never execute Git write operations unless the user explicitly instructs you to do so.
-- Never generate or suggest commit messages unless explicitly requested.
+- Git write operations happen when the user explicitly instructs them. The one standing exception is the subtask commit, with the staging it needs, in "Approval of a stage".
+- Commit messages are generated when requested, and by the subtask commit.
 - Never stage files (`git add`) unless explicitly requested.
 - Never create, delete, or switch branches unless explicitly requested.
 - Never rewrite Git history without explicit approval.
 - Always preserve uncommitted changes.
 - Do not skip git hooks with `--no-verify` unless explicitly required.
+
+### Approval of a stage
+
+- A finished subtask is committed through the `commit-generator` agent, in pt-BR.
+- Finishing a git flow branch, merging into `develop`, removing a worktree and closing an issue wait for the user's explicit approval, given once per stage (a screen). Until then the branch and the worktree stay as they are.
+- The user closes a stage issue, and a closed stage issue means approved. Agents leave it open.
 
 ### Git flow
 
@@ -126,3 +136,7 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Stages and subtasks
+
+Building or changing a screen from `prumo.pen`: run `pnpm roadmap`, take the next stage in `docs/roadmap.md`, then follow `docs/agents/stage-and-subtask-workflow.md` (spec file first, subtasks that cite spec ids).

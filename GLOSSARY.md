@@ -1,6 +1,6 @@
 # Prumo
 
-A local-only browser extension that measures the time spent on chosen websites, lets the user set daily limits on it, and reports where the time went. Pt-BR interface labels appear in parentheses.
+A browser extension that measures the time spent on chosen websites, lets the user set daily limits on it, and reports where the time went. It is local-only until Phase 2 adds accounts. Pt-BR interface labels appear in parentheses.
 
 ## Language
 
@@ -43,6 +43,10 @@ _Avoid_: Session, page view
 **Observed time** (Tempo observado):
 Hourly totals per local day for Observed sites. It never has an address, title or individual stretches.
 _Avoid_: Observed intervals
+
+**Seven-day average** (Média 7 dias):
+The Counted time on one site over the seven Local days before today, divided by seven; days without use count as zero and today is left out.
+_Avoid_: Weekly average, daily average
 
 **Local day**:
 A calendar day in the user's own time zone; an Interval that crosses midnight belongs to both days.

@@ -76,6 +76,7 @@ function renderCard(options: AiPromptOptions, withData: boolean) {
       prompt={prompt}
       onChange={() => undefined}
       onCopy={() => undefined}
+      onExport={() => undefined}
     />
   );
 }

@@ -1,7 +1,18 @@
-import { Bar, BarChart, CartesianGrid, LabelList, ReferenceLine, XAxis, YAxis } from 'recharts';
-import { formatClockAxisDuration, formatClockDuration } from '@/core/reporting/format-duration';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  ReferenceArea,
+  ReferenceLine,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { chartAxisTicks } from '@/core/reporting/chart-axis-ticks';
+import { weekdayOf } from '@/core/reporting/local-calendar';
 import type { StackedDay } from '@/core/reporting/stacked-days';
 import { translate } from '@/platform/translate';
+import { translateAxisDuration, translateReportDuration } from '@/ui/lib/translate-duration';
 import {
   ChartContainer,
   ChartTooltip,
@@ -26,17 +37,36 @@ interface StackedDailyChartProps extends Pick<SelectionProps, 'selectedKey' | 'o
   /** Draws a dashed reference line at the daily average; omitted when there is nothing to compare. */
   averageMilliseconds?: number;
   accessibleName: string;
+  /** Local day key of today; its bar sits on a highlight and its label reads "Today". */
+  today?: string;
 }
 
 const QUIET_AXIS = { tickLine: false, axisLine: false } as const;
+const EVERY_DAY = { interval: 0 } as const;
 const STACK_ID = 'day';
 // No animation, so a chart screenshot never catches a bar mid-growth.
 const BAR_BEHAVIOR = { isAnimationActive: false, className: 'cursor-pointer' } as const;
 // Room above the tallest bar for its total label.
 const CHART_MARGIN = { top: 20 } as const;
 
-// "2026-03-09" -> "03-09": the year is implied by the range and would crowd the axis.
-const shortDay = (day: string | number) => String(day).slice(5);
+// Up to a week the axis names the weekday (as the prototype does); a longer range would crowd it,
+// so it falls back to "03-09" (the year is implied by the range).
+const WEEKDAY_MESSAGES = [
+  'reportsWeekdaySunday',
+  'reportsWeekdayMonday',
+  'reportsWeekdayTuesday',
+  'reportsWeekdayWednesday',
+  'reportsWeekdayThursday',
+  'reportsWeekdayFriday',
+  'reportsWeekdaySaturday',
+];
+const MAXIMUM_WEEKDAY_LABELS = 7;
+
+function dayLabelOf(day: string, dayCount: number, today: string | undefined): string {
+  if (day === today) return translate('reportsRangeToday');
+  if (dayCount > MAXIMUM_WEEKDAY_LABELS) return day.slice(5);
+  return translate(WEEKDAY_MESSAGES[weekdayOf(day)] ?? 'reportsColumnDay');
+}
 
 // A category with no time that day gets no key at all (not a zero), so the tooltip skips it.
 function toChartRow(entry: StackedDay): Record<string, string | number> {
@@ -69,10 +99,10 @@ function DayTableRow({ entry, series }: { entry: StackedDay; series: ShareSlice[
       <TableCell>{entry.day}</TableCell>
       {series.map((slice) => (
         <TableCell key={slice.key}>
-          {formatClockDuration(entry.byCategory[slice.key] ?? 0)}
+          {translateReportDuration(entry.byCategory[slice.key] ?? 0)}
         </TableCell>
       ))}
-      <TableCell>{formatClockDuration(entry.totalMilliseconds)}</TableCell>
+      <TableCell>{translateReportDuration(entry.totalMilliseconds)}</TableCell>
     </TableRow>
   );
 }
@@ -110,11 +140,18 @@ function renderDayTotal(days: StackedDay[], labelProps: TotalLabelProps) {
       x={centerX}
       y={Number(labelProps.y) - 6}
       textAnchor="middle"
-      className="fill-muted-foreground text-[10px] tabular-nums"
+      className="fill-foreground text-[11px] font-medium tabular-nums"
     >
-      {formatClockAxisDuration(total)}
+      {translateReportDuration(total)}
     </text>
   );
+}
+
+// The stack is one rounded bar: the first series rounds the bottom corners, the last the top.
+function radiusOf(index: number, lastIndex: number): [number, number, number, number] {
+  const top = index === lastIndex ? 4 : 0;
+  const bottom = index === 0 ? 4 : 0;
+  return [top, top, bottom, bottom];
 }
 
 // A plain function (not a component) so Recharts still sees the bars as direct chart children.
@@ -128,7 +165,7 @@ function buildBars(props: StackedDailyChartProps) {
       stackId={STACK_ID}
       fill={slice.color}
       fillOpacity={isDimmed(props.selectedKey, slice.key) ? 0.25 : 1}
-      radius={index === lastIndex ? [4, 4, 0, 0] : 0}
+      radius={radiusOf(index, lastIndex)}
       {...BAR_BEHAVIOR}
       onClick={() => props.onToggle(slice.key)}
     >
@@ -145,9 +182,8 @@ function buildAverageLine(averageMilliseconds: number | undefined) {
   return (
     <ReferenceLine
       y={averageMilliseconds}
-      stroke="var(--chart-4)"
+      stroke="var(--category-rose)"
       strokeWidth={2}
-      strokeDasharray="6 4"
       ifOverflow="extendDomain"
     />
   );
@@ -159,9 +195,59 @@ function DayTooltip() {
       content={
         <ChartTooltipContent
           labelFormatter={(label) => String(label)}
-          formatter={(value, name) => `${name}: ${formatClockDuration(Number(value))}`}
+          formatter={(value, name) => `${name}: ${translateReportDuration(Number(value))}`}
         />
       }
+    />
+  );
+}
+
+interface DayTickProps {
+  x?: number;
+  y?: number;
+  payload?: { value: string };
+  today?: string;
+  dayCount: number;
+}
+
+const TODAY_TICK_CLASS = 'fill-category-deep text-xs font-semibold';
+
+function DayTick({ x, y, payload, today, dayCount }: DayTickProps) {
+  const day = payload?.value ?? '';
+  const className = day === today ? TODAY_TICK_CLASS : 'fill-muted-foreground text-xs';
+  return (
+    <text x={x} y={Number(y) + 10} textAnchor="middle" className={className}>
+      {dayLabelOf(day, dayCount, today)}
+    </text>
+  );
+}
+
+// A plain function (not a component) so Recharts still sees the area as a direct chart child.
+function buildTodayHighlight(today: string | undefined, days: StackedDay[]) {
+  if (today === undefined || !days.some((entry) => entry.day === today)) return null;
+  return (
+    <ReferenceArea
+      x1={today}
+      x2={today}
+      fill="var(--muted)"
+      fillOpacity={1}
+      radius={8}
+      ifOverflow="extendDomain"
+    />
+  );
+}
+
+function buildValueAxis(props: StackedDailyChartProps) {
+  const maximum = Math.max(0, ...props.days.map((entry) => entry.totalMilliseconds));
+  const ticks = chartAxisTicks(Math.max(maximum, props.averageMilliseconds ?? 0));
+  return (
+    <YAxis
+      ticks={ticks}
+      domain={[0, ticks[ticks.length - 1] ?? 0]}
+      tickFormatter={translateAxisDuration}
+      width={36}
+      tick={{ className: 'fill-muted-foreground text-[11px]' }}
+      {...QUIET_AXIS}
     />
   );
 }
@@ -169,9 +255,15 @@ function DayTooltip() {
 function DailyBars(props: StackedDailyChartProps) {
   return (
     <BarChart data={props.days.map(toChartRow)} margin={CHART_MARGIN} accessibilityLayer>
-      <CartesianGrid vertical={false} strokeDasharray="3 3" />
-      <XAxis dataKey="day" tickFormatter={shortDay} {...QUIET_AXIS} />
-      <YAxis tickFormatter={formatClockAxisDuration} width={64} {...QUIET_AXIS} />
+      <CartesianGrid vertical={false} stroke="var(--border)" />
+      {buildTodayHighlight(props.today, props.days)}
+      <XAxis
+        dataKey="day"
+        {...EVERY_DAY}
+        tick={<DayTick today={props.today} dayCount={props.days.length} />}
+        {...QUIET_AXIS}
+      />
+      {buildValueAxis(props)}
       <DayTooltip />
       {buildAverageLine(props.averageMilliseconds)}
       {buildBars(props)}
@@ -193,7 +285,7 @@ export function StackedDailyChart(props: StackedDailyChartProps) {
         config={config}
         role="img"
         aria-label={props.accessibleName}
-        className="h-64 w-full"
+        className="h-[268px] w-full"
       >
         <DailyBars {...props} />
       </ChartContainer>

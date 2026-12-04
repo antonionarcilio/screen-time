@@ -6,6 +6,7 @@ import {
   type ReportRangeSelection,
 } from '@/core/reporting/report-range';
 import { translate } from '@/platform/translate';
+import { SectionHeaderActions } from '@/ui/components/SectionHeaderActions';
 import { SegmentedControl } from '@/ui/components/SegmentedControl';
 import { Input } from '@/ui/components/ui/input';
 import { Label } from '@/ui/components/ui/label';
@@ -115,14 +116,20 @@ function RangeButtons({ selection, currentDays, onSelect }: RangePickerProps) {
   );
 }
 
-/** Quick range buttons plus the custom date inputs. */
+/**
+ * The period switcher goes to the page header, at the right of the title, where the prototype
+ * draws it (it renders in place where there is no header); the custom date inputs stay in the
+ * body, because they only exist while "Custom" is chosen.
+ */
 export function RangePicker(props: RangePickerProps) {
   return (
-    <div className="flex flex-col items-start gap-3">
-      <RangeButtons {...props} />
+    <>
+      <SectionHeaderActions>
+        <RangeButtons {...props} />
+      </SectionHeaderActions>
       {props.selection.kind === 'custom' && (
         <CustomRangeInputs currentDays={props.currentDays} onSelect={props.onSelect} />
       )}
-    </div>
+    </>
   );
 }

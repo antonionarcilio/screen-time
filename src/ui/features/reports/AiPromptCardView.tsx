@@ -14,6 +14,8 @@ export interface AiPromptCardViewProps {
   prompt: BuiltPrompt | null;
   onChange: (change: AiPromptOptionsChange) => void;
   onCopy: (promptText: string) => void;
+  /** Saves the report's figures as a local file. */
+  onExport: (format: 'csv' | 'json') => void;
 }
 
 function CardHeading({ titleId }: { titleId: string }) {
@@ -27,12 +29,18 @@ function CardHeading({ titleId }: { titleId: string }) {
   );
 }
 
-function CardActions(props: Pick<AiPromptCardViewProps, 'prompt' | 'onCopy'>) {
-  const { prompt, onCopy } = props;
+function CardActions(props: Pick<AiPromptCardViewProps, 'prompt' | 'onCopy' | 'onExport'>) {
+  const { prompt, onCopy, onExport } = props;
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <Button disabled={prompt === null} onClick={() => prompt && onCopy(prompt.text)}>
         {translate('aiPromptCopyAction')}
+      </Button>
+      <Button variant="outline" disabled={prompt === null} onClick={() => onExport('csv')}>
+        {translate('aiPromptExportCsv')}
+      </Button>
+      <Button variant="outline" disabled={prompt === null} onClick={() => onExport('json')}>
+        {translate('aiPromptExportJson')}
       </Button>
       <p className="text-muted-foreground text-xs">{translate('aiPromptPrivacyNote')}</p>
     </div>
@@ -62,7 +70,7 @@ export function AiPromptCardView(props: AiPromptCardViewProps) {
           onChange={props.onChange}
         />
       </div>
-      <CardActions prompt={props.prompt} onCopy={props.onCopy} />
+      <CardActions prompt={props.prompt} onCopy={props.onCopy} onExport={props.onExport} />
     </section>
   );
 }

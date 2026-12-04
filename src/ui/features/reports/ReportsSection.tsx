@@ -13,7 +13,13 @@ import { openScreenTimeDatabase } from '@/storage/database';
 import { EmptyState } from '@/ui/components/EmptyState';
 import { readyCategories, useCategories } from '@/ui/hooks/use-categories';
 import { useMonitoringRules } from '@/ui/hooks/use-monitoring-rules';
+import { localDayOf } from '@/core/reporting/time-zone-days';
+import type { MonitoringRule } from '@/schemas/monitoring-rule';
 import { AiPromptCard } from './AiPromptCard';
+import { LimitAdherenceCard } from './LimitAdherenceCard';
+import { SessionsCard } from './SessionsCard';
+import { WeeklyComparisonCard } from './WeeklyComparisonCard';
+import { useReportInsights, type ReportInsights } from './use-report-insights';
 import { ReportFilterBar } from './ReportFilterBar';
 import { OutsideListTotal } from './OutsideListTotal';
 import { RangePicker } from './RangePicker';
@@ -43,36 +49,119 @@ function ReportEmptyState({ filtersActive }: { filtersActive: boolean }) {
   );
 }
 
-function WhereTheTimeGoes({ report }: { report: RangeReport }) {
+interface BodyProps {
+  report: RangeReport;
+  context: ReportContext;
+  insights: ReportInsights | null;
+}
+
+function dayOf(context: ReportContext): string {
+  return localDayOf(context.clock.nowMilliseconds, context.timeZone);
+}
+
+function WhereTheTimeGoes({ report, context }: BodyProps) {
+  const today = dayOf(context);
   return (
     <>
       <ReportSectionHeading
         title={translate('reportsSectionWhereTitle')}
         description={translate('reportsSectionWhereDescription')}
       />
-      <ReportCharts report={report} />
+      <ReportCharts
+        report={report}
+        categories={context.categories}
+        today={today}
+        endsToday={context.range.lastDay === today}
+      />
     </>
   );
 }
 
-function ReportBody(props: { state: RangeReportState; filtersActive: boolean }) {
+interface EvolutionCardsProps {
+  context: ReportContext;
+  insights: ReportInsights;
+}
+
+function EvolutionCards({ context, insights }: EvolutionCardsProps) {
+  const weeks = insights.comparison.weeklyReports;
+  const [previousWeek, currentWeek] = [weeks.at(-2) ?? null, weeks.at(-1)];
+  if (currentWeek === undefined) return null;
+  return (
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <WeeklyComparisonCard
+        currentWeek={currentWeek}
+        previousWeek={previousWeek}
+        today={dayOf(context)}
+      />
+      <SessionsCard summary={insights.sessions} />
+    </div>
+  );
+}
+
+function EvolutionAndHabits({ context, insights }: BodyProps) {
+  if (insights === null) return null;
+  return (
+    <>
+      <ReportSectionHeading
+        title={translate('reportsSectionEvolutionTitle')}
+        description={translate('reportsSectionEvolutionDescription')}
+      />
+      <EvolutionCards context={context} insights={insights} />
+    </>
+  );
+}
+
+function LimitsSection({ insights }: { insights: ReportInsights | null }) {
+  if (insights === null) return null;
+  return (
+    <>
+      <ReportSectionHeading
+        title={translate('reportsSectionLimitsTitle')}
+        description={translate('reportsSectionLimitsDescription')}
+      />
+      <LimitAdherenceCard adherence={insights.adherence} />
+    </>
+  );
+}
+
+function FailedReport({ detail }: { detail: string }) {
+  return (
+    <p role="alert" className="text-destructive text-sm">
+      {translate('reportsLoadFailed', [detail])}
+    </p>
+  );
+}
+
+function ReportBody(
+  props: { state: RangeReportState; filtersActive: boolean } & Omit<BodyProps, 'report'>,
+) {
   const { state } = props;
   if (state.status === 'loading') return <p>{translate('reportsLoading')}</p>;
-  if (state.status === 'failed') {
-    return (
-      <p role="alert" className="text-destructive text-sm">
-        {translate('reportsLoadFailed', [state.detail])}
-      </p>
-    );
-  }
+  if (state.status === 'failed') return <FailedReport detail={state.detail} />;
   if (state.report.totalMilliseconds === 0) {
     return <ReportEmptyState filtersActive={props.filtersActive} />;
   }
-  return <WhereTheTimeGoes report={state.report} />;
+  const bodyProps = { report: state.report, context: props.context, insights: props.insights };
+  return (
+    <>
+      <WhereTheTimeGoes {...bodyProps} />
+      <EvolutionAndHabits {...bodyProps} />
+      <LimitsSection insights={props.insights} />
+    </>
+  );
 }
 
 function useDefaultDatabase(injected: ScreenTimeDatabase | undefined): ScreenTimeDatabase {
   return useMemo(() => injected ?? openScreenTimeDatabase(), [injected]);
+}
+
+function useRulesList(): { rules: MonitoringRule[]; loading: boolean } {
+  const rulesState = useMonitoringRules();
+  const rules = useMemo(
+    () => (rulesState.status === 'ready' ? rulesState.rules : []),
+    [rulesState],
+  );
+  return { rules, loading: rulesState.status === 'loading' };
 }
 
 function useReportContext(props: ReportsSectionProps) {
@@ -80,19 +169,16 @@ function useReportContext(props: ReportsSectionProps) {
   const timeZone = props.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   const [selection, setSelection] = useState<ReportRangeSelection>({ kind: 'last7Days' });
   const [filters, setFilters] = useState<ReportFilters>(NO_REPORT_FILTERS);
-  const rulesState = useMonitoringRules();
+  const { rules, loading: rulesLoading } = useRulesList();
   const clock = useOpenIntervalClock();
   const range = resolveReportRange(selection, clock.nowMilliseconds, timeZone);
-  const rules = useMemo(
-    () => (rulesState.status === 'ready' ? rulesState.rules : []),
-    [rulesState],
-  );
   const categoriesState = useCategories();
   const categories = readyCategories(categoriesState);
-  const state = useRangeReport({ database, rules, categories, filters, range, timeZone, clock });
-  const loading = rulesState.status === 'loading' || categoriesState.status === 'loading';
+  const inputs = { database, rules, categories, filters, range, timeZone, clock };
+  const state = useRangeReport(inputs);
+  const loading = rulesLoading || categoriesState.status === 'loading';
   const selected = { selection, setSelection, filters, setFilters };
-  return { ...selected, categories, range, state, loading, database, timeZone, rules, clock };
+  return { ...selected, ...inputs, inputs, state, loading };
 }
 
 function readSiteOptions(state: RangeReportState): SiteOption[] {
@@ -137,29 +223,49 @@ function WhenYouUseIt({ context }: { context: ReportContext }) {
   );
 }
 
-function AiAnalysis({ context, state }: { context: ReportContext; state: RangeReportState }) {
+function AiAnalysis({ context, state, insights }: BodyProps0) {
   if (state.status !== 'ready') return null;
-  const { database, rules, categories, filters, range, timeZone, clock } = context;
-  const inputs = { database, rules, categories, filters, range, timeZone, clock };
-  return <AiPromptCard inputs={inputs} report={state.report} />;
+  return (
+    <>
+      <ReportSectionHeading
+        title={translate('reportsSectionSummaryTitle')}
+        description={translate('reportsSectionSummaryDescription')}
+      />
+      <AiPromptCard range={context.range} report={state.report} insights={insights} />
+    </>
+  );
 }
 
-function SummaryRow({ state }: { state: RangeReportState }) {
-  if (state.status !== 'ready' || state.report.totalMilliseconds === 0) return null;
-  return <ReportSummaryCards report={state.report} />;
+interface BodyProps0 {
+  context: ReportContext;
+  state: RangeReportState;
+  insights: ReportInsights | null;
 }
 
-/** Options page section: pick a date range and filters, see the weekly heatmap and the linked charts of time per day by category and per site. */
+function SummaryRow({ state, context, insights }: BodyProps0) {
+  if (state.status !== 'ready' || state.report.totalMilliseconds === 0 || insights === null) {
+    return null;
+  }
+  return <ReportSummaryCards report={state.report} range={context.range} insights={insights} />;
+}
+
+/** Options page section: pick a date range and filters, see the weekly heatmap, the linked charts, the weekly comparison, the sessions and the limit adherence. */
 export function ReportsSection(props: ReportsSectionProps) {
   const context = useReportContext(props);
   const state: RangeReportState = context.loading ? { status: 'loading' } : context.state;
+  const insights = useReportInsights(context.inputs);
   return (
     <div className="flex flex-col gap-6">
       <ReportControls context={context} state={state} />
-      <SummaryRow state={state} />
+      <SummaryRow state={state} context={context} insights={insights} />
       {!context.loading && <WhenYouUseIt context={context} />}
-      <ReportBody state={state} filtersActive={hasActiveFilters(context.filters)} />
-      <AiAnalysis context={context} state={state} />
+      <ReportBody
+        state={state}
+        filtersActive={hasActiveFilters(context.filters)}
+        context={context}
+        insights={insights}
+      />
+      <AiAnalysis context={context} state={state} insights={insights} />
     </div>
   );
 }

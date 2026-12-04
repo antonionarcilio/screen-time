@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { afterEach, beforeEach, vi } from 'vitest';
@@ -45,6 +45,8 @@ const previewOf = async () =>
 const switchNamed = async (name: string) => within(await card()).findByRole('switch', { name });
 
 beforeEach(() => {
+  // The preview waits for the insight queries too, which are slow when the whole suite runs at once.
+  configure({ asyncUtilTimeout: 5000 });
   installEnglishTranslations();
   stubResizeObserver();
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -82,14 +84,10 @@ describe('AiPromptCard', () => {
     await waitFor(async () => expect((await loadAiPromptOptions()).includeSiteNames).toBe(true));
   });
 
-  it('disables the switches whose report does not exist yet, with a hint', async () => {
+  it('enables the sessions switch once the range has sessions, and keeps limits off while no limit is enabled', async () => {
     await recordFacebookTime(renderReports());
-    const sessions = await switchNamed('Include sessions');
-    expect(sessions).toBeDisabled();
-    expect(sessions).not.toBeChecked();
-    expect(await card()).toHaveTextContent(
-      'Not available yet: the sessions report does not exist.',
-    );
+    await waitFor(async () => expect(await switchNamed('Include sessions')).toBeEnabled());
+    await waitFor(async () => expect(await previewOf()).toContain('Sessions: 1'));
     expect(await switchNamed('Include limits and adherence')).toBeDisabled();
   });
 

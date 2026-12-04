@@ -2056,5 +2056,341 @@
   },
   "aiPromptTextResponseFormat": {
     "message": "Responda com: 1) o que mudou, 2) o principal ponto de atenção, 3) três ações para a próxima semana. Separe o que os dados mostram do que é suposição e pergunte antes de assumir um contexto que eu não informei."
+  },
+  "aiPromptExportCsv": {
+    "message": "Exportar CSV"
+  },
+  "aiPromptExportJson": {
+    "message": "Exportar JSON"
+  },
+  "durationSecondUnit": {
+    "message": "s"
+  },
+  "reportsAdherenceColumnAverage": {
+    "message": "Média usada"
+  },
+  "reportsAdherenceColumnDays": {
+    "message": "Últimos 7 dias"
+  },
+  "reportsAdherenceColumnExtra": {
+    "message": "Minutos extras"
+  },
+  "reportsAdherenceColumnLimit": {
+    "message": "Limite"
+  },
+  "reportsAdherenceColumnReachedAt": {
+    "message": "Hora média ao atingir"
+  },
+  "reportsAdherenceColumnStatus": {
+    "message": "Situação"
+  },
+  "reportsAdherenceColumnTarget": {
+    "message": "Alvo"
+  },
+  "reportsAdherenceEmpty": {
+    "message": "Nenhum limite ativo. Crie limites na aba Limites para acompanhar como você os cumpre."
+  },
+  "reportsAdherenceKindCategory": {
+    "message": "Categoria"
+  },
+  "reportsAdherenceKindSite": {
+    "message": "Site"
+  },
+  "reportsAdherenceReached": {
+    "message": "Atingiu o limite"
+  },
+  "reportsAdherenceReachedExtra": {
+    "message": "Atingiu + extra"
+  },
+  "reportsAdherenceScore": {
+    "message": "$V1$ / $V2$ dias dentro do limite · $V3$%",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      },
+      "v3": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportsAdherenceStatusNone": {
+    "message": "Sem limite"
+  },
+  "reportsAdherenceStatusReached": {
+    "message": "Atingido"
+  },
+  "reportsAdherenceStatusWithin": {
+    "message": "Dentro"
+  },
+  "reportsAdherenceSubtitle": {
+    "message": "Como você cumpriu cada limite nos últimos 7 dias"
+  },
+  "reportsAdherenceTitle": {
+    "message": "Aderência aos limites"
+  },
+  "reportsAdherenceUnused": {
+    "message": "Sem uso"
+  },
+  "reportsAdherenceWithin": {
+    "message": "Dentro do limite"
+  },
+  "reportsCategoriesTitle": {
+    "message": "Categorias"
+  },
+  "reportsCategorizeLink": {
+    "message": "Categorizar sites →"
+  },
+  "reportsChipTotalLabel": {
+    "message": "Total"
+  },
+  "reportsDailyUsageSubtitle": {
+    "message": "Tempo por categoria $V1$",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsDailyUsageTitle": {
+    "message": "Uso por dia"
+  },
+  "reportsDeltaLimitsReachedMany": {
+    "message": "em $V1$ limites atingidos",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsDeltaLimitsReachedNone": {
+    "message": "nenhum limite atingido"
+  },
+  "reportsDeltaLimitsReachedOne": {
+    "message": "em 1 limite atingido"
+  },
+  "reportsDeltaNewSitesMany": {
+    "message": "+$V1$ novos",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsDeltaNewSitesOne": {
+    "message": "+1 novo"
+  },
+  "reportsDeltaNoNewSites": {
+    "message": "nenhum novo"
+  },
+  "reportsDeltaTopCategoryShare": {
+    "message": "$V1$% do tempo",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsDeltaUnavailable": {
+    "message": "sem base para comparar"
+  },
+  "reportsDeltaVsPreviousPeriod": {
+    "message": "$V1$ vs período anterior",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsDeltaVsPreviousWeek": {
+    "message": "$V1$ vs semana anterior",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsDeltaVsYesterday": {
+    "message": "$V1$ vs ontem",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsExtraMinutesValue": {
+    "message": "$V1$ min",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSectionEvolutionDescription": {
+    "message": "Como esta semana se compara à anterior e como o tempo se divide em sessões."
+  },
+  "reportsSectionEvolutionTitle": {
+    "message": "Evolução e hábitos"
+  },
+  "reportsSectionLimitsDescription": {
+    "message": "Quanto você cumpriu dos limites que definiu."
+  },
+  "reportsSectionLimitsTitle": {
+    "message": "Limites"
+  },
+  "reportsSectionSummaryDescription": {
+    "message": "Gere um resumo para uma IA ou leve os dados para uma planilha."
+  },
+  "reportsSectionSummaryTitle": {
+    "message": "Resumo e exportação"
+  },
+  "reportsSeeAllSites": {
+    "message": "Ver todos os sites →"
+  },
+  "reportsSeeFewerSites": {
+    "message": "Ver menos sites"
+  },
+  "reportsSessionsAverage": {
+    "message": "média $V1$",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSessionsCountLabel": {
+    "message": "Sessões"
+  },
+  "reportsSessionsEmpty": {
+    "message": "Nenhuma sessão neste período."
+  },
+  "reportsSessionsInsight": {
+    "message": "As sessões longas são $V1$% das sessões e ocupam $V2$% do seu tempo.",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsSessionsLong": {
+    "message": "Longas · mais de 30 min"
+  },
+  "reportsSessionsMedium": {
+    "message": "Médias · 5 a 30 min"
+  },
+  "reportsSessionsNote": {
+    "message": "Duração média de $V1$ · a mais longa durou $V2$.",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsSessionsShort": {
+    "message": "Curtas · até 5 min"
+  },
+  "reportsSessionsSubtitle": {
+    "message": "Cada período contínuo em um site"
+  },
+  "reportsSessionsTimeLabel": {
+    "message": "Tempo"
+  },
+  "reportsSessionsTitle": {
+    "message": "Sessões"
+  },
+  "reportsSharePerSite": {
+    "message": "por site"
+  },
+  "reportsShareTitle": {
+    "message": "Participação"
+  },
+  "reportsShareTotalCaption": {
+    "message": "total no período"
+  },
+  "reportsSiteRankingSubtitle": {
+    "message": "Ranking dos sites mais usados $V1$",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSitesRestMany": {
+    "message": "+ $V1$ sites menores · $V2$",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsSitesRestOne": {
+    "message": "+ $V1$ site menor · $V2$",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsSummaryExtraMinutes": {
+    "message": "Minutos extras solicitados"
+  },
+  "reportsSummaryToday": {
+    "message": "Tempo total hoje"
+  },
+  "reportsTopSitesInsight": {
+    "message": "Os $V1$ maiores sites concentram $V2$% do tempo.",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsUncategorizedInsight": {
+    "message": "$V1$ ainda estão sem categoria.",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsWeeklyCurrentLabel": {
+    "message": "Semana atual"
+  },
+  "reportsWeeklyPreviousLabel": {
+    "message": "Semana anterior"
+  },
+  "reportsWeeklySubtitle": {
+    "message": "Tempo por dia, 7 dias contra os 7 anteriores"
+  },
+  "reportsWeeklyTitle": {
+    "message": "Esta semana × semana anterior"
+  },
+  "reportsWindowLastDays": {
+    "message": "nos últimos $V1$ dias",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsWindowPeriod": {
+    "message": "no período"
   }
 }

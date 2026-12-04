@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach } from 'vitest';
-import { buildRangeReport } from '@/core/reporting/range-report';
+import { buildRangeReport, type RangeReport } from '@/core/reporting/range-report';
 import { installEnglishTranslations } from '@/testing/install-translations';
 import { stubResizeObserver } from '@/testing/stub-resize-observer';
 import { ReportCharts } from './ReportCharts';
@@ -37,9 +37,9 @@ function reportOf(hostnames: string[]) {
 }
 
 const everySite = ['facebook.com', 'news.com', 'youtube.com'];
-const categoryCard = () => screen.getByRole('region', { name: 'Share by category' });
-const siteCard = () => screen.getByRole('region', { name: 'Share by site' });
-const dailyCard = () => screen.getByRole('region', { name: 'Time per day, by category' });
+const categoryCard = () => screen.getByRole('region', { name: 'Categories' });
+const siteCard = () => screen.getByRole('region', { name: 'Share' });
+const dailyCard = () => screen.getByRole('region', { name: 'Usage per day' });
 const pressedState = (element: HTMLElement) => element.getAttribute('aria-pressed');
 const isDimmedElement = (element: HTMLElement) => element.className.includes('opacity-40');
 
@@ -48,10 +48,17 @@ beforeEach(() => {
   stubResizeObserver();
 });
 
+const base = (report: RangeReport) => ({
+  report,
+  categories: [],
+  today: '2026-03-15',
+  endsToday: true,
+});
+
 describe('ReportCharts category selection', () => {
   it('dims the other categories in the list and the legend, and clears on a second click', async () => {
     const user = userEvent.setup();
-    render(<ReportCharts report={reportOf(everySite)} />);
+    render(<ReportCharts {...base(reportOf(everySite))} />);
     const listSocial = within(categoryCard()).getByRole('button', { name: /^Social/ });
     const listNews = within(categoryCard()).getByRole('button', { name: /^News/ });
     const legendNews = within(dailyCard()).getByRole('button', { name: 'News' });
@@ -70,7 +77,7 @@ describe('ReportCharts category selection', () => {
 
   it('selects from the legend and shares the selection with the list', async () => {
     const user = userEvent.setup();
-    render(<ReportCharts report={reportOf(everySite)} />);
+    render(<ReportCharts {...base(reportOf(everySite))} />);
     await user.click(within(dailyCard()).getByRole('button', { name: 'News' }));
     expect(pressedState(within(categoryCard()).getByRole('button', { name: /^News/ }))).toBe(
       'true',
@@ -82,7 +89,7 @@ describe('ReportCharts category selection', () => {
 
   it('offers a clear control while a category is selected', async () => {
     const user = userEvent.setup();
-    render(<ReportCharts report={reportOf(everySite)} />);
+    render(<ReportCharts {...base(reportOf(everySite))} />);
     expect(
       within(categoryCard()).queryByRole('button', { name: 'Show all' }),
     ).not.toBeInTheDocument();
@@ -95,9 +102,9 @@ describe('ReportCharts category selection', () => {
 
   it('drops the selection when its category leaves the data', async () => {
     const user = userEvent.setup();
-    const { rerender } = render(<ReportCharts report={reportOf(everySite)} />);
+    const { rerender } = render(<ReportCharts {...base(reportOf(everySite))} />);
     await user.click(within(categoryCard()).getByRole('button', { name: /^Social/ }));
-    rerender(<ReportCharts report={reportOf(['news.com', 'youtube.com'])} />);
+    rerender(<ReportCharts {...base(reportOf(['news.com', 'youtube.com']))} />);
     const news = within(categoryCard()).getByRole('button', { name: /^News/ });
     expect(pressedState(news)).toBe('false');
     expect(isDimmedElement(news)).toBe(false);
@@ -105,7 +112,7 @@ describe('ReportCharts category selection', () => {
 
   it('does not touch the site selection', async () => {
     const user = userEvent.setup();
-    render(<ReportCharts report={reportOf(everySite)} />);
+    render(<ReportCharts {...base(reportOf(everySite))} />);
     await user.click(within(categoryCard()).getByRole('button', { name: /^Social/ }));
     const siteButtons = within(siteCard()).getAllByRole('button');
     expect(siteButtons.every((button) => !isDimmedElement(button))).toBe(true);
@@ -115,7 +122,7 @@ describe('ReportCharts category selection', () => {
 describe('ReportCharts site selection', () => {
   it('dims the other sites in the pie legend and clears with a second click or the clear control', async () => {
     const user = userEvent.setup();
-    render(<ReportCharts report={reportOf(everySite)} />);
+    render(<ReportCharts {...base(reportOf(everySite))} />);
     const facebook = within(siteCard()).getByRole('button', { name: /^Facebook/ });
     const youtube = within(siteCard()).getByRole('button', { name: /^youtube.com/ });
 
@@ -133,16 +140,16 @@ describe('ReportCharts site selection', () => {
 
   it('keeps the folded "Other" slice out of the selection', () => {
     const hostnames = Array.from({ length: 8 }, (_, index) => `site${index}.com`);
-    render(<ReportCharts report={reportOf(hostnames)} />);
+    render(<ReportCharts {...base(reportOf(hostnames))} />);
     expect(within(siteCard()).getByText('Other')).toBeInTheDocument();
     expect(within(siteCard()).queryByRole('button', { name: /^Other/ })).not.toBeInTheDocument();
   });
 
   it('drops the selection when the site leaves the data', async () => {
     const user = userEvent.setup();
-    const { rerender } = render(<ReportCharts report={reportOf(everySite)} />);
+    const { rerender } = render(<ReportCharts {...base(reportOf(everySite))} />);
     await user.click(within(siteCard()).getByRole('button', { name: /^Facebook/ }));
-    rerender(<ReportCharts report={reportOf(['youtube.com'])} />);
+    rerender(<ReportCharts {...base(reportOf(['youtube.com']))} />);
     const youtube = within(siteCard()).getByRole('button', { name: /^youtube.com/ });
     expect(isDimmedElement(youtube)).toBe(false);
   });

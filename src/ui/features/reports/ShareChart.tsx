@@ -1,4 +1,4 @@
-import { formatClockDuration } from '@/core/reporting/format-duration';
+import { translateReportDuration } from '@/ui/lib/translate-duration';
 import { ClearSelectionButton } from './ClearSelectionButton';
 import { ColorSwatch } from './ColorSwatch';
 import type { ShareSlice } from './share-slices';
@@ -19,15 +19,15 @@ const sharePercent = (slice: ShareSlice, total: number) =>
 
 const isSelectable = (slice: ShareSlice) => slice.selectable !== false;
 
+// The prototype's legend shows the name and the share; the time stays for screen readers.
 function SliceDescription(props: { slice: ShareSlice; totalMilliseconds: number }) {
   const { slice, totalMilliseconds } = props;
   return (
     <>
       <ColorSwatch color={slice.color} />
-      <span>{slice.label}</span>
-      <span className="text-muted-foreground tabular-nums">
-        {formatClockDuration(slice.totalMilliseconds)} ({sharePercent(slice, totalMilliseconds)}%)
-      </span>
+      <span className="flex-1">{slice.label}</span>
+      <span className="sr-only">{translateReportDuration(slice.totalMilliseconds)}</span>
+      <span className="font-semibold tabular-nums">{sharePercent(slice, totalMilliseconds)}%</span>
     </>
   );
 }
@@ -39,7 +39,7 @@ function PickableLegendItem(props: LegendItemProps & { dimming: string }) {
       <button
         type="button"
         aria-pressed={props.selectedKey === slice.key}
-        className={`hover:bg-muted flex items-center gap-2 rounded-sm px-1 py-0.5 text-left ${props.dimming}`}
+        className={`hover:bg-muted flex w-full items-center gap-2 rounded-sm text-left ${props.dimming}`}
         onClick={() => props.onToggle(slice.key)}
       >
         <SliceDescription slice={slice} totalMilliseconds={props.totalMilliseconds} />
@@ -53,18 +53,20 @@ function ShareLegendItem(props: LegendItemProps) {
   const dimming = isDimmed(props.selectedKey, slice.key) ? 'opacity-40' : '';
   if (isSelectable(slice)) return <PickableLegendItem {...props} dimming={dimming} />;
   return (
-    <li className={`flex items-center gap-2 px-1 py-0.5 ${dimming}`}>
+    <li className={`flex items-center gap-2 ${dimming}`}>
       <SliceDescription slice={slice} totalMilliseconds={props.totalMilliseconds} />
     </li>
   );
 }
 
-// The legend is real text next to the pie: it names every slice for assistive technology, carries
-// the numbers the SVG slices only show on hover, and is the keyboard path to the linked selection.
-function ShareLegend(props: Omit<ShareChartProps, 'accessibleName'>) {
+/**
+ * The legend is real text under the bar: it names every slice for assistive technology, carries
+ * the time the bar only shows on hover, and is the keyboard path to the linked selection.
+ */
+export function ShareLegend(props: Omit<ShareChartProps, 'accessibleName'>) {
   return (
     <div className="flex flex-col gap-2">
-      <ul className="flex flex-col gap-1.5 text-[13px]">
+      <ul className="flex flex-col gap-2.5 text-xs">
         {props.slices.map((slice) => (
           <ShareLegendItem key={slice.key} {...props} slice={slice} />
         ))}
@@ -97,31 +99,20 @@ function ShareSegment(props: ShareChartProps & { slice: ShareSlice }) {
 
 /**
  * One horizontal bar split into each slice's share of the total, in the slice's color. The bar is
- * announced as one image; the legend beside it is the text and keyboard path to every slice.
+ * announced as one image; the legend under it is the text and keyboard path to every slice.
+ * Clicking a segment or its legend entry selects it (the others are dimmed); picking it again, or
+ * the clear control, shows all.
  */
-function ShareBar(props: ShareChartProps) {
+export function ShareBar(props: ShareChartProps) {
   return (
     <div
       role="img"
       aria-label={props.accessibleName}
-      className="flex h-[26px] w-full gap-0.5 overflow-hidden rounded-md"
+      className="flex h-[26px] w-full gap-0.5 overflow-hidden rounded-lg"
     >
       {props.slices.map((slice) => (
         <ShareSegment key={slice.key} {...props} slice={slice} />
       ))}
-    </div>
-  );
-}
-
-/**
- * Share of each slice of the total as a stacked bar, with a text legend. Clicking a segment or its
- * legend entry selects it (the others are dimmed); picking it again, or the clear control, shows all.
- */
-export function ShareChart(props: ShareChartProps) {
-  return (
-    <div className="flex flex-col gap-4">
-      <ShareBar {...props} />
-      <ShareLegend {...props} />
     </div>
   );
 }

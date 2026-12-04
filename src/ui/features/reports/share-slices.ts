@@ -14,19 +14,21 @@ export interface ShareSlice {
 
 // More slices than this make a pie unreadable, so the tail is folded into "Other".
 const MAX_SITE_SLICES = 6;
+// The prototype's series order (green, blue, rose, amber, olive); sites past the fifth, and the
+// folded "Other", share one neutral gray.
 const SITE_COLORS = [
-  'var(--chart-1)',
-  'var(--chart-2)',
-  'var(--chart-3)',
-  'var(--chart-4)',
-  'var(--chart-5)',
+  'var(--category-green)',
+  'var(--category-blue)',
+  'var(--category-rose)',
+  'var(--category-amber)',
+  'var(--category-olive)',
 ];
-const NEUTRAL_COLOR = 'var(--muted-foreground)';
+const NEUTRAL_COLOR = 'var(--chart-neutral)';
 const OTHER_KEY = 'other';
 
 /** The color of the site at `index` of the ranking; bars and the share chart agree on it. */
 export function siteColorAt(index: number): string {
-  return SITE_COLORS[index % SITE_COLORS.length] ?? NEUTRAL_COLOR;
+  return SITE_COLORS[index] ?? NEUTRAL_COLOR;
 }
 
 function foldTail(slices: ShareSlice[]): ShareSlice[] {

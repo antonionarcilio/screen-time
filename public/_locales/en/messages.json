@@ -2056,5 +2056,341 @@
   },
   "aiPromptTextResponseFormat": {
     "message": "Answer with: 1) what changed, 2) the main point of attention, 3) three actions for the next week. Separate what the data shows from what is an assumption, and ask before assuming a context I did not give."
+  },
+  "aiPromptExportCsv": {
+    "message": "Export CSV"
+  },
+  "aiPromptExportJson": {
+    "message": "Export JSON"
+  },
+  "durationSecondUnit": {
+    "message": "s"
+  },
+  "reportsAdherenceColumnAverage": {
+    "message": "Average used"
+  },
+  "reportsAdherenceColumnDays": {
+    "message": "Last 7 days"
+  },
+  "reportsAdherenceColumnExtra": {
+    "message": "Extra minutes"
+  },
+  "reportsAdherenceColumnLimit": {
+    "message": "Limit"
+  },
+  "reportsAdherenceColumnReachedAt": {
+    "message": "Average time reached"
+  },
+  "reportsAdherenceColumnStatus": {
+    "message": "Status"
+  },
+  "reportsAdherenceColumnTarget": {
+    "message": "Target"
+  },
+  "reportsAdherenceEmpty": {
+    "message": "No active limit. Create limits in the Limits tab to follow how you keep them."
+  },
+  "reportsAdherenceKindCategory": {
+    "message": "Category"
+  },
+  "reportsAdherenceKindSite": {
+    "message": "Site"
+  },
+  "reportsAdherenceReached": {
+    "message": "Reached the limit"
+  },
+  "reportsAdherenceReachedExtra": {
+    "message": "Reached + extra"
+  },
+  "reportsAdherenceScore": {
+    "message": "$V1$ / $V2$ days within the limit · $V3$%",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      },
+      "v3": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportsAdherenceStatusNone": {
+    "message": "No limit"
+  },
+  "reportsAdherenceStatusReached": {
+    "message": "Reached"
+  },
+  "reportsAdherenceStatusWithin": {
+    "message": "Within"
+  },
+  "reportsAdherenceSubtitle": {
+    "message": "How you kept each limit over the last 7 days"
+  },
+  "reportsAdherenceTitle": {
+    "message": "Limit adherence"
+  },
+  "reportsAdherenceUnused": {
+    "message": "Unused"
+  },
+  "reportsAdherenceWithin": {
+    "message": "Within the limit"
+  },
+  "reportsCategoriesTitle": {
+    "message": "Categories"
+  },
+  "reportsCategorizeLink": {
+    "message": "Categorize sites →"
+  },
+  "reportsChipTotalLabel": {
+    "message": "Total"
+  },
+  "reportsDailyUsageSubtitle": {
+    "message": "Time per category $V1$",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsDailyUsageTitle": {
+    "message": "Usage per day"
+  },
+  "reportsDeltaLimitsReachedMany": {
+    "message": "in $V1$ limits reached",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsDeltaLimitsReachedNone": {
+    "message": "no limit reached"
+  },
+  "reportsDeltaLimitsReachedOne": {
+    "message": "in 1 limit reached"
+  },
+  "reportsDeltaNewSitesMany": {
+    "message": "+$V1$ new",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsDeltaNewSitesOne": {
+    "message": "+1 new"
+  },
+  "reportsDeltaNoNewSites": {
+    "message": "none new"
+  },
+  "reportsDeltaTopCategoryShare": {
+    "message": "$V1$% of the time",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsDeltaUnavailable": {
+    "message": "nothing to compare with"
+  },
+  "reportsDeltaVsPreviousPeriod": {
+    "message": "$V1$ vs previous period",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsDeltaVsPreviousWeek": {
+    "message": "$V1$ vs previous week",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsDeltaVsYesterday": {
+    "message": "$V1$ vs yesterday",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsExtraMinutesValue": {
+    "message": "$V1$ min",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSectionEvolutionDescription": {
+    "message": "How this week compares with the previous one and how the time splits into sessions."
+  },
+  "reportsSectionEvolutionTitle": {
+    "message": "Progress and habits"
+  },
+  "reportsSectionLimitsDescription": {
+    "message": "How well you kept the limits you set."
+  },
+  "reportsSectionLimitsTitle": {
+    "message": "Limits"
+  },
+  "reportsSectionSummaryDescription": {
+    "message": "Build a summary for an AI or take the data to a spreadsheet."
+  },
+  "reportsSectionSummaryTitle": {
+    "message": "Summary and export"
+  },
+  "reportsSeeAllSites": {
+    "message": "See all sites →"
+  },
+  "reportsSeeFewerSites": {
+    "message": "See fewer sites"
+  },
+  "reportsSessionsAverage": {
+    "message": "average $V1$",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSessionsCountLabel": {
+    "message": "Sessions"
+  },
+  "reportsSessionsEmpty": {
+    "message": "No sessions in this range."
+  },
+  "reportsSessionsInsight": {
+    "message": "Long sessions are $V1$% of the sessions and take up $V2$% of your time.",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsSessionsLong": {
+    "message": "Long · over 30 min"
+  },
+  "reportsSessionsMedium": {
+    "message": "Medium · 5 to 30 min"
+  },
+  "reportsSessionsNote": {
+    "message": "Average length $V1$ · the longest lasted $V2$.",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsSessionsShort": {
+    "message": "Short · up to 5 min"
+  },
+  "reportsSessionsSubtitle": {
+    "message": "Each continuous stretch on a site"
+  },
+  "reportsSessionsTimeLabel": {
+    "message": "Time"
+  },
+  "reportsSessionsTitle": {
+    "message": "Sessions"
+  },
+  "reportsSharePerSite": {
+    "message": "by site"
+  },
+  "reportsShareTitle": {
+    "message": "Share"
+  },
+  "reportsShareTotalCaption": {
+    "message": "total in the range"
+  },
+  "reportsSiteRankingSubtitle": {
+    "message": "Ranking of the most used sites $V1$",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSitesRestMany": {
+    "message": "+ $V1$ smaller sites · $V2$",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsSitesRestOne": {
+    "message": "+ $V1$ smaller site · $V2$",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsSummaryExtraMinutes": {
+    "message": "Extra minutes requested"
+  },
+  "reportsSummaryToday": {
+    "message": "Total time today"
+  },
+  "reportsTopSitesInsight": {
+    "message": "The $V1$ largest sites hold $V2$% of the time.",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      },
+      "v2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportsUncategorizedInsight": {
+    "message": "$V1$ still have no category.",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsWeeklyCurrentLabel": {
+    "message": "This week"
+  },
+  "reportsWeeklyPreviousLabel": {
+    "message": "Previous week"
+  },
+  "reportsWeeklySubtitle": {
+    "message": "Time per day, 7 days against the 7 before"
+  },
+  "reportsWeeklyTitle": {
+    "message": "This week × previous week"
+  },
+  "reportsWindowLastDays": {
+    "message": "in the last $V1$ days",
+    "placeholders": {
+      "v1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsWindowPeriod": {
+    "message": "in the range"
   }
 }

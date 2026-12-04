@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test, type ColorScheme } from './extension-fixtures';
 import { settle } from './settle';
 
-const TALL_VIEWPORT_HEIGHT = 1900;
+const TALL_VIEWPORT_HEIGHT = 3500;
 const COLOR_SCHEMES: ColorScheme[] = ['light', 'dark'];
 
 async function openReports(
@@ -11,7 +11,11 @@ async function openReports(
 ): Promise<Page> {
   const page = await openPage('options.html', colorScheme);
   await page.locator('[role="tab"][id$="-trigger-reports"]').click();
-  await expect(page.getByRole('region', { name: 'Participação por site' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Participação', exact: true })).toBeVisible();
+  // The heatmap and the insight cards load on their own queries; waiting keeps the page height steady.
+  await expect(page.getByRole('grid')).toBeVisible();
+  await expect(page.getByText('Tempo total hoje')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Aderência aos limites' })).toBeVisible();
   return page;
 }
 
@@ -21,6 +25,11 @@ async function screenshotFullPage(page: Page, name: string): Promise<void> {
   // The Options page scrolls inside its own container, so a tall viewport shows the whole tab.
   await page.setViewportSize({ width: 1280, height: TALL_VIEWPORT_HEIGHT });
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  // Clicking a control scrolls the page and leaves the pointer over a heatmap cell (its readout).
+  await page.mouse.move(0, 0);
+  await page.evaluate(() =>
+    document.querySelectorAll('*').forEach((element) => element.scrollTo?.(0, 0)),
+  );
   await settle(page);
   await expect(page).toHaveScreenshot(name);
 }
@@ -35,7 +44,7 @@ for (const colorScheme of COLOR_SCHEMES) {
     const page = await openReports(openPage, colorScheme);
     await page.getByRole('button', { name: 'Sex' }).click();
     await page
-      .getByRole('region', { name: 'Participação por categoria' })
+      .getByRole('region', { name: 'Categorias', exact: true })
       .getByRole('button')
       .first()
       .click();

@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build:visual": "wxt build --mode visual",
+    "roadmap": "node scripts/roadmap.ts",
     "check:production": "wxt build && node scripts/check-production-absence.ts",
     "test:visual": "pnpm build:visual && playwright test",
     "test:visual:update": "pnpm build:visual && playwright test --update-snapshots"

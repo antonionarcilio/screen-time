@@ -8,5 +8,7 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: 'disabled' } },
+  // 20 pixels absolute, not a ratio: a ratio of 0.2 % (about 2000 pixels of a page) hid a shrunken
+  // search box and stale baselines. The AI card varies by up to 4 pixels between runs.
+  expect: { toHaveScreenshot: { maxDiffPixels: 20, animations: 'disabled' } },
 });

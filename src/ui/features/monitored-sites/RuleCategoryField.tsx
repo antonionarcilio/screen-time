@@ -1,7 +1,8 @@
 import { translate } from '@/platform/translate';
 import type { Category } from '@/schemas/category';
+import { ChevronSelect } from '@/ui/components/ChevronSelect';
 import { FormField } from '@/ui/components/FormField';
-import { NativeSelect } from '@/ui/components/ui/native-select';
+import { SITE_SELECT_CLASS } from './site-select-class';
 
 interface RuleCategoryFieldProps {
   categories: readonly Category[];
@@ -28,14 +29,14 @@ export function RuleCategoryField({ categories, value, onChange }: RuleCategoryF
   return (
     <FormField label={translate('monitoredSitesCategoryLabel')}>
       {(control) => (
-        <NativeSelect
+        <ChevronSelect
           {...control}
-          className="w-full text-[13px]"
+          className={SITE_SELECT_CLASS}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         >
           <CategoryOptions categories={categories} />
-        </NativeSelect>
+        </ChevronSelect>
       )}
     </FormField>
   );

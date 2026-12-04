@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { addMonitoringRule, listMonitoringRules } from '@/storage/monitoring-rule-repository';
+import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
 import { installEnglishTranslations } from '@/testing/install-translations';
 import { stubResizeObserver } from '@/testing/stub-resize-observer';
 import { MonitoredSitesSection } from './MonitoredSitesSection';
@@ -11,7 +12,7 @@ const facebookDraft = { hostnamePattern: 'facebook.com', displayName: 'Facebook'
 async function renderSection() {
   installEnglishTranslations();
   stubResizeObserver();
-  render(<MonitoredSitesSection />);
+  render(<MonitoredSitesSection database={createMemoryScreenTimeDatabase()} />);
   await screen.findByRole('button', { name: 'Add site' });
 }
 
@@ -21,7 +22,7 @@ async function fillAddForm(
   name: string,
 ) {
   await user.click(screen.getByRole('button', { name: 'Add site' }));
-  await user.type(screen.getByLabelText('Site (hostname)'), hostname);
+  await user.type(screen.getByLabelText('Domain'), hostname);
   const nameInput = screen.getByLabelText('Display name');
   await user.clear(nameInput);
   await user.type(nameInput, name);
@@ -31,7 +32,7 @@ async function fillAddForm(
 describe('MonitoredSitesSection', () => {
   it('shows the empty state when there are no rules', async () => {
     await renderSection();
-    expect(screen.getByText(/No sites yet/)).toBeInTheDocument();
+    expect(screen.getByText(/No monitored sites yet/)).toBeInTheDocument();
   });
 
   it('opens the add dialog from the empty state too', async () => {
@@ -61,7 +62,7 @@ describe('MonitoredSitesSection', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add site' }));
     await user.click(screen.getByRole('switch', { name: 'Monitor this site' }));
-    await user.type(screen.getByLabelText('Site (hostname)'), 'facebook.com');
+    await user.type(screen.getByLabelText('Domain'), 'facebook.com');
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add site' }));
 
     expect(await screen.findByRole('switch', { name: 'Monitor Facebook' })).not.toBeChecked();
@@ -73,7 +74,7 @@ describe('MonitoredSitesSection', () => {
     await renderSection();
 
     await user.click(screen.getByRole('button', { name: 'Add site' }));
-    await user.type(screen.getByLabelText('Site (hostname)'), 'facebook.com');
+    await user.type(screen.getByLabelText('Domain'), 'facebook.com');
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -95,7 +96,7 @@ describe('MonitoredSitesSection', () => {
     const nameInput = screen.getByLabelText('Display name');
     await user.clear(nameInput);
     await user.type(nameInput, 'Meta Facebook');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     expect(await screen.findByText('Meta Facebook')).toBeInTheDocument();
     expect(await listMonitoringRules()).toMatchObject([{ displayName: 'Meta Facebook' }]);
@@ -121,8 +122,11 @@ describe('MonitoredSitesSection', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Edit Facebook' }));
     await user.click(screen.getByRole('button', { name: 'Remove site' }));
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove site' }),
+    );
 
-    expect(await screen.findByText(/No sites yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/No monitored sites yet/)).toBeInTheDocument();
     expect(await listMonitoringRules()).toEqual([]);
   });
 
@@ -146,8 +150,11 @@ describe('MonitoredSitesSection', () => {
     await renderSection();
 
     await user.click(await screen.findByRole('button', { name: 'Remove Facebook' }));
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove site' }),
+    );
 
-    expect(await screen.findByText(/No sites yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/No monitored sites yet/)).toBeInTheDocument();
     expect(await listMonitoringRules()).toEqual([]);
   });
 
@@ -160,15 +167,25 @@ describe('MonitoredSitesSection', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('"https://facebook.com/feed" is not a valid site');
     expect(alert).toHaveTextContent('hostname like facebook.com');
-    expect(screen.getByLabelText('Site (hostname)')).toBeInvalid();
+    expect(screen.getByLabelText('Domain')).toBeInvalid();
     expect(await listMonitoringRules()).toEqual([]);
   });
 
-  it('shows an error for a missing display name', async () => {
+  it('uses the domain as the name when the display name is left empty', async () => {
     const user = userEvent.setup();
     await renderSection();
 
-    await fillAddForm(user, 'facebook.com', '   ');
+    await fillAddForm(user, 'WWW.Facebook.com', '   ');
+
+    expect(await screen.findByRole('switch', { name: 'Monitor facebook.com' })).toBeChecked();
+    expect(await listMonitoringRules()).toMatchObject([{ displayName: 'facebook.com' }]);
+  });
+
+  it('shows an error for a display name that is too long', async () => {
+    const user = userEvent.setup();
+    await renderSection();
+
+    await fillAddForm(user, 'facebook.com', 'x'.repeat(81));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('is not a valid display name');
   });
@@ -187,31 +204,22 @@ describe('MonitoredSitesSection', () => {
     expect(await listMonitoringRules()).toHaveLength(1);
   });
 
-  it('rejects an edit that would duplicate another rule', async () => {
+  it('shows the domain read-only when editing, with the note that it cannot be changed', async () => {
     const user = userEvent.setup();
     await addMonitoringRule(facebookDraft);
-    await addMonitoringRule({
-      hostnamePattern: 'youtube.com',
-      displayName: 'YouTube',
-      enabled: true,
-    });
     await renderSection();
 
-    await user.click(await screen.findByRole('button', { name: 'Edit YouTube' }));
-    const hostnameInput = screen.getByLabelText('Site (hostname)');
-    await user.clear(hostnameInput);
-    await user.type(hostnameInput, 'facebook.com');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(await screen.findByRole('button', { name: 'Edit Facebook' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      '"facebook.com" is already in your list',
-    );
+    expect(screen.getByLabelText('Domain')).toHaveAttribute('readonly');
+    expect(screen.getByLabelText('Domain')).toHaveValue('facebook.com');
+    expect(screen.getByText('The domain cannot be changed.')).toBeInTheDocument();
   });
 
   it('shows why the list could not be read when stored rules are corrupted', async () => {
     await fakeBrowser.storage.local.set({ monitoringRules: 'not a list' });
     installEnglishTranslations();
-    render(<MonitoredSitesSection />);
+    render(<MonitoredSitesSection database={createMemoryScreenTimeDatabase()} />);
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Could not read your monitored sites',
     );

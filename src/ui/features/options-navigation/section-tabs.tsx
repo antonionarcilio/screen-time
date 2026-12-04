@@ -46,7 +46,7 @@ export const SECTION_TABS: SectionTab[] = [
     icon: GlobeIcon,
     titleMessageName: 'monitoredSitesTitle',
     descriptionMessageName: 'monitoredSitesDescription',
-    render: () => <MonitoredSitesSection />,
+    render: (database) => <MonitoredSitesSection database={database} />,
   },
   {
     value: 'categories',

@@ -24,22 +24,22 @@
     "message": "O tempo é registrado apenas para os sites desta lista. Um site também vale para seus subdomínios: facebook.com inclui m.facebook.com."
   },
   "monitoredSitesHostnameLabel": {
-    "message": "Site (nome do host)"
+    "message": "Domínio"
   },
   "monitoredSitesHostnamePlaceholder": {
-    "message": "facebook.com"
+    "message": "exemplo.com"
   },
   "monitoredSitesDisplayNameLabel": {
     "message": "Nome de exibição"
   },
   "monitoredSitesDisplayNamePlaceholder": {
-    "message": "Facebook"
+    "message": "Ex.: Exemplo"
   },
   "monitoredSitesAddButton": {
     "message": "Adicionar site"
   },
   "monitoredSitesSaveButton": {
-    "message": "Salvar"
+    "message": "Salvar alterações"
   },
   "monitoredSitesCancelButton": {
     "message": "Cancelar"
@@ -75,7 +75,7 @@
     }
   },
   "monitoredSitesEmpty": {
-    "message": "Nenhum site ainda"
+    "message": "Nenhum site monitorado ainda"
   },
   "monitoredSitesLoading": {
     "message": "Carregando seus sites monitorados..."
@@ -1859,7 +1859,7 @@
     "message": "Sem https:// ou caminhos, apenas o domínio."
   },
   "monitoredSitesDisplayNameHint": {
-    "message": "Sugerido a partir do site; você pode alterar."
+    "message": "Opcional. Se vazio, usamos o domínio."
   },
   "monitoredSitesEnabledLabel": {
     "message": "Monitorar este site"
@@ -1883,6 +1883,41 @@
   },
   "monitoredSitesRemoveDialogDescription": {
     "message": "Esta ação remove o site da lista de monitoramento."
+  },
+  "monitoredSitesHostnameLockedHint": {
+    "message": "O domínio não pode ser alterado."
+  },
+  "monitoredSitesSearchPlaceholder": {
+    "message": "Buscar site..."
+  },
+  "monitoredSitesSearchLabel": {
+    "message": "Buscar site"
+  },
+  "monitoredSitesCategoryFilterLabel": {
+    "message": "Filtrar por categoria"
+  },
+  "monitoredSitesCategoryFilterOption": {
+    "message": "Categoria: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "monitoredSitesCategoryFilterAll": {
+    "message": "Todas"
+  },
+  "monitoredSitesNoResults": {
+    "message": "Nenhum site corresponde à busca ou ao filtro."
+  },
+  "monitoredSitesRemoveWarningWithHistory": {
+    "message": "O histórico de uso e os limites diários deste site também serão apagados. Não é possível desfazer."
+  },
+  "monitoredSitesRemoveWarningKeepingHistory": {
+    "message": "Os limites diários deste site também serão apagados. Não é possível desfazer."
+  },
+  "monitoredSitesKeepHistoryLabel": {
+    "message": "Manter o histórico nos relatórios"
   },
   "settingsCardGeneralTitle": {
     "message": "Geral"

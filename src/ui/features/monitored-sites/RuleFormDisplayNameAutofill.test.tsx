@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { addMonitoringRule, listMonitoringRules } from '@/storage/monitoring-rule-repository';
+import { createMemoryScreenTimeDatabase } from '@/testing/memory-screen-time-database';
 import { installEnglishTranslations } from '@/testing/install-translations';
 import { stubResizeObserver } from '@/testing/stub-resize-observer';
 import { MonitoredSitesSection } from './MonitoredSitesSection';
@@ -10,7 +11,7 @@ type User = ReturnType<typeof userEvent.setup>;
 async function renderSection() {
   installEnglishTranslations();
   stubResizeObserver();
-  render(<MonitoredSitesSection />);
+  render(<MonitoredSitesSection database={createMemoryScreenTimeDatabase()} />);
   await screen.findByRole('button', { name: 'Add site' });
 }
 
@@ -18,7 +19,7 @@ async function openAddDialog(user: User) {
   await user.click(await screen.findByRole('button', { name: 'Add site' }));
 }
 
-const hostnameField = () => screen.getByLabelText('Site (hostname)');
+const hostnameField = () => screen.getByLabelText('Domain');
 const nameField = () => screen.getByLabelText('Display name');
 
 describe('display name autofill in the add form', () => {
@@ -98,15 +99,15 @@ describe('display name autofill when editing an existing rule', () => {
     return within(screen.getByRole('dialog'));
   }
 
-  it('never changes the saved name when the hostname is edited', async () => {
+  it('keeps the saved name and the domain untouched when only the status changes', async () => {
     const user = userEvent.setup();
     const row = await openEditor(user);
-    const hostname = row.getByLabelText('Site (hostname)');
-    await user.clear(hostname);
-    await user.type(hostname, 'youtube.com');
+    expect(row.getByLabelText('Domain')).toHaveValue('facebook.com');
     expect(row.getByLabelText('Display name')).toHaveValue('My Feed');
-    await user.click(row.getByRole('button', { name: 'Save' }));
+    await user.click(row.getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByText('My Feed')).toBeInTheDocument();
-    expect(await listMonitoringRules()).toMatchObject([{ displayName: 'My Feed' }]);
+    expect(await listMonitoringRules()).toMatchObject([
+      { hostnamePattern: 'facebook.com', displayName: 'My Feed' },
+    ]);
   });
 });

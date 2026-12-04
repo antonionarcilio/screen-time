@@ -147,6 +147,16 @@ describe('describeActiveSite: first-to-exhaust limit', () => {
     expect(description.limit).toMatchObject({ state: 'near', remainingMilliseconds: 12 * MINUTE });
   });
 
+  it('is near from the chosen minutes left instead of 80%, once the limit has them', () => {
+    const limits = [{ ...siteLimit, warningMinutes: 5 }];
+
+    const before = describeWith({ limits, intervals: facebookFor(54) });
+    const after = describeWith({ limits, intervals: facebookFor(55) });
+
+    expect(before.limit).toMatchObject({ state: 'ok' });
+    expect(after.limit).toMatchObject({ state: 'near', remainingMilliseconds: 5 * MINUTE });
+  });
+
   it('is exhausted at the allowance, with nothing remaining, for soft and hard limits alike', () => {
     const soft = describeWith({ limits: [siteLimit], intervals: facebookFor(60) });
     const hard = describeWith({

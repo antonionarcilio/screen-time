@@ -53,7 +53,7 @@ function buildCategories(): Configuration['categories'] {
   ];
 }
 
-// Instagram is past its allowance today (block page), YouTube is near it (80% warning).
+// Instagram is past its allowance today (block page), YouTube is near it (inside the 5-minute warning).
 function buildLimits(): Configuration['limits'] {
   return [
     limit(INSTAGRAM_LIMIT_ID, 'rule', 'rule-instagram.com', 20, 'soft'),
@@ -75,6 +75,8 @@ function limit(
     allowanceMinutes,
     mode,
     extraMinutes: 5,
+    // The prototype's "Aviso antes" value; YouTube (4 minutes left) is inside it.
+    warningMinutes: 5,
     enabled: true,
   };
 }

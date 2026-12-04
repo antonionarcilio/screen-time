@@ -36,7 +36,41 @@ describe('limitWarning', () => {
   });
 });
 
+describe('limitWarning with warning minutes', () => {
+  it('warns when the time left is at most the chosen minutes', () => {
+    expect(limitWarning(standing(54.9, { warningMinutes: 5 }))).toBeNull();
+    expect(limitWarning(standing(55, { warningMinutes: 5 }))).toEqual({ percentUsed: 91 });
+  });
+
+  it('ignores the 80% default once minutes are chosen', () => {
+    expect(limitWarning(standing(50, { warningMinutes: 5 }))).toBeNull();
+  });
+
+  it('measures the minutes against the effective allowance, extra minutes included', () => {
+    const raised = { warningMinutes: 5, allowanceMilliseconds: 65 * MINUTE };
+    expect(limitWarning(standing(59, raised))).toBeNull();
+    expect(limitWarning(standing(60, raised))).toEqual({ percentUsed: 92 });
+  });
+
+  it('warns from the first minute when the minutes exceed the allowance', () => {
+    expect(limitWarning(standing(0, { warningMinutes: 90 }))).toEqual({ percentUsed: 0 });
+  });
+
+  it('still has no warning once exhausted or paused', () => {
+    expect(limitWarning(standing(60, { warningMinutes: 5 }))).toBeNull();
+    expect(limitWarning(standing(58, { warningMinutes: 5, enabled: false }))).toBeNull();
+  });
+});
+
 describe('warningStartsAt', () => {
+  it('is the moment the time left reaches the chosen minutes', () => {
+    expect(warningStartsAt(standing(30, { warningMinutes: 5 }), NOW)).toBe(NOW + 25 * MINUTE);
+  });
+
+  it('is null when the chosen minutes are already reached', () => {
+    expect(warningStartsAt(standing(56, { warningMinutes: 5 }), NOW)).toBeNull();
+  });
+
   it('is the moment the usage reaches 80% if time keeps counting', () => {
     expect(warningStartsAt(standing(30), NOW)).toBe(NOW + 18 * MINUTE);
   });

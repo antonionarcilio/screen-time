@@ -1,8 +1,9 @@
 import { translate } from '@/platform/translate';
+import type { LimitTarget } from '@/schemas/limit';
 import type { Category } from '@/schemas/category';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
 import { FormField, type FormFieldControlProps } from '@/ui/components/FormField';
-import { NativeSelect } from '@/ui/components/ui/native-select';
+import { ChevronSelect } from '@/ui/components/ChevronSelect';
 import { listCategoryOptions, listSiteOptions, type TargetOption } from './limit-target-choice';
 
 interface LimitTargetFieldProps {
@@ -12,6 +13,11 @@ interface LimitTargetFieldProps {
   errorMessage?: string;
   /** Editing keeps the target: a limit is for one site or category for its whole life. */
   locked: boolean;
+  /**
+   * Set in the dialogs, where "Apply to" already chose sites or categories: the field then lists
+   * only that kind under its own label. Unset, one list holds both kinds (the inline card).
+   */
+  kind?: LimitTarget['kind'];
   className?: string;
   labelClassName?: string;
   onChange: (choice: string) => void;
@@ -36,7 +42,28 @@ function OptionGroup({
   );
 }
 
-function TargetOptions(props: Pick<LimitTargetFieldProps, 'rules' | 'categories'>) {
+const KIND_MESSAGES = {
+  rule: { label: 'limitsSiteLabel', placeholder: 'limitsSitePlaceholder' },
+  category: { label: 'limitsCategoryLabel', placeholder: 'limitsCategoryPlaceholder' },
+} as const;
+
+function KindOptions({ props, kind }: { props: LimitTargetFieldProps; kind: LimitTarget['kind'] }) {
+  const options =
+    kind === 'rule' ? listSiteOptions(props.rules) : listCategoryOptions(props.categories);
+  return (
+    <>
+      <option value="">{translate(KIND_MESSAGES[kind].placeholder)}</option>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </>
+  );
+}
+
+function TargetOptions(props: LimitTargetFieldProps) {
+  if (props.kind !== undefined) return <KindOptions props={props} kind={props.kind} />;
   return (
     <>
       <option value="">{translate('limitsTargetPlaceholder')}</option>
@@ -54,15 +81,15 @@ function TargetOptions(props: Pick<LimitTargetFieldProps, 'rules' | 'categories'
 
 function TargetSelect(props: LimitTargetFieldProps & { control: FormFieldControlProps }) {
   return (
-    <NativeSelect
+    <ChevronSelect
       {...props.control}
       className="w-full text-[13px]"
       value={props.value}
       disabled={props.locked}
       onChange={(event) => props.onChange(event.target.value)}
     >
-      <TargetOptions rules={props.rules} categories={props.categories} />
-    </NativeSelect>
+      <TargetOptions {...props} />
+    </ChevronSelect>
   );
 }
 
@@ -70,7 +97,7 @@ function TargetSelect(props: LimitTargetFieldProps & { control: FormFieldControl
 export function LimitTargetField(props: LimitTargetFieldProps) {
   return (
     <FormField
-      label={translate('limitsTargetLabel')}
+      label={translate(props.kind ? KIND_MESSAGES[props.kind].label : 'limitsTargetLabel')}
       error={props.errorMessage}
       className={props.className}
       labelClassName={props.labelClassName}

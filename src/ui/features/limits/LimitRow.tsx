@@ -6,12 +6,11 @@ import type { Category } from '@/schemas/category';
 import type { Limit } from '@/schemas/limit';
 import type { MonitoringRule } from '@/schemas/monitoring-rule';
 import { removeLimit, setLimitEnabled } from '@/storage/limit-repository';
-import { Badge } from '@/ui/components/ui/badge';
 import { Button } from '@/ui/components/ui/button';
 import { Progress } from '@/ui/components/ui/progress';
 import { Switch } from '@/ui/components/ui/switch';
 import { TableCell, TableRow } from '@/ui/components/ui/table';
-import { translateDuration } from '@/ui/lib/translate-duration';
+import { translateLimitMinutes } from '@/ui/lib/translate-limit-minutes';
 import { cn } from '@/ui/lib/utils';
 import { DeleteLimitDialog } from './DeleteLimitDialog';
 import { EditLimitDialog } from './LimitDialogs';
@@ -28,47 +27,39 @@ export interface LimitRowProps {
   usageMilliseconds: number;
 }
 
-function minutesAsDuration(minutes: number): string {
-  return translateDuration(minutes * MILLISECONDS_PER_MINUTE);
-}
-
-interface TargetCellProps {
-  limit: Limit;
-  targetName: string;
-  exhausted: boolean;
-}
-
-function TargetCell({ limit, targetName, exhausted }: TargetCellProps) {
+function TargetCell({ targetName }: { targetName: string }) {
   return (
     <TableCell className="px-0 first:pl-4">
-      <div className="flex items-center gap-2">
-        <span className="text-[13px]">{targetName}</span>
-        {exhausted && <Badge tone="danger">{translate('limitsExhaustedMarker')}</Badge>}
-        {!limit.enabled && <Badge>{translate('limitsPausedMarker')}</Badge>}
-      </div>
+      <span className="text-[13px]">{targetName}</span>
     </TableCell>
   );
 }
 
+// Limits saved before the warning minutes existed warn at the default share of the allowance.
+function warningText(limit: Limit): string {
+  if (limit.warningMinutes === undefined) return translate('limitsWarningDefault');
+  return translateLimitMinutes(limit.warningMinutes);
+}
+
 function LimitFigureCells({ limit }: { limit: Limit }) {
-  const soft = limit.mode === 'soft';
   const muted = 'text-muted-foreground px-0 text-[13px]';
   return (
     <>
       <TableCell className="px-0 text-[13px]">
-        {minutesAsDuration(limit.allowanceMinutes)}
+        {translateLimitMinutes(limit.allowanceMinutes)}
       </TableCell>
       <TableCell className={muted}>
-        {translate(soft ? 'limitsModeSoft' : 'limitsModeHard')}
+        {translate(limit.mode === 'soft' ? 'limitsModeSoft' : 'limitsModeHard')}
       </TableCell>
-      <TableCell className={muted}>{soft ? minutesAsDuration(limit.extraMinutes) : '-'}</TableCell>
+      <TableCell className={muted}>{warningText(limit)}</TableCell>
     </>
   );
 }
 
+// Whole minutes, as the prototype writes it: "38/45 min".
 function usageText(limit: Limit, usageMilliseconds: number): string {
-  const used = translateDuration(usageMilliseconds);
-  return translate('limitsUsage', [used, translateDuration(allowanceMilliseconds(limit))]);
+  const usedMinutes = Math.floor(usageMilliseconds / MILLISECONDS_PER_MINUTE);
+  return translate('limitsUsage', [String(usedMinutes), String(limit.allowanceMinutes)]);
 }
 
 function usagePercent(limit: Limit, usageMilliseconds: number): number {
@@ -188,6 +179,7 @@ function RowDialogs(props: LimitRowProps & RowDialogState & { targetName: string
       />
       <DeleteLimitDialog
         targetName={props.targetName}
+        targetKind={limit.target.kind}
         open={props.deleting}
         onOpenChange={props.setDeleting}
         onConfirm={() => void removeLimit(limit.id)}
@@ -218,8 +210,8 @@ export function LimitRow(props: LimitRowProps) {
   const targetName = describeTarget(props);
   const exhausted = isLimitExhausted(limit, usageMilliseconds);
   return (
-    <TableRow className="h-[52px]">
-      <TargetCell limit={limit} targetName={targetName} exhausted={exhausted} />
+    <TableRow className={cn('h-[52px]', !limit.enabled && 'opacity-60')}>
+      <TargetCell targetName={targetName} />
       <LimitFigureCells limit={limit} />
       <UsageCell limit={limit} usageMilliseconds={usageMilliseconds} exhausted={exhausted} />
       <ActionsCell

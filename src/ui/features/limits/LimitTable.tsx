@@ -6,13 +6,14 @@ import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/ui/compone
 import { LimitRow } from './LimitRow';
 
 // Fixed widths per column; the target column takes whatever is left.
+// The widths are the prototype's; the last one adds the 16px the row padding takes from its 90px.
 const COLUMN_HEADERS = [
   { messageName: 'limitsColumnTarget', className: 'pl-4' },
-  { messageName: 'limitsColumnAllowance', className: 'w-[110px]' },
+  { messageName: 'limitsColumnAllowance', className: 'w-[100px]' },
   { messageName: 'limitsColumnMode', className: 'w-[90px]' },
-  { messageName: 'limitsColumnExtra', className: 'w-[100px]' },
-  { messageName: 'limitsColumnUsage', className: 'w-[290px]' },
-  { messageName: 'limitsColumnActions', className: 'w-[140px] pr-4' },
+  { messageName: 'limitsColumnWarning', className: 'w-[100px]' },
+  { messageName: 'limitsColumnUsage', className: 'w-[260px]' },
+  { messageName: 'limitsColumnActions', className: 'w-[106px] pr-4' },
 ];
 
 interface LimitTableProps {
@@ -51,7 +52,7 @@ function LimitTableRows({ limits, usageByLimitId, ...context }: LimitTableProps)
   ));
 }
 
-/** One row per limit: target, allowance, mode, extra minutes, today's usage and the controls. */
+/** One row per limit: target, allowance, mode, warning minutes, today's usage and the controls. */
 export function LimitTable(props: LimitTableProps) {
   return (
     <div className="bg-background overflow-hidden rounded-[10px] border">

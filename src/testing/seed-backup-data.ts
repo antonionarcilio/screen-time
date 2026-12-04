@@ -39,6 +39,7 @@ export async function seedBackupLimit(): Promise<void> {
     allowanceMinutes: 45,
     mode: 'soft',
     extraMinutes: 10,
+    warningMinutes: 10,
     enabled: true,
   });
 }

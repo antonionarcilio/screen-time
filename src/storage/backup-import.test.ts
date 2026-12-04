@@ -46,8 +46,8 @@ describe('backup import validation', () => {
   it.each([
     [
       'an unknown format version',
-      (d: Record<string, unknown>) => (d.formatVersion = 4),
-      'got 4, expected one of the supported version numbers 1, 2, 3',
+      (d: Record<string, unknown>) => (d.formatVersion = 5),
+      'got 5, expected one of the supported version numbers 1, 2, 3, 4',
     ],
     ['a missing section', (d: Record<string, unknown>) => delete d.intervals, 'backup intervals'],
     ['an extra field', (d: Record<string, unknown>) => (d.extra = true), 'extra'],
@@ -197,7 +197,7 @@ describe('backup import validation of limits', () => {
       delete d.observed;
     });
     expect(parseBackupText(text)).toMatchObject({
-      formatVersion: 3,
+      formatVersion: 4,
       limits: [],
       excludedHostnames: [],
       observed: [],
@@ -272,11 +272,26 @@ async function observedExportedText() {
 }
 
 describe('backup import of exclusions and observed totals', () => {
-  it('accepts a version-3 file with both parts', async () => {
+  it('accepts a version-4 file with both parts', async () => {
     const document = parseBackupText(await observedExportedText());
     expect(document.excludedHostnames).toEqual(['bank.example.com']);
     expect(document.observed).toHaveLength(3);
     expect(document.settings.monitoringMode).toBe('all');
+  });
+
+  it('keeps the warning minutes of a limit through export and import', async () => {
+    const document = parseBackupText(await exportedText(true));
+    expect(document.limits[0]).toMatchObject({ warningMinutes: 10 });
+  });
+
+  it('upgrades a version-3 file, whose limits have no warning minutes, to the current shape', async () => {
+    const text = withChange(await exportedText(true), (d) => {
+      d.formatVersion = 3;
+      delete (d.limits as Record<string, unknown>[])[0]!.warningMinutes;
+    });
+    const document = parseBackupText(text);
+    expect(document).toMatchObject({ formatVersion: 4, limits: [{ allowanceMinutes: 45 }] });
+    expect('warningMinutes' in document.limits[0]!).toBe(false);
   });
 
   it('upgrades a version-2 file to empty exclusions and no observed totals', async () => {
@@ -288,7 +303,7 @@ describe('backup import of exclusions and observed totals', () => {
     expect(parseBackupText(text)).toMatchObject({ excludedHostnames: [], observed: [] });
   });
 
-  it('rejects a version-2 file that carries the version-3 sections', async () => {
+  it('rejects a version-2 file that carries the version-3 and 4 sections', async () => {
     const text = withChange(await exportedText(), (d) => (d.formatVersion = 2));
     expect(() => parseBackupText(text)).toThrow('excludedHostnames');
   });

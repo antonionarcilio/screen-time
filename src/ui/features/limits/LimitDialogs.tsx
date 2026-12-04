@@ -91,7 +91,7 @@ export function EditLimitDialog(props: LimitDialogProps & { limit: Limit }) {
       <LimitDialogForm
         {...props}
         initialLimit={props.limit}
-        submitMessageName="limitsSaveButton"
+        submitMessageName="limitsSaveChangesButton"
         onSubmit={save}
       />
     </DialogFrame>

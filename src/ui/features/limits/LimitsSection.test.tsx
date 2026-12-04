@@ -35,7 +35,6 @@ async function seedSiteLimit(overrides: Record<string, unknown> = {}) {
   return { rule, limit };
 }
 
-// The name sits in a span so the row can carry its badges next to it.
 const findTargetRow = async (name: string) =>
   (await screen.findByText(name, { selector: 'td span' })).closest('tr')!;
 
@@ -80,15 +79,29 @@ describe('LimitsSection', () => {
     const row = await findTargetRow('Facebook');
     expect(within(row).getByText('1h 30min')).toBeInTheDocument();
     expect(within(row).getByText('Soft')).toBeInTheDocument();
-    expect(within(row).getByText('5min')).toBeInTheDocument();
+    expect(within(row).getByText('5 min')).toBeInTheDocument();
     expect(await listLimits()).toMatchObject([
       {
         target: { kind: 'rule', id: rule.id },
         allowanceMinutes: 90,
         mode: 'soft',
         extraMinutes: 5,
+        warningMinutes: 5,
       },
     ]);
+  });
+
+  it('stores no warning minutes when the field is left blank and shows the 80% default', async () => {
+    const user = userEvent.setup();
+    await addMonitoringRule(facebook);
+    await renderSection();
+    await user.clear(await screen.findByLabelText('Minutes of warning before'));
+
+    await fillForm(user, '30');
+
+    const row = await findTargetRow('Facebook');
+    expect(within(row).getByText('80%')).toBeInTheDocument();
+    expect('warningMinutes' in (await listLimits())[0]!).toBe(false);
   });
 
   it('adds a limit for a category', async () => {
@@ -102,6 +115,26 @@ describe('LimitsSection', () => {
 
     expect(await findTargetRow('Social')).toBeInTheDocument();
     expect(await listLimits()).toMatchObject([{ target: { kind: 'category', id: category.id } }]);
+  });
+
+  it('offers a category in the dialog once Apply to is switched, dropping the site chosen', async () => {
+    const user = userEvent.setup();
+    await addMonitoringRule(facebook);
+    const category = await addCategory({ name: 'Social', color: '#4f46e5' });
+    await renderSection();
+    await user.click(await screen.findByRole('button', { name: 'Create limit' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New daily limit' });
+    await user.selectOptions(within(dialog).getByLabelText('Site'), 'Facebook (facebook.com)');
+
+    await user.selectOptions(within(dialog).getByLabelText('Apply to'), 'Category');
+
+    expect(within(dialog).getByLabelText('Category')).toHaveValue('');
+    await user.selectOptions(within(dialog).getByLabelText('Category'), 'Social');
+    await user.type(within(dialog).getByLabelText('Daily limit (min)'), '30');
+    await user.click(within(dialog).getByRole('button', { name: 'Create limit' }));
+    await waitFor(async () =>
+      expect(await listLimits()).toMatchObject([{ target: { kind: 'category', id: category.id } }]),
+    );
   });
 
   it.each(['0', '1441', '1.5', 'abc', ''])(
@@ -120,18 +153,21 @@ describe('LimitsSection', () => {
     },
   );
 
-  it('rejects invalid extra minutes naming what was typed', async () => {
+  it.each([
+    ['abc', '"abc" is not valid for the warning'],
+    ['0', '"0" is not valid for the warning'],
+    ['30', 'A warning of 30 min must be below the daily limit'],
+  ])('rejects the warning minutes %j naming what was typed', async (typed, message) => {
     const user = userEvent.setup();
     await addMonitoringRule(facebook);
     await renderSection();
-    await user.clear(await screen.findByLabelText('Extra minutes (soft)'));
-    await user.type(screen.getByLabelText('Extra minutes (soft)'), '121');
+    await user.clear(await screen.findByLabelText('Minutes of warning before'));
+    await user.type(screen.getByLabelText('Minutes of warning before'), typed);
 
-    await fillForm(user, '60');
+    await fillForm(user, '30');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      '"121" is not valid for the extra minutes',
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(await listLimits()).toEqual([]);
   });
 
   it('allows only one limit per target', async () => {
@@ -146,26 +182,68 @@ describe('LimitsSection', () => {
     expect(await listLimits()).toHaveLength(1);
   });
 
-  it('edits the allowance, the mode and the extra minutes in a dialog, keeping the target', async () => {
+  it('edits the allowance, warning and mode in a dialog, keeping what the limit applies to', async () => {
     const user = userEvent.setup();
     const { limit } = await seedSiteLimit();
     await renderSection();
 
     await user.click(await screen.findByRole('button', { name: 'Edit limit for Facebook' }));
     const dialog = await screen.findByRole('dialog', { name: 'Edit limit' });
-    expect(within(dialog).getByLabelText('Site or category')).toBeDisabled();
-    await user.clear(within(dialog).getByLabelText('Daily allowance (minutes)'));
-    await user.type(within(dialog).getByLabelText('Daily allowance (minutes)'), '45');
-    await user.selectOptions(within(dialog).getByLabelText('Block type'), 'Hard');
-    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(within(dialog).getByLabelText('Apply to')).toBeDisabled();
+    expect(within(dialog).getByLabelText('Site')).toBeDisabled();
+    await user.clear(within(dialog).getByLabelText('Daily limit (min)'));
+    await user.type(within(dialog).getByLabelText('Daily limit (min)'), '45');
+    await user.type(within(dialog).getByLabelText('Warn when time left (min)'), '10');
+    await user.selectOptions(within(dialog).getByLabelText('Limit type'), 'Hard (blocks the site)');
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
 
     await waitFor(async () =>
       expect(await listLimits()).toMatchObject([
-        { id: limit.id, allowanceMinutes: 45, mode: 'hard' },
+        { id: limit.id, allowanceMinutes: 45, mode: 'hard', warningMinutes: 10 },
       ]),
     );
-    expect(await screen.findByText('45min')).toBeInTheDocument();
+    expect(await screen.findByText('45 min')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('offers the extra minutes only when editing a soft limit, not when creating one', async () => {
+    const user = userEvent.setup();
+    await seedSiteLimit();
+    await renderSection();
+
+    await user.click(await screen.findByRole('button', { name: 'Edit limit for Facebook' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit limit' });
+    await user.clear(within(dialog).getByLabelText('Extra minutes (soft)'));
+    await user.type(within(dialog).getByLabelText('Extra minutes (soft)'), '121');
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      '"121" is not valid for the extra minutes',
+    );
+
+    await user.selectOptions(within(dialog).getByLabelText('Limit type'), 'Hard (blocks the site)');
+    expect(within(dialog).queryByLabelText('Extra minutes (soft)')).not.toBeInTheDocument();
+  });
+
+  it('creates no extra-minutes field in the new limit dialog', async () => {
+    const user = userEvent.setup();
+    await addMonitoringRule(facebook);
+    await renderSection();
+
+    await user.click(await screen.findByRole('button', { name: 'Create limit' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'New daily limit' });
+    expect(within(dialog).queryByLabelText('Extra minutes (soft)')).not.toBeInTheDocument();
+  });
+
+  it('keeps the legacy limit without warning minutes blank in the dialog', async () => {
+    await seedSiteLimit();
+    const user = userEvent.setup();
+    await renderSection();
+
+    await user.click(await screen.findByRole('button', { name: 'Edit limit for Facebook' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Edit limit' });
+    expect(within(dialog).getByLabelText('Warn when time left (min)')).toHaveValue('');
   });
 
   it('keeps the dialog open and shows the error when the edit is invalid', async () => {
@@ -175,26 +253,28 @@ describe('LimitsSection', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Edit limit for Facebook' }));
     const dialog = await screen.findByRole('dialog', { name: 'Edit limit' });
-    await user.clear(within(dialog).getByLabelText('Daily allowance (minutes)'));
-    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await user.clear(within(dialog).getByLabelText('Daily limit (min)'));
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       'not a valid daily allowance',
     );
   });
 
-  it('pauses and resumes a limit with the switch and marks it as paused', async () => {
+  it('pauses and resumes a limit with the switch, dimming the paused row', async () => {
     const user = userEvent.setup();
     await seedSiteLimit();
     await renderSection();
 
     await user.click(await screen.findByRole('switch', { name: 'Limit for Facebook is on' }));
 
-    expect(await screen.findByText('Paused')).toBeInTheDocument();
-    expect((await listLimits())[0]?.enabled).toBe(false);
+    await waitFor(async () => expect((await listLimits())[0]?.enabled).toBe(false));
+    expect(await findTargetRow('Facebook')).toHaveClass('opacity-60');
 
     await user.click(screen.getByRole('switch', { name: 'Limit for Facebook is on' }));
-    await waitFor(() => expect(screen.queryByText('Paused')).not.toBeInTheDocument());
+    await waitFor(async () =>
+      expect(await findTargetRow('Facebook')).not.toHaveClass('opacity-60'),
+    );
   });
 
   it('asks before deleting a limit and deletes it once confirmed', async () => {
@@ -205,6 +285,10 @@ describe('LimitsSection', () => {
     await user.click(await screen.findByRole('button', { name: 'Remove limit for Facebook' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Remove limit for Facebook?' });
+    expect(within(dialog).getByText('The site is still monitored.')).toBeInTheDocument();
+    expect(within(dialog).getByRole('note')).toHaveTextContent(
+      'Without the limit, the site will no longer be blocked when the daily time is reached.',
+    );
     expect(await listLimits()).toHaveLength(1);
     await user.click(within(dialog).getByRole('button', { name: 'Remove limit' }));
 
@@ -233,11 +317,9 @@ describe('LimitsSection', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Create limit' }));
     const dialog = await screen.findByRole('dialog', { name: 'New daily limit' });
-    await user.selectOptions(
-      within(dialog).getByLabelText('Site or category'),
-      'Facebook (facebook.com)',
-    );
-    await user.type(within(dialog).getByLabelText('Daily allowance (minutes)'), '30');
+    expect(within(dialog).getByLabelText('Apply to')).toHaveValue('rule');
+    await user.selectOptions(within(dialog).getByLabelText('Site'), 'Facebook (facebook.com)');
+    await user.type(within(dialog).getByLabelText('Daily limit (min)'), '30');
     await user.click(within(dialog).getByRole('button', { name: 'Create limit' }));
 
     await waitFor(async () =>
@@ -281,12 +363,12 @@ describe('LimitsSection usage', () => {
         timeZone="UTC"
       />,
     );
-    expect(await screen.findByText('10min of 1h')).toBeInTheDocument();
+    expect(await screen.findByText('10/60 min')).toBeInTheDocument();
 
     now += minutes(5);
     ticks.forEach((tick) => act(tick));
 
-    expect(await screen.findByText('15min of 1h')).toBeInTheDocument();
+    expect(await screen.findByText('15/60 min')).toBeInTheDocument();
   });
 
   it('shows today usage of the site against the allowance, subdomains included', async () => {
@@ -300,14 +382,14 @@ describe('LimitsSection usage', () => {
     });
     render(<LimitsSection database={database} readNow={() => NOW} timeZone="UTC" />);
 
-    expect(await screen.findByText('30min of 1h')).toBeInTheDocument();
+    expect(await screen.findByText('30/60 min')).toBeInTheDocument();
     expect(screen.queryByText('Exhausted')).not.toBeInTheDocument();
   });
 
   it('includes the interval in progress and updates live when it appears', async () => {
     await seedSiteLimit();
     const database = await renderSection();
-    await screen.findByText('<1 min of 1h');
+    await screen.findByText('0/60 min');
 
     await saveTrackingState({
       focusedTab: null,
@@ -318,16 +400,16 @@ describe('LimitsSection usage', () => {
       openObservedSession: null,
     });
 
-    expect(await screen.findByText('20min of 1h')).toBeInTheDocument();
+    expect(await screen.findByText('20/60 min')).toBeInTheDocument();
     await addInterval(database, {
       hostname: 'facebook.com',
       startedAt: NOW - minutes(50),
       endedAt: NOW - minutes(30),
     });
-    expect(await screen.findByText('40min of 1h')).toBeInTheDocument();
+    expect(await screen.findByText('40/60 min')).toBeInTheDocument();
   });
 
-  it('marks an exhausted limit, and a paused one only as paused', async () => {
+  it('draws an exhausted limit with a full usage bar and the figures in the danger colour', async () => {
     const database = createMemoryScreenTimeDatabase();
     installEnglishTranslations();
     await seedSiteLimit({ allowanceMinutes: 30 });
@@ -338,10 +420,7 @@ describe('LimitsSection usage', () => {
     });
     render(<LimitsSection database={database} readNow={() => NOW} timeZone="UTC" />);
 
-    expect(await screen.findByText('Exhausted')).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('switch', { name: 'Limit for Facebook is on' }));
-    expect(await screen.findByText('Paused')).toBeInTheDocument();
+    expect(await screen.findByText('35/30 min')).toHaveClass('text-destructive');
     expect(screen.queryByText('Exhausted')).not.toBeInTheDocument();
   });
 
@@ -374,6 +453,6 @@ describe('LimitsSection usage', () => {
     });
     render(<LimitsSection database={database} readNow={() => NOW} timeZone="UTC" />);
 
-    expect(await screen.findByText('35min of 2h')).toBeInTheDocument();
+    expect(await screen.findByText('35/120 min')).toBeInTheDocument();
   });
 });

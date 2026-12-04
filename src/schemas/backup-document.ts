@@ -9,10 +9,10 @@ import { settingsSchema } from './settings';
 import { shapeError } from './shape-error';
 
 /** The format version this app writes. A change to the document is a new number. */
-export const BACKUP_FORMAT_VERSION = 3;
+export const BACKUP_FORMAT_VERSION = 4;
 
 /** Every version this app can still read, oldest first. Add the new number here when bumping. */
-export const SUPPORTED_BACKUP_FORMAT_VERSIONS = [1, 2, 3] as const;
+export const SUPPORTED_BACKUP_FORMAT_VERSIONS = [1, 2, 3, 4] as const;
 
 const rootError = shapeError(
   'backup file',
@@ -109,6 +109,23 @@ export const backupDocumentSchema = z
 
 export type BackupDocument = z.infer<typeof backupDocumentSchema>;
 
+// Format 3 had the same sections, but its limits carried no warning minutes: they upgrade as they
+// are (a limit without them keeps the default 80% warning). Strict, like every version.
+const backupDocumentVersion3Schema = z
+  .object(
+    {
+      formatVersion: z.literal(3, { error: versionError }),
+      ...sharedFields,
+      limits: limitListSchema,
+      excludedHostnames: excludedHostnameListSchema,
+      observed: observedSectionSchema,
+    },
+    { error: rootError },
+  )
+  .strict()
+  .superRefine(addDanglingTargetIssues)
+  .transform((document): BackupDocument => ({ ...document, formatVersion: BACKUP_FORMAT_VERSION }));
+
 // Format 2 had no exclusion list and no observed totals: it upgrades to both empty. Strict, so a
 // version-2 file that carries them anyway is rejected.
 const backupDocumentVersion2Schema = z
@@ -144,11 +161,12 @@ const backupDocumentVersion1Schema = z
     observed: [],
   }));
 
-// One entry per supported version. A later spec adds version 4 by bumping the constants above,
+// One entry per supported version. A later spec adds version 5 by bumping the constants above,
 // writing its strict schema and adding its entry here (older entries keep upgrading to the newest).
 const SCHEMA_BY_FORMAT_VERSION: Record<number, z.ZodType<BackupDocument>> = {
   1: backupDocumentVersion1Schema,
   2: backupDocumentVersion2Schema,
+  3: backupDocumentVersion3Schema,
   [BACKUP_FORMAT_VERSION]: backupDocumentSchema,
 };
 

@@ -3,6 +3,7 @@ import { translate } from '@/platform/translate';
 import type { Category } from '@/schemas/category';
 import {
   DEFAULT_EXTRA_MINUTES,
+  DEFAULT_WARNING_MINUTES,
   type Limit,
   type LimitDraft,
   type LimitMode,
@@ -26,23 +27,47 @@ export interface LimitFormOptions {
   onSubmit: (draft: LimitDraft) => Promise<void>;
 }
 
-function useLimitFields(initialLimit: Limit | undefined) {
-  const [targetChoice, setTargetChoice] = useState(
-    encodeTargetChoice(initialLimit?.target ?? null),
-  );
-  const [allowanceText, setAllowanceText] = useState(String(initialLimit?.allowanceMinutes ?? ''));
-  const [mode, setMode] = useState<LimitMode>(initialLimit?.mode ?? 'soft');
-  const [extraText, setExtraText] = useState(
-    String(initialLimit?.extraMinutes ?? DEFAULT_EXTRA_MINUTES),
-  );
-  const reset = () => {
-    setTargetChoice(encodeTargetChoice(initialLimit?.target ?? null));
-    setAllowanceText(String(initialLimit?.allowanceMinutes ?? ''));
-    setMode(initialLimit?.mode ?? 'soft');
-    setExtraText(String(initialLimit?.extraMinutes ?? DEFAULT_EXTRA_MINUTES));
+interface InitialFields {
+  targetChoice: string;
+  targetKind: LimitTarget['kind'];
+  allowanceText: string;
+  mode: LimitMode;
+  extraText: string;
+  warningText: string;
+}
+
+// An empty add form starts with the defaults; a limit saved before the warning minutes existed
+// starts with that field blank, which keeps its default 80% warning.
+function initialFields(limit: Limit | undefined): InitialFields {
+  return {
+    targetChoice: encodeTargetChoice(limit?.target ?? null),
+    targetKind: limit?.target.kind ?? 'rule',
+    allowanceText: String(limit?.allowanceMinutes ?? ''),
+    mode: limit?.mode ?? 'soft',
+    extraText: String(limit?.extraMinutes ?? DEFAULT_EXTRA_MINUTES),
+    warningText: limit ? String(limit.warningMinutes ?? '') : String(DEFAULT_WARNING_MINUTES),
   };
-  const setters = { setTargetChoice, setAllowanceText, setMode, setExtraText };
-  return { targetChoice, allowanceText, mode, extraText, ...setters, reset };
+}
+
+function useLimitFields(initialLimit: Limit | undefined) {
+  const initial = initialFields(initialLimit);
+  const [fields, setFields] = useState(initial);
+  const setter =
+    <Key extends keyof InitialFields>(key: Key) =>
+    (value: InitialFields[Key]) =>
+      setFields((current) => ({ ...current, [key]: value }));
+  return {
+    ...fields,
+    setTargetChoice: setter('targetChoice'),
+    setAllowanceText: setter('allowanceText'),
+    setMode: setter('mode'),
+    setExtraText: setter('extraText'),
+    setWarningText: setter('warningText'),
+    // Changing what the limit applies to (site or category) drops the choice made for the other kind.
+    chooseTargetKind: (targetKind: LimitTarget['kind']) =>
+      setFields((current) => ({ ...current, targetKind, targetChoice: '' })),
+    reset: () => setFields(initial),
+  };
 }
 
 function readTargetName(target: LimitTarget | null, options: LimitFormOptions): string {
